@@ -28,6 +28,20 @@ updates:
           - "tailwindcss"
           - "@tailwindcss/*"
 
+      # React's packages come in two pairs: react with react-dom, and
+      # @types/react with @types/react-dom. The second of each pair requires
+      # the first at a matching version: react-dom 19.3.1 asks for react
+      # ^19.3.1, and @types/react-dom 19.3.0 for @types/react ^19.3.0.
+      # Dependabot proposed only the second of each pair in #146, which npm
+      # could not install (ERESOLVE). Grouped, all four arrive in one pull
+      # request.
+      react:
+        patterns:
+          - "react"
+          - "react-dom"
+          - "@types/react"
+          - "@types/react-dom"
+
     # Three packages are held back deliberately. Without these rules Dependabot
     # reopens the same pull requests every Monday, each failing CI for a known
     # reason — and a recurring red check trains everyone to stop reading them.
