@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { contentSet } from "@/content/content-set";
 import { disciplineIntros, workAreas } from "@/content/discipline-pages";
+import { experience } from "@/content/experience";
 import { validateRelease } from "@/domain/content/release-validation";
 import { workAreaSchema } from "@/domain/content/schemas";
 import { validateContentSet } from "@/domain/content/validation";
@@ -100,10 +101,12 @@ describe("the infrastructure work areas stay at the approved detail level (DEC-0
       {
         label: "Jenkins",
         title: "Build agent modernization",
+        // DEC-087: "Investigated and helped resolve", and no proxy technology.
         body:
           "Migrated Jenkins build execution to an Ubuntu-based AWS EC2 agent, configuring " +
-          "Docker Buildx, QEMU, the AWS CLI and headless Chrome, and resolved WebSocket " +
-          "connectivity, Nginx reverse-proxy, file-permission and PATH issues.",
+          "Docker Buildx, QEMU, the AWS CLI and headless Chrome. Investigated and helped " +
+          "resolve WebSocket connectivity, reverse-proxy configuration, file-permission, and " +
+          "environment PATH issues.",
         context: "Part of a wider Jenkins modernization I contributed to",
       },
       {
@@ -146,6 +149,28 @@ describe("the infrastructure work areas stay at the approved detail level (DEC-0
         "started or ended in application code.",
     );
     expect(infrastructure?.scope).toBe("A delivery and infrastructure role, not an SRE title");
+  });
+});
+
+/**
+ * DEC-087: Randi took part in the Jenkins agent's fixes, so the site says
+ * "Investigated and helped resolve" and names no proxy technology. The line
+ * appears on the Infrastructure page and in the experience record, and the
+ * two must not drift apart.
+ */
+describe("the Jenkins troubleshooting line reads the same everywhere (DEC-087)", () => {
+  const LINE =
+    "Investigated and helped resolve WebSocket connectivity, reverse-proxy configuration, " +
+    "file-permission, and environment PATH issues.";
+
+  it("is in the experience record and in the Infrastructure work area", () => {
+    const role = experience.find(
+      (entry) => entry.id === "experience-zettabyte-ai-delivery-engineer",
+    );
+    const area = workAreas.find((entry) => entry.id === "work-area-infrastructure-jenkins");
+
+    expect(role?.contributions?.[0]).toContain(LINE);
+    expect(area?.body).toContain(LINE);
   });
 });
 
