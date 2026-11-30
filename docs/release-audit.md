@@ -1886,3 +1886,77 @@ with no file changes. It was pushed after `npm run check` and the end-to-end sui
 - The staging Preview, which Randi reviewed through his Vercel account before approving the
   merge.
 - LinkedIn and the email action, which need a human. Nothing about them changed.
+
+## 2026-11-30 — promotion: the corrected Jenkins troubleshooting wording
+
+| | |
+|---|---|
+| Promoted | `staging` (`fd77fb5`) to `production` as `67b8eae`, through #161 |
+| Merged | By Claude on 2026-11-30 at 23:33 (UTC+7), after Randi's Staging Preview review. He wrote "Preview reviewed, approved. merge #161 and sync staging" |
+| Tree | `d849138`, the same as `staging`'s and as the tree the release gate passed on |
+| Content state | One sentence changes, in the Jenkins work area on `/infrastructure` (DEC-087). The rest is documentation |
+| Purpose | Correct a professional claim on the live site without waiting for the Jenkins case study (DEC-089) |
+
+### What went out
+
+| PR | What it does | Commit on `staging` |
+|---|---|---|
+| #159 | Records DEC-083 to DEC-086, and the release audit's record of #158 | `b8135a1` |
+| #160 | The Jenkins troubleshooting line reads "Investigated and helped resolve WebSocket connectivity, reverse-proxy configuration, file-permission, and environment PATH issues.", in the experience record and on the Infrastructure page (DEC-087) | `fd77fb5` |
+
+### How it was gated
+
+- **The release gate.** `SITE_URL=https://randi-fajar-wicaksono.vercel.app npm run
+  release:check`, its steps run one at a time on the tree being promoted, passed:
+  - `check`: 38 test files with 552 tests passed, and the build succeeded;
+  - release validation passed;
+  - no public link was broken (LinkedIn and the email link need a human);
+  - the end-to-end suite: 389 passed, 4 skipped, each engine in two halves with one worker;
+  - `audit:prod`: 0 vulnerabilities.
+- **CI.** On #161 (run 46461044047, `fd77fb5`), `quality`, `audit` and `e2e` passed, with 389
+  passed and 4 skipped, and CodeQL passed. On `67b8eae` (run 46463290881), `quality`, `audit` and
+  `e2e` passed, with 389 passed and 4 skipped.
+- **A confidentiality scan.** It covered the 137 lines the promotion added, and the commit
+  messages since the previous promotion's sync. It found none of the names and numbers it looks
+  for. The same scan, run on the lines #115 removed, found 38.
+- **One sentence changes, and nothing else.**
+  - Before the merge, a check written for this promotion compared production with the build
+    being promoted, route by route. It covered the visible text, the title, the canonical address,
+    the description and social tags, the status, each page's social card byte for byte,
+    `robots.txt` and the sitemap. It applied the one expected change to production's side first.
+    47 of 47 matched.
+  - Two break tests. With one character of the home page's text changed, it failed on exactly
+    that comparison. Without the expected change, it failed on exactly the Infrastructure page's
+    text, at that sentence.
+  - Its first run failed once, on the home page. The footer's "Copy address" button renders only
+    after hydration, and the live page was read before it had. The check now waits for that
+    button on every page. The failure came from the check's timing, not from the site.
+
+### Production verification
+
+The Production deployment succeeded 24 seconds after the merge. The checks ran at 23:34 and again
+at 23:37 (UTC+7). Both runs gave the same result, and the six social cards served were
+byte-identical across them:
+
+| Check | Result |
+|---|---|
+| `npm run smoke:live` | 29 of 29 |
+| This promotion's comparison, against a snapshot of production taken before the merge: only the expected sentence differs, and each page's social card is byte-identical | 47 of 47 |
+| The checks written for #153: the photograph's entrance and both case studies' diagrams | 26 of 26 |
+| The checks written for #144: the completed role, the overviews, the Résumé row, the cards' size, no overflow at 320 px | 51 of 51 |
+| The supplementary checks, including the served files against the commit | 58 of 58 |
+
+The Smoke Check workflow ran after the Production deployment (run 46463372881) and passed.
+
+### Sync
+
+`staging` was then synced with `production` (`git-workflow.md` §10): `9ae5365`, a merge commit
+with no file changes. Its tree is `d849138`, the tree on which the release gate and #160's gate had
+both passed, so it was pushed without running them a third time. CI on the push (run
+46463785772) passed: `quality`, `audit`, and `e2e` with 389 passed and 4 skipped.
+
+### Not checked by Claude
+
+- The staging Preview, which Randi reviewed through his Vercel account before approving the
+  merge.
+- LinkedIn and the email action, which need a human. Nothing about them changed.
