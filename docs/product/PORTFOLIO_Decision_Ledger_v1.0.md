@@ -123,7 +123,7 @@ implements a row cites it.
 
 ### V3 improvement decisions
 
-Decided by Randi on 2026-11-26 and 2026-11-27, after the V3 release. The work they lead to is
+Decided by Randi on 2026-11-26, 2026-11-27, and 2026-11-28, after the V3 release. The work they lead to is
 in `docs/plans/2026-11-26-v3-improvement-backlog.md`, and the pull request that implements a
 row cites it. The overview titles are recorded under OPEN-011 below.
 
@@ -139,6 +139,7 @@ row cites it. The overview titles are recorded under OPEN-011 below.
 | DEC-078 | Social cards | **The headlines get a real Geist Bold.** The uneven word spacing is fixed only if a compatible renderer update fixes it. It never justifies a new dependency, a risky upgrade, or a workaround, and is otherwise recorded and deferred | Confirmed | Randi, 2026-11-26 |
 | DEC-079 | Promotions and the Preview review | **A maintenance-only change waits for the next approved improvements** unless it is urgent or security-critical. **The Staging Preview review stays mandatory**: Randi does it through his Vercel account, with a checklist, before he approves a promotion. Production verification is a separate step after the merge and does not replace it | Confirmed | Randi, 2026-11-26 |
 | DEC-080 | Merge authorization | **Claude merges a pull request only with Randi's explicit authorization for it, and only when all of the following hold:**<br>• required checks have passed<br>• required reviews and approval gates are satisfied<br>• no blocking review comment is open<br>• the pull request is mergeable<br>• the tested changes are unchanged since verification<br>• the merge stays within the authorization's scope<br>• the merged result is verified afterwards.<br>Approval to implement is not approval to merge. **A promotion always needs its own explicit approval**, after his Staging Preview review. Recorded in `git-workflow.md` section 11 | Confirmed | Randi, 2026-11-27 |
+| DEC-081 | Hero photograph entrance | **The photograph rises 30 px over 1.6 s without fading**, as the hero's text already does (V3 P8). The fade kept the largest element on a phone's first screen incomplete for 1.6 s after the page painted, and that made the home page's mobile Speed Index swing between 1.4 s and 4.7 s. The photograph, its quality, and its rise stay. It was option 1 of backlog item 9's findings, and the one they recommended. Revises UX3 8.1 | Confirmed | Randi, 2026-11-28 |
 
 ---
 
@@ -156,7 +157,7 @@ the two easiest to overlook in a column of seven identical values.
 | OPEN-003 | Final third project | **Resolved** 2026-11-26 — Jenkins CI/CD Migration and Agent Modernization becomes the third case study, the first in Infrastructure (DEC-075). A content proposal with every unconfirmed fact marked comes first. Until then there are two published case studies; it was never a launch blocker (DEC-031) |
 | OPEN-004 | Final skill classification | **Resolved** 2026-08-08 — every classification confirmed as assigned (`src/content/skills.ts`) |
 | OPEN-005 | Final professional photograph | **Resolved** 2026-08-08 — supplied, converted to WebP at 400×400, live |
-| OPEN-006 | Safe project visuals | **Resolved** 2026-11-26 — original, minimalist technical diagrams where they genuinely support a case study, each reviewed by Randi before publication (DEC-076). None exists yet, which is still why Q9's schema field was not added |
+| OPEN-006 | Safe project visuals | **Resolved** 2026-11-26 — original, minimalist technical diagrams where they genuinely support a case study, each reviewed by Randi before publication (DEC-076). The first two, one for each case study, were approved as proposals on 2026-11-28 and added with the `diagram` field Q9 had deferred (backlog item 11) |
 | OPEN-007 | Custom domain at launch | Open Decision — **deferred again** on 2026-11-26: the Vercel subdomain stays, and a custom domain is not a priority (DEC-077) |
 | OPEN-008 | Docker, Linux and Jenkins classification (V3 plan D9) | **Resolved** 2026-11-19 — all four, with AWS, are professional experience (SUP-018) |
 | OPEN-009 | Proposed V3 wording: profile statement, engineering headline, transition sentence (V3 plan I4) | **Resolved** 2026-11-19 — Randi approved all three as proposed in the V3.1 mockup |

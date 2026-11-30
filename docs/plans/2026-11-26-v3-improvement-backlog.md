@@ -124,20 +124,20 @@ ledger, as DEC-071 to DEC-080 alongside the decisions above.
 
 | # | Item | Decision | Needs from Randi |
 |---|---|---|---|
-| 1 | Employment records when the current role ends | 2, A | **Done** on `staging`; content approval before the promotion |
-| 14 | Résumé label and description from the published records | F | **Done** on `staging` |
-| 2 | Publish five project overviews | 1 | **Done** in #135 |
-| 3 | Staging Preview review checklist | 9 | A review of the checklist |
-| 4 | Post-deployment smoke check | 5 | A review of the new workflow, which needs to write issues |
-| 5 | Card headline weight | 6, B | **Done** on `staging` |
+| 1 | Employment records when the current role ends | 2, A | **Done**, live since #144 |
+| 14 | Résumé label and description from the published records | F | **Done**, live since #144 |
+| 2 | Publish five project overviews | 1 | **Done** in #135, live since #144 |
+| 3 | Staging Preview review checklist | 9 | **Done** in #141 |
+| 4 | Post-deployment smoke check | 5 | **Done** in #142, live since #144, drill passed |
+| 5 | Card headline weight | 6, B | **Done**, live since #144 |
 | 6 | Card word spacing check | 7 | **Done:** deferred (section 4) |
-| 7 | Randi W01 in the README and documentation | 12, C | **Done** on `staging` |
-| 8 | Naming migration proposal | 12 | Approval before any rename |
-| 9 | Home page mobile performance investigation | 10 | Approval of any significant change |
+| 7 | Randi W01 in the README and documentation | 12, C | **Done** in #140 |
+| 8 | Naming migration proposal | 12 | **Proposal done** in #143. The new names, and approval before any rename |
+| 9 | Home page mobile performance investigation | 10 | **Done:** the photograph rises without fading (DEC-081). PageSpeed is measured again after the next promotion |
 | 10 | Jenkins CI/CD case study | 3 | Answers to the proposal's questions; content approval |
-| 11 | Case-study diagrams | 4 | Approval of each proposal |
+| 11 | Case-study diagrams | 4 | **Done** for both case studies; the Jenkins one waits for item 10 |
 | 12 | Two résumé variants and a contextual Résumé menu | 2, D | The two approved PDFs |
-| 13 | The next promotion | 8, 9 | The Staging Preview review, and explicit approval |
+| 13 | The next promotion | 8, 9 | **Done:** #144, 2026-11-28 |
 
 **Why this order:**
 
@@ -348,6 +348,19 @@ ledger, as DEC-071 to DEC-080 alongside the decisions above.
 - **Done when.** The findings are presented, with their measurements and the proposed
   optimizations.
 - **Needs from Randi.** Approval of any significant change.
+- **Outcome, 2026-11-28.**
+  - **The measurements.** PageSpeed measured the home page's mobile Speed Index at 4.7, 1.4, and
+    1.4 s in three runs, and Backend and Infrastructure at 0.9 s in every run.
+  - **The cause.** The variance came from the photograph's 1.6 s fade. The photograph is the
+    largest element on a phone's first screen, and the fade left it incomplete after the page
+    painted.
+  - **The change.** Randi approved the findings' recommendation: the photograph rises without
+    fading, as the hero's text already does (DEC-081). It keeps its 30-pixel rise.
+  - **The local result.** On a throttled phone profile, the home page's Speed Index fell by about
+    300 ms against the same build with the fade restored. The medians of six runs each were
+    about 2,270 and 2,580 ms.
+  - **Still to do.** After the next promotion, three PageSpeed runs per page go into the release
+    audit.
 
 ### Item 10 — Jenkins CI/CD case study
 
@@ -385,6 +398,16 @@ ledger, as DEC-071 to DEC-080 alongside the decisions above.
   where a diagram genuinely helps.
 - **Done when.** Randi has approved each diagram before it is published.
 - **Needs from Randi.** Approval of each proposal.
+- **Outcome, 2026-11-28.**
+  - **The approvals.** Randi approved two proposals: the jury workflow across two applications,
+    and how content becomes a page on the portfolio itself.
+  - **Where they live.** Each case study's record has a `diagram` field: the field Q9 deferred,
+    answered here under PRD §51. It holds the diagram's words, and the page draws them in the
+    design system, from 1024 px in the approved shape and below that in one column. There is no
+    image file, so the media types above stay unused.
+  - **What they say.** Every label restates the case study's own Architecture and Workflow text,
+    and validation requires that text beside a diagram.
+  - **Still to do.** The Jenkins diagrams wait for item 10.
 
 ### Item 12 — Two résumé variants and a contextual Résumé menu
 
@@ -442,15 +465,32 @@ ledger, as DEC-071 to DEC-080 alongside the decisions above.
 
 ## 4. Done already
 
-- **#133.** Dependabot uses its default labels. It is on `staging`, and under decision 8 it waits
-  for the next promotion.
-- **Item 2, #135.** The five project overviews are Published on `staging`, and the AI-assisted one
-  stays Draft. They reach production with the next promotion.
-- **Item 5.** The social-card headlines are drawn in a real Geist Bold, from the official release with its licence. The release audit records the finding, its cause, the fix, and its verification.
+- **#133.** Dependabot uses its default labels. It went live with #144, and the next Dependabot
+  pull requests carried those labels without a warning.
+- **Item 2, #135.** The five project overviews are Published, and the AI-assisted one stays Draft.
+  Live since #144.
+- **Item 5.** The social-card headlines are drawn in a real Geist Bold, from the official release with its licence. The release audit records the finding, its cause, the fix, and its verification. Live since #144.
 - **Item 6.** The card word spacing is deferred: no routine update fixes it, and the release
   audit's "Outstanding after v3" row records why and when to look again.
 - **Item 1.** The infrastructure role ends on 27 November 2026, with no role current. It is shown
-  as the most recent role, and its wording is in the past tense (DEC-072). It is on `staging`, and
-  needs Randi's content approval before the promotion that takes it live.
-- **Item 14.** The Overall page's Résumé row takes its wording from the published résumés: "Résumé — Backend engineering résumé." today, and both variants by itself once both are published (DEC-074).
+  as the most recent role, and its wording is in the past tense (DEC-072). Randi approved it with
+  the promotion, and it is live since #144.
+- **Item 14.** The Overall page's Résumé row takes its wording from the published résumés: "Résumé — Backend engineering résumé." today, and both variants by itself once both are published (DEC-074). Live since #144.
 - **Item 7.** The README opens with "Randi W01" and its tagline, and names Regulus AL01 as an independent project in Randi's collection. The decision ledger carries the name in its title, and the package description has it too. The package name is unchanged, and the website still leads with Randi's name (DEC-071).
+- **Item 3, #141.** The Staging Preview checklist is in `docs/release-checklist.md`, under
+  "Promotions", and `git-workflow.md` section 11 points to it. Randi accepted it when he chose to
+  merge #141 on 2026-11-27. #144 was the first promotion to list the pages it touched for it.
+- **Item 4, #142.** The smoke check runs as `npm run smoke:live`, and from a workflow after each
+  Production deployment and daily. Its first runs followed #144: 29 of 29 checks passed, and the
+  drill opened its issue (#147) and the next run closed it.
+- **Item 8, #143.** The naming migration proposal is in `docs/plans/`. Nothing is renamed: that
+  waits for Randi to choose the new names and approve a rename, and for the two Vercel checks the
+  proposal lists, which only his account can make.
+- **Item 13, #144.** The promotion of 2026-11-28 took items 1, 2, 3, 4, 5, 7, 8, and 14 live,
+  with #133. The release audit records how it was gated and verified.
+- **Item 9.** The hero photograph rises without fading, the findings' recommendation (DEC-081).
+  A new end-to-end test fails if any part of the hero's entrance fades. It reaches production
+  with the next promotion.
+- **Item 11.** Both case studies have their approved diagram, drawn from words in their records
+  under Architecture and Workflow. They reach production with the next promotion, after Randi's
+  Staging Preview review.
