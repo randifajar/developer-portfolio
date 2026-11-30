@@ -125,10 +125,11 @@ export const workAreas = [
     discipline: "infrastructure",
     label: "Jenkins",
     title: "Build agent modernization",
+    // The second sentence matches the experience record word for word (DEC-087).
     body:
       "Migrated Jenkins build execution to an Ubuntu-based AWS EC2 agent, configuring Docker " +
-      "Buildx, QEMU, the AWS CLI and headless Chrome, and resolved WebSocket connectivity, Nginx " +
-      "reverse-proxy, file-permission and PATH issues.",
+      "Buildx, QEMU, the AWS CLI and headless Chrome. Investigated and helped resolve WebSocket " +
+      "connectivity, reverse-proxy configuration, file-permission, and environment PATH issues.",
     context: "Part of a wider Jenkins modernization I contributed to",
     experienceIds: ["experience-zettabyte-ai-delivery-engineer"],
     publicationStatus: "published",
