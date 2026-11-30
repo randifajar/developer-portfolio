@@ -1673,9 +1673,8 @@ production after the merge, between 12:41 and 12:55 (UTC+7). Each run is a separ
 A fourth analysis of `/`, started at about 12:43, never displayed, and its result could not be
 retrieved.
 
-**The change did not steady the home page.** Before it, the home page's Speed Index was 4.7,
-1.4 and 1.4 s (backlog item 9), and the fade was taken to be the cause of the variance
-(DEC-081). After it:
+**What the runs show.** Before the change, the home page's Speed Index was 4.7, 1.4 and 1.4 s
+(backlog item 9), and the fade was taken to be the cause of the variance (DEC-081). After it:
 
 - the Speed Index still varies, from 1.1 to 4.2 s, with a median of 2.4 s against 1.4 s;
 - the LCP is 2.0 s in every run, against 1.2 s measured at the V3 release (2026-11-22, one run),
@@ -1684,10 +1683,17 @@ retrieved.
 Backend and Infrastructure are unchanged at 0.9 s. Every figure is within NFAC-PERF-001 and
 NFAC-PERF-002: an LCP of at most 2.5 s, and a Performance score of at least 90.
 
-**A likely explanation, not yet verified.** While the photograph faded in from transparent, the
-measurement probably did not count it, so LCP fell on an earlier, smaller element. Now it counts
-from the photograph's first paint, which comes at about 2.0 s on this profile, and the 1.6 s rise
-continues after that. Item 9 stays open for Randi's decision on what comes next.
+**Corrected the same day.** This entry first read these runs as "the change did not steady the
+home page", and offered an unverified explanation for the LCP. The investigation in the next entry
+found otherwise:
+
+- **The swing is PageSpeed's own.** In some runs its browser paints nothing for 0.8–1.7 s after
+  the page has loaded, on pages with and without the photograph. Two of the three runs of `/`
+  above had that delay. Without it, the home page measures 0.9–1.1 s, as the other pages do.
+- **The 2.0 s LCP is the photograph, now counted.** Chrome does not count an image whose first
+  paint is fully transparent, which could happen to the photograph while it faded in.
+
+Item 9 is closed; see the next entry.
 
 ### Sync
 
@@ -1723,3 +1729,91 @@ Both pass CI, and both wait for Randi.
   that ended by asking for his review of it.
 - How each platform renders a shared link. No card changed.
 - LinkedIn and the email action, which need a human. Nothing about them changed.
+
+## 2026-11-30 — backlog item 9 closed: the Speed Index swing is PageSpeed's own
+
+| | |
+|---|---|
+| Question | Why the home page's mobile Speed Index still varied after #153 (4.2, 2.4 and 1.1 s), and why its LCP rose to 2.0 s |
+| Answer | The swing comes from a late first paint inside PageSpeed's browser, on any page. The 2.0 s LCP is the photograph, now counted. The fade's removal worked |
+| Decision | No page change. PageSpeed's mobile figures are read as the median of at least five runs, and a run whose first paint comes after the page has loaded is treated as noise (DEC-082). Randi chose this on 2026-11-30 |
+| Repository change | Records only: this entry, the correction in the previous entry, backlog item 9, DEC-082, and `release-checklist.md` step 8 |
+
+### How it was measured
+
+- **PageSpeed's own data.** Each PageSpeed report contains the full Lighthouse result, including
+  the timings PageSpeed's browser observed before it simulated a slow phone. They were read for
+  every run.
+- **Distinct runs only.** PageSpeed merges simultaneous analyses of one address into a single run
+  under several report IDs. Such duplicates were counted once.
+- **Local experiments in Chrome 158**, against production. PageSpeed uses Chrome 157.
+
+### The swing is a late first paint in PageSpeed's browser
+
+PageSpeed, mobile, production, 2026-11-30. The control pages share nothing with this site.
+
+| Page | Runs | Simulated Speed Index (ms) | Runs whose first paint came after the page had loaded |
+|---|---|---|---|
+| `/` | 5 | 901, 1,054, 2,266, 2,385, 4,228 | 3 |
+| `/backend` | 4 | 901, 901, 901, 937 | 0 |
+| `/infrastructure` | 4 | 901, 901, 901, 2,382 | 1 |
+| Jury case study | 2 | 901, 2,257 | 1 |
+| Portfolio case study | 3 | 901, 901, 2,178 | 1 |
+| example.com, example.org, example.net | 3 | 754, 754, 755 | 0 |
+
+- **Every run with a late first paint scored 2.2–4.2 s, and every other run 0.9–1.1 s,** on every
+  page.
+- **PageSpeed simulates the mobile Speed Index from what its browser observed.** Across these runs
+  the reported value rose by about 1.4–1.5 ms for each millisecond observed.
+- **The late paint is not the page's doing.**
+  - In the slowest run of `/`, 1.7 s passed between the page finishing loading and its first paint.
+    That gap held 45 ms of main-thread work, and no request was pending but Next's background
+    prefetches.
+  - In the late run of `/infrastructure`, which has no photograph, 0.8 s passed with 94 ms of work.
+  - The HTML has no render-blocking hints.
+- **It does not reproduce locally.** In Chrome 158 without a GPU and with the CPU slowed 4×, 15
+  loads of `/`, `/backend` and the jury case study painted before they finished loading, all but
+  one, which painted 18 ms after.
+- **Not settled:**
+  - why PageSpeed's browser holds back the first frame;
+  - whether something this site's pages share makes it likelier. The control pages had no delay in
+    3 runs, which at this rate could be chance.
+
+### The fade's removal worked
+
+Without the late paint, the home page measures 0.9–1.1 s, the same as the other pages. Before the
+change, its two runs without a high outlier measured 1.4 s (backlog item 9).
+
+### The 2.0 s LCP is the photograph, now counted
+
+- **PageSpeed names the photograph as the LCP element,** 412×455 px on a phone.
+- **Chrome does not count an image whose first paint is fully transparent.**
+  - With the old fade injected, Chrome 158 skipped the photograph in 1 of 4 runs, and the headline
+    became the LCP.
+  - Without the fade, it counted the photograph in all 6 runs, in Chrome 158 and Chromium 151.
+- **In PageSpeed's lab the photograph usually arrives before the first paint:** 172 ms against a
+  244 ms first paint in run 3 of `/` after #153. While it faded in, it was then first painted at
+  opacity 0.
+
+The photograph is drawn when it was before; the measurement now includes it. 2.0 s is within
+NFAC-PERF-001's 2.5 s.
+
+### `fetchpriority="high"` was tried and not adopted
+
+Lighthouse's one flag on the photograph is that its preload should carry `fetchpriority="high"`.
+It was tried locally in Chrome 158, under PageSpeed's throttling, in four alternating pairs:
+
+| | Without | With `fetchpriority="high"` |
+|---|---|---|
+| Photograph requested at | Low priority | High priority |
+| Photograph finished (median) | 1,198 ms | 1,164 ms |
+| LCP (median) | 1,748 ms | 1,756 ms |
+
+No change was made.
+
+### Corrections
+
+- **The previous entry** read the promotion's runs as "the change did not steady the home page".
+  It is corrected there.
+- **DEC-081** gave the fade as the cause of the swing between 1.4 and 4.7 s. DEC-082 corrects
+  that.
