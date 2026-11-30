@@ -118,6 +118,19 @@ ledger, as DEC-071 to DEC-080 alongside the decisions above.
   - Once both variants are published, the page reflects that by itself.
   - This becomes item 14.
 
+### 1.2 The decisions of 2026-11-30
+
+Randi's decisions of 2026-11-30 are DEC-082 to DEC-091 in the decision ledger. Most belong to one
+item and are recorded there. Two concern the whole backlog:
+
+- **Factual corrections first (DEC-089).** A correction to a professional claim on the live site
+  is promoted on its own, ahead of cosmetic improvements and without waiting to be bundled. The
+  release gate, his Staging Preview review, and his promotion approval still apply. Item 15 was
+  the first.
+- **Technology names (DEC-088).** The skills and toolkit sections may name the technologies Randi
+  has worked with, Nginx included. Case studies follow DEC-064: no internal topology,
+  configuration details, or relationships between internal services.
+
 ---
 
 ## 2. The backlog, in priority order
@@ -126,6 +139,7 @@ ledger, as DEC-071 to DEC-080 alongside the decisions above.
 |---|---|---|---|
 | 1 | Employment records when the current role ends | 2, A | **Done**, live since #144 |
 | 14 | Résumé label and description from the published records | F | **Done**, live since #144 |
+| 15 | Correct the Jenkins troubleshooting claim | DEC-087 | **Done** in #160, live since #161 (DEC-089) |
 | 2 | Publish five project overviews | 1 | **Done** in #135, live since #144 |
 | 3 | Staging Preview review checklist | 9 | **Done** in #141 |
 | 4 | Post-deployment smoke check | 5 | **Done** in #142, live since #144, drill passed |
@@ -134,9 +148,9 @@ ledger, as DEC-071 to DEC-080 alongside the decisions above.
 | 7 | Randi W01 in the README and documentation | 12, C | **Done** in #140 |
 | 8 | Naming migration proposal | 12 | **Done:** decided 2026-11-30. Randi W01 stays the identity, and nothing is renamed until further notice (DEC-083) |
 | 9 | Home page mobile performance investigation | 10 | **Done:** closed 2026-11-30 with no page change. The remaining swing is PageSpeed's own late first paint (DEC-082) |
-| 10 | Jenkins CI/CD case study | 3 | Answers to the proposal's 22 questions, which Randi is preparing; then content approval. Draft until then (DEC-085) |
+| 10 | Jenkins CI/CD case study | 3 | Answered 2026-11-30. Three approvals, in order: the final text and diagram, publication, then the promotion (DEC-091). Draft until then |
 | 11 | Case-study diagrams | 4 | **Done** for both case studies, live since #153; the Jenkins one waits for item 10 |
-| 12 | Two résumé variants and a contextual Résumé menu | 2, D | The two approved PDFs. The backend one replaces `/resume.pdf` as soon as it is ready (DEC-084) |
+| 12 | Two résumé variants and a contextual Résumé menu | 2, D | The two approved PDFs, which Randi supplies to DEC-090's requirements. The backend one replaces `/resume.pdf` as soon as it is ready (DEC-084) |
 | 13 | The next promotion | 8, 9 | **Done:** #144, 2026-11-28 |
 
 **Why this order:**
@@ -144,6 +158,8 @@ ledger, as DEC-071 to DEC-080 alongside the decisions above.
 - **Item 1 comes first.** Once the current role ends, the live site states something untrue.
 - **Item 14 ranks with it.** It was added on 2026-11-27, and it also corrects something untrue on
   the live site.
+- **Item 15 ranks with them.** It was added on 2026-11-30, and it corrected a claim on the live
+  site. Such a correction is promoted on its own (DEC-089).
 - **Items 2 to 6 come next.** They are decided and need little or nothing more from Randi.
 - **Items 7 to 9 follow.** Each is small, but it waits on a question or produces a proposal.
 - **Items 10 to 12 come last.** They depend on facts, images, or files that only Randi can
@@ -411,6 +427,13 @@ ledger, as DEC-071 to DEC-080 alongside the decisions above.
   separately. The case study and its diagram stay Draft until he has confirmed the technical
   details and approved the final content. Until he has answered, the proposal stays outside this
   repository.
+- **Answers, 2026-11-30.** Randi answered the 22 questions and the follow-up questions the same
+  day. The final proposal and its diagram are written, still outside this repository. The case
+  study replaces the Jenkins overview on Overall, Infrastructure, and Projects, with no duplicate
+  entry.
+- **Decision, 2026-11-30 (DEC-091).** Three approvals, in order: the final text and diagram, then
+  publication, then the production promotion after his Staging Preview review. The case study
+  stays Draft until all three are given.
 
 ### Item 11 — Case-study diagrams
 
@@ -462,6 +485,16 @@ ledger, as DEC-071 to DEC-080 alongside the decisions above.
   - The infrastructure résumé follows when it is approved.
   - The Résumé menu keeps deriving its entries from the published records (DEC-074).
   - Each PDF still has its personal-data check before it is committed.
+- **Decision, 2026-11-30 (DEC-090).** What both PDFs contain:
+  - the approved public project titles, corrected grammar and spelling, and "Zettabyte Pte Ltd"
+    throughout;
+  - accurate employment dates, with the AI Delivery Engineer role ended on 27 November 2026;
+  - contributions worded as on the portfolio, including "investigated and helped resolve"
+    (DEC-087);
+  - AWS service names and Nginx in the skills and technology sections where they reflect his
+    experience, while project descriptions follow the portfolio's confidentiality rules.
+
+  Randi supplies both PDFs. Claude generates, modifies, or publishes none without his approval.
 
 ### Item 13 — The next promotion
 
@@ -491,6 +524,17 @@ ledger, as DEC-071 to DEC-080 alongside the decisions above.
   - A test covers both the one-résumé state and the two-résumé state.
 - **Verification.** The full gate.
 - **Needs from Randi.** Nothing more. Approved on 2026-11-27.
+
+### Item 15 — Correct the Jenkins troubleshooting claim
+
+- **Finding (2026-11-30).** The experience record and the Infrastructure page said Randi
+  "resolved" the Jenkins agent's WebSocket, reverse-proxy, file-permission, and PATH issues. He
+  took part in these fixes rather than owning each one.
+- **Scope (DEC-087).** One sentence, in his wording: "Investigated and helped resolve WebSocket
+  connectivity, reverse-proxy configuration, file-permission, and environment PATH issues." It
+  names no proxy technology. A test keeps the two copies identical.
+- **Promotion (DEC-089).** On its own, without waiting for the Jenkins case study.
+- **Needs from Randi.** Nothing more. He gave the wording and approved the merge.
 
 ---
 
@@ -531,3 +575,6 @@ ledger, as DEC-071 to DEC-080 alongside the decisions above.
 - **#158.** A documentation-only promotion took the records of #153 and item 9 to `production`
   the same day (DEC-086). The site was checked before and after the merge, and served the same
   pages.
+- **Item 15, #160.** The Jenkins troubleshooting line reads "Investigated and helped resolve …"
+  in the experience record and on the Infrastructure page (DEC-087). The promotion #161 took it
+  live on its own, ahead of the Jenkins case study (DEC-089), with the records of #159.

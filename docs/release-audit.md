@@ -1435,7 +1435,7 @@ pages on mobile. Its cause was not investigated.
 | Card headlines not bold | **Fixed** 2026-11-27 (DEC-078, backlog item 5), and live since the promotion of 2026-11-28 (#144). Finding, in #123: no card headline rendered bold. Cause: `next/og` (`@vercel/og` 1.0.1 in Next.js 16.4.6) bundles only Geist Regular and registers it for weight 700 as well, so `fontWeight: 700` drew the regular face. Fix: the cards pass the renderer Geist Regular and Bold from the official release (`vercel/geist-font` v1.9.2, unmodified, SIL Open Font License, in `src/assets/fonts/geist`), read at build time. Both weights are needed, because giving the renderer any font replaces its built-in one. Verification: the files match the release tag's git blobs; their own tables say Geist Regular 400 and Geist Bold 700 with embedding permitted; a test reads those tables and failed when the Bold entry was pointed at the Regular file. All six cards were rendered and compared with production's. Each changed only in its headline band (0.9 to 4.1 % of pixels), the regular text did not change, and every card stayed 1200×630 |
 | Uneven word spacing on the cards | **Deferred** 2026-11-27 (DEC-078, backlog item 6). The cause was found in #123: Satori, which `next/og` bundles, positions each word by its unkerned width but draws it with kerning, so the gap after a word grows by that word's own kerning, about 5–6 px after "Software" and after "Yogyakarta,". Checked on 2026-11-27: Next.js 16.4.6, the newest 16.x release, bundles `@vercel/og` 1.0.1 with Satori 0.29.0. Satori 0.46.0 (2026-10-09) added a `fontKerning` property, which might even out the gaps by turning kerning off; that is untested. No compatible Next.js release bundles it, and the standalone `@vercel/og` (1.0.3) uses Satori 0.33.5. Using a newer Satori would mean a new dependency and moving the cards off `next/og`, which DEC-078 rules out. Revisit when a Next.js release bundles Satori 0.46 or later |
 | Safe project visuals (OPEN-006), custom domain (OPEN-007) | **Decided** 2026-11-26. Original technical diagrams where they support a case study, each reviewed before publication (DEC-076, backlog item 11). The first two, one for each case study, were approved as proposals on 2026-11-28, and are **live** since the promotion of 2026-11-30 (#153); see that entry. The custom domain stays deferred (DEC-077), and on 2026-11-30 the naming migration and the custom domain were deferred until further notice (DEC-083) |
-| The v2 résumé lists Backend Developer as current | By Randi's decision (D6), revised on 2026-11-26 and 2026-11-27 (DEC-073): two variants, from PDFs he will supply, with the current PDF staying until then (backlog item 12). Since 2026-11-30 the approved backend résumé replaces it as soon as it is ready, without waiting for the infrastructure one (DEC-084) |
+| The v2 résumé lists Backend Developer as current | By Randi's decision (D6), revised on 2026-11-26 and 2026-11-27 (DEC-073): two variants, from PDFs he will supply, with the current PDF staying until then (backlog item 12). Since 2026-11-30 the approved backend résumé replaces it as soon as it is ready, without waiting for the infrastructure one (DEC-084). Both PDFs follow DEC-090: accurate dates, the approved project titles, and the portfolio's wording |
 
 Randi decided these items on 2026-11-26, together with a few new ones. The decisions, and the work
 they lead to in priority order, are in `docs/plans/2026-11-26-v3-improvement-backlog.md`. Each
@@ -1880,6 +1880,80 @@ The Smoke Check workflow ran after the Production deployment (run 46410754779) a
 `staging` was then synced with `production` (`git-workflow.md` §10): `9552b05`, a merge commit
 with no file changes. It was pushed after `npm run check` and the end-to-end suite passed on it
 (551 tests; 389 passed, 4 skipped).
+
+### Not checked by Claude
+
+- The staging Preview, which Randi reviewed through his Vercel account before approving the
+  merge.
+- LinkedIn and the email action, which need a human. Nothing about them changed.
+
+## 2026-11-30 — promotion: the corrected Jenkins troubleshooting wording
+
+| | |
+|---|---|
+| Promoted | `staging` (`fd77fb5`) to `production` as `67b8eae`, through #161 |
+| Merged | By Claude on 2026-11-30 at 23:33 (UTC+7), after Randi's Staging Preview review. He wrote "Preview reviewed, approved. merge #161 and sync staging" |
+| Tree | `d849138`, the same as `staging`'s and as the tree the release gate passed on |
+| Content state | One sentence changes, in the Jenkins work area on `/infrastructure` (DEC-087). The rest is documentation |
+| Purpose | Correct a professional claim on the live site without waiting for the Jenkins case study (DEC-089) |
+
+### What went out
+
+| PR | What it does | Commit on `staging` |
+|---|---|---|
+| #159 | Records DEC-083 to DEC-086, and the release audit's record of #158 | `b8135a1` |
+| #160 | The Jenkins troubleshooting line reads "Investigated and helped resolve WebSocket connectivity, reverse-proxy configuration, file-permission, and environment PATH issues.", in the experience record and on the Infrastructure page (DEC-087) | `fd77fb5` |
+
+### How it was gated
+
+- **The release gate.** `SITE_URL=https://randi-fajar-wicaksono.vercel.app npm run
+  release:check`, its steps run one at a time on the tree being promoted, passed:
+  - `check`: 38 test files with 552 tests passed, and the build succeeded;
+  - release validation passed;
+  - no public link was broken (LinkedIn and the email link need a human);
+  - the end-to-end suite: 389 passed, 4 skipped, each engine in two halves with one worker;
+  - `audit:prod`: 0 vulnerabilities.
+- **CI.** On #161 (run 46461044047, `fd77fb5`), `quality`, `audit` and `e2e` passed, with 389
+  passed and 4 skipped, and CodeQL passed. On `67b8eae` (run 46463290881), `quality`, `audit` and
+  `e2e` passed, with 389 passed and 4 skipped.
+- **A confidentiality scan.** It covered the 137 lines the promotion added, and the commit
+  messages since the previous promotion's sync. It found none of the names and numbers it looks
+  for. The same scan, run on the lines #115 removed, found 38.
+- **One sentence changes, and nothing else.**
+  - Before the merge, a check written for this promotion compared production with the build
+    being promoted, route by route. It covered the visible text, the title, the canonical address,
+    the description and social tags, the status, each page's social card byte for byte,
+    `robots.txt` and the sitemap. It applied the one expected change to production's side first.
+    47 of 47 matched.
+  - Two break tests. With one character of the home page's text changed, it failed on exactly
+    that comparison. Without the expected change, it failed on exactly the Infrastructure page's
+    text, at that sentence.
+  - Its first run failed once, on the home page. The footer's "Copy address" button renders only
+    after hydration, and the live page was read before it had. The check now waits for that
+    button on every page. The failure came from the check's timing, not from the site.
+
+### Production verification
+
+The Production deployment succeeded 24 seconds after the merge. The checks ran at 23:34 and again
+at 23:37 (UTC+7). Both runs gave the same result, and the six social cards served were
+byte-identical across them:
+
+| Check | Result |
+|---|---|
+| `npm run smoke:live` | 29 of 29 |
+| This promotion's comparison, against a snapshot of production taken before the merge: only the expected sentence differs, and each page's social card is byte-identical | 47 of 47 |
+| The checks written for #153: the photograph's entrance and both case studies' diagrams | 26 of 26 |
+| The checks written for #144: the completed role, the overviews, the Résumé row, the cards' size, no overflow at 320 px | 51 of 51 |
+| The supplementary checks, including the served files against the commit | 58 of 58 |
+
+The Smoke Check workflow ran after the Production deployment (run 46463372881) and passed.
+
+### Sync
+
+`staging` was then synced with `production` (`git-workflow.md` §10): `9ae5365`, a merge commit
+with no file changes. Its tree is `d849138`, the tree on which the release gate and #160's gate had
+both passed, so it was pushed without running them a third time. CI on the push (run
+46463785772) passed: `quality`, `audit`, and `e2e` with 389 passed and 4 skipped.
 
 ### Not checked by Claude
 
