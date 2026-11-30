@@ -133,9 +133,9 @@ ledger, as DEC-071 to DEC-080 alongside the decisions above.
 | 6 | Card word spacing check | 7 | **Done:** deferred (section 4) |
 | 7 | Randi W01 in the README and documentation | 12, C | **Done** in #140 |
 | 8 | Naming migration proposal | 12 | **Proposal done** in #143. The new names, and approval before any rename |
-| 9 | Home page mobile performance investigation | 10 | **Done:** the photograph rises without fading (DEC-081). PageSpeed is measured again after the next promotion |
+| 9 | Home page mobile performance investigation | 10 | **Open again.** The photograph rises without fading, live since #153, but the home page's Speed Index still varies (1.1 to 4.2 s). A decision on what comes next |
 | 10 | Jenkins CI/CD case study | 3 | Answers to the proposal's questions; content approval |
-| 11 | Case-study diagrams | 4 | **Done** for both case studies; the Jenkins one waits for item 10 |
+| 11 | Case-study diagrams | 4 | **Done** for both case studies, live since #153; the Jenkins one waits for item 10 |
 | 12 | Two résumé variants and a contextual Résumé menu | 2, D | The two approved PDFs |
 | 13 | The next promotion | 8, 9 | **Done:** #144, 2026-11-28 |
 
@@ -359,8 +359,14 @@ ledger, as DEC-071 to DEC-080 alongside the decisions above.
   - **The local result.** On a throttled phone profile, the home page's Speed Index fell by about
     300 ms against the same build with the fade restored. The medians of six runs each were
     about 2,270 and 2,580 ms.
-  - **Still to do.** After the next promotion, three PageSpeed runs per page go into the release
-    audit.
+- **After the promotion, 2026-11-30 (#153).**
+  - **The measurements.** Three PageSpeed runs per page are in the release audit's entry for
+    that promotion. The home page's mobile Speed Index was 4.2, 2.4, and 1.1 s, and its LCP 2.0 s
+    in every run, now on the photograph. Backend and Infrastructure stayed at 0.9 s.
+  - **What they say.** The change did not steady the home page, so the fade was not the whole
+    cause of the variance. Every figure is still within NFAC-PERF-001 and NFAC-PERF-002.
+  - **Still to do.** Randi decides what comes next. What causes the remaining variance is not
+    yet established.
 
 ### Item 10 — Jenkins CI/CD case study
 
@@ -488,9 +494,10 @@ ledger, as DEC-071 to DEC-080 alongside the decisions above.
   proposal lists, which only his account can make.
 - **Item 13, #144.** The promotion of 2026-11-28 took items 1, 2, 3, 4, 5, 7, 8, and 14 live,
   with #133. The release audit records how it was gated and verified.
-- **Item 9.** The hero photograph rises without fading, the findings' recommendation (DEC-081).
-  A new end-to-end test fails if any part of the hero's entrance fades. It reaches production
-  with the next promotion.
+- **Item 9, the change.** The hero photograph rises without fading, the findings'
+  recommendation (DEC-081). A new end-to-end test fails if any part of the hero's entrance fades.
+  Live since #153. It did not steady the home page's Speed Index, so item 9 is open again.
 - **Item 11.** Both case studies have their approved diagram, drawn from words in their records
-  under Architecture and Workflow. They reach production with the next promotion, after Randi's
-  Staging Preview review.
+  under Architecture and Workflow. Live since #153, after Randi's Staging Preview review.
+- **#153.** The promotion of 2026-11-30 took items 9 and 11 live, with #152. The release audit
+  records how it was gated and verified, and the PageSpeed runs after it.
