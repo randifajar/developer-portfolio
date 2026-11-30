@@ -1434,8 +1434,8 @@ pages on mobile. Its cause was not investigated.
 | Social cards for `/projects` and each case study (plan 3.9) | **Closed** in production by #129 (`aebefd3`) on 2026-11-26; see that entry. Built in #123 (`e98aa3b`). Claude merged it at Randi's request, given in the conversation, on 2026-11-23 at 00:45 (UTC+7), and `staging`'s tree after the merge is the one tested. `/projects` and each Published case study now have their own 1200×630 card, served as `og:image` and `twitter:image`. The projects index also has Twitter fields of its own. CI passed on `e98aa3b`: `quality`, `audit`, and `e2e` (353 passed, 4 skipped). #123 left three privacy checks unbroken, because the session that built it was refused the edits that break them. After the merge, at Randi's choice, a second Claude session broke each check on the merged tree (`a99371a`) and restored every edit. All four breaks failed as they should; #124 lists them. They also showed that `dynamicParams = false` is what makes a card's 404 the site's 404 page. With it set to true, the handler's own `notFound()` answers instead, with an empty body. The cards were not viewed on the staging Preview, which needs a Vercel login |
 | Card headlines not bold | **Fixed** 2026-11-27 (DEC-078, backlog item 5), and live since the promotion of 2026-11-28 (#144). Finding, in #123: no card headline rendered bold. Cause: `next/og` (`@vercel/og` 1.0.1 in Next.js 16.4.6) bundles only Geist Regular and registers it for weight 700 as well, so `fontWeight: 700` drew the regular face. Fix: the cards pass the renderer Geist Regular and Bold from the official release (`vercel/geist-font` v1.9.2, unmodified, SIL Open Font License, in `src/assets/fonts/geist`), read at build time. Both weights are needed, because giving the renderer any font replaces its built-in one. Verification: the files match the release tag's git blobs; their own tables say Geist Regular 400 and Geist Bold 700 with embedding permitted; a test reads those tables and failed when the Bold entry was pointed at the Regular file. All six cards were rendered and compared with production's. Each changed only in its headline band (0.9 to 4.1 % of pixels), the regular text did not change, and every card stayed 1200×630 |
 | Uneven word spacing on the cards | **Deferred** 2026-11-27 (DEC-078, backlog item 6). The cause was found in #123: Satori, which `next/og` bundles, positions each word by its unkerned width but draws it with kerning, so the gap after a word grows by that word's own kerning, about 5–6 px after "Software" and after "Yogyakarta,". Checked on 2026-11-27: Next.js 16.4.6, the newest 16.x release, bundles `@vercel/og` 1.0.1 with Satori 0.29.0. Satori 0.46.0 (2026-10-09) added a `fontKerning` property, which might even out the gaps by turning kerning off; that is untested. No compatible Next.js release bundles it, and the standalone `@vercel/og` (1.0.3) uses Satori 0.33.5. Using a newer Satori would mean a new dependency and moving the cards off `next/og`, which DEC-078 rules out. Revisit when a Next.js release bundles Satori 0.46 or later |
-| Safe project visuals (OPEN-006), custom domain (OPEN-007) | **Decided** 2026-11-26. Original technical diagrams where they support a case study, each reviewed before publication (DEC-076, backlog item 11). The first two, one for each case study, were approved as proposals on 2026-11-28, and are **live** since the promotion of 2026-11-30 (#153); see that entry. The custom domain stays deferred (DEC-077) |
-| The v2 résumé lists Backend Developer as current | By Randi's decision (D6), revised on 2026-11-26 and 2026-11-27 (DEC-073): two variants, from PDFs he will supply, with the current PDF staying until then (backlog item 12) |
+| Safe project visuals (OPEN-006), custom domain (OPEN-007) | **Decided** 2026-11-26. Original technical diagrams where they support a case study, each reviewed before publication (DEC-076, backlog item 11). The first two, one for each case study, were approved as proposals on 2026-11-28, and are **live** since the promotion of 2026-11-30 (#153); see that entry. The custom domain stays deferred (DEC-077), and on 2026-11-30 the naming migration and the custom domain were deferred until further notice (DEC-083) |
+| The v2 résumé lists Backend Developer as current | By Randi's decision (D6), revised on 2026-11-26 and 2026-11-27 (DEC-073): two variants, from PDFs he will supply, with the current PDF staying until then (backlog item 12). Since 2026-11-30 the approved backend résumé replaces it as soon as it is ready, without waiting for the infrastructure one (DEC-084) |
 
 Randi decided these items on 2026-11-26, together with a few new ones. The decisions, and the work
 they lead to in priority order, are in `docs/plans/2026-11-26-v3-improvement-backlog.md`. Each
@@ -1817,3 +1817,72 @@ No change was made.
   It is corrected there.
 - **DEC-081** gave the fade as the cause of the swing between 1.4 and 4.7 s. DEC-082 corrects
   that.
+
+## 2026-11-30 — promotion: the records of the diagrams promotion and backlog item 9 (documentation only)
+
+| | |
+|---|---|
+| Promoted | `staging` (`ab9a99d`) to `production` as `e607016`, through #158 |
+| Merged | By Claude on 2026-11-30 at 18:35 (UTC+7), after Randi's Staging Preview review. He wrote "Preview reviewed, approved. merge #158 and sync staging" |
+| Tree | `2127999`, the same as `staging`'s and as the tree the release gate passed on |
+| Content state | Unchanged. Four documentation files only |
+| Purpose | Take the records of #156 and #157 to `production`, the repository's default branch, where readers see the documents (DEC-086) |
+
+### What went out
+
+| PR | What it records | Commit on `staging` |
+|---|---|---|
+| #156 | The promotion of 2026-11-30 (#153) | `ace2fb5` |
+| #157 | Backlog item 9 closed: its investigation, the correction of the promotion entry and DEC-081, DEC-082, and release checklist step 8 | `ab9a99d` |
+
+#155 and #154, two Dependabot updates, were already in production: they were merged there on
+2026-11-30.
+
+### How it was gated
+
+- **The release gate.** `SITE_URL=https://randi-fajar-wicaksono.vercel.app npm run
+  release:check`, its steps run one at a time on the tree being promoted, passed:
+  - `check`: 38 test files with 551 tests passed, and the build succeeded;
+  - release validation passed;
+  - no public link was broken (LinkedIn and the email link need a human);
+  - the end-to-end suite: 389 passed, 4 skipped, each engine in two halves with one worker;
+  - `audit:prod`: 0 vulnerabilities.
+- **CI.** On #158 (run 46407262907, `ab9a99d`) and on `e607016` (run 46410697952), `quality`,
+  `audit` and `e2e` passed, with 389 passed and 4 skipped, and CodeQL passed.
+- **A confidentiality scan.** It covered the 260 lines the promotion added, and the commit
+  messages since the previous promotion's sync. It found none of the names and numbers it looks
+  for. The same scan, run on the lines #115 removed, found 38.
+- **The site does not change.**
+  - Before the merge, a check written for this promotion compared production with the build being
+    promoted, route by route. It covered the visible text, the title, the canonical address, the
+    description and social tags, the status, `robots.txt` and the sitemap: 37 of 37 matched.
+  - Its break test changed one character of the home page's text, and it failed on exactly that
+    comparison.
+
+### Production verification
+
+The Production deployment succeeded 21 seconds after the merge. The checks ran at 18:36 and again
+at 18:47 (UTC+7). Both runs gave the same result:
+
+| Check | Result |
+|---|---|
+| `npm run smoke:live` | 29 of 29 |
+| The same site as before the merge: every route's visible text, title, canonical address, description and social tags, and status, and `robots.txt` and the sitemap, against a snapshot of production taken a minute before the merge | 37 of 37 |
+| The checks written for #153: the photograph's entrance and both case studies' diagrams | 26 of 26 |
+| The checks written for #144: the completed role, the overviews, the Résumé row, the cards' size, no overflow at 320 px | 51 of 51 |
+| The supplementary checks, including the served files against the commit | 58 of 58 |
+| The six cards served | Byte-identical across the two runs, and to the cards served before the promotion |
+
+The Smoke Check workflow ran after the Production deployment (run 46410754779) and passed.
+
+### Sync
+
+`staging` was then synced with `production` (`git-workflow.md` §10): `9552b05`, a merge commit
+with no file changes. It was pushed after `npm run check` and the end-to-end suite passed on it
+(551 tests; 389 passed, 4 skipped).
+
+### Not checked by Claude
+
+- The staging Preview, which Randi reviewed through his Vercel account before approving the
+  merge.
+- LinkedIn and the email action, which need a human. Nothing about them changed.
