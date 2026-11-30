@@ -146,6 +146,13 @@ Project Detail.
 - [ ] Lighthouse Performance ≥ 90 (NFAC-PERF-002, P1). A lower score needs a
       documented reason and Product Owner approval — most likely cause is the
       hero photograph, so check its dimensions and format first
+- [ ] PageSpeed's mobile figures read as the median of at least five runs per
+      page, never one (DEC-082). Its browser sometimes paints nothing for a
+      second or more after the page has loaded, which alone turns a 0.9 s Speed
+      Index into 2–4 s; treat such a run as noise. Start each run after the
+      previous one finishes: PageSpeed merges simultaneous analyses of one
+      address into a single run. The release audit's entry "2026-11-30 —
+      backlog item 9 closed" shows how these runs were told apart
 
 ```bash
 npm run audit:prod

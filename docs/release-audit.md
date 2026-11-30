@@ -1434,7 +1434,7 @@ pages on mobile. Its cause was not investigated.
 | Social cards for `/projects` and each case study (plan 3.9) | **Closed** in production by #129 (`aebefd3`) on 2026-11-26; see that entry. Built in #123 (`e98aa3b`). Claude merged it at Randi's request, given in the conversation, on 2026-11-23 at 00:45 (UTC+7), and `staging`'s tree after the merge is the one tested. `/projects` and each Published case study now have their own 1200×630 card, served as `og:image` and `twitter:image`. The projects index also has Twitter fields of its own. CI passed on `e98aa3b`: `quality`, `audit`, and `e2e` (353 passed, 4 skipped). #123 left three privacy checks unbroken, because the session that built it was refused the edits that break them. After the merge, at Randi's choice, a second Claude session broke each check on the merged tree (`a99371a`) and restored every edit. All four breaks failed as they should; #124 lists them. They also showed that `dynamicParams = false` is what makes a card's 404 the site's 404 page. With it set to true, the handler's own `notFound()` answers instead, with an empty body. The cards were not viewed on the staging Preview, which needs a Vercel login |
 | Card headlines not bold | **Fixed** 2026-11-27 (DEC-078, backlog item 5), and live since the promotion of 2026-11-28 (#144). Finding, in #123: no card headline rendered bold. Cause: `next/og` (`@vercel/og` 1.0.1 in Next.js 16.4.6) bundles only Geist Regular and registers it for weight 700 as well, so `fontWeight: 700` drew the regular face. Fix: the cards pass the renderer Geist Regular and Bold from the official release (`vercel/geist-font` v1.9.2, unmodified, SIL Open Font License, in `src/assets/fonts/geist`), read at build time. Both weights are needed, because giving the renderer any font replaces its built-in one. Verification: the files match the release tag's git blobs; their own tables say Geist Regular 400 and Geist Bold 700 with embedding permitted; a test reads those tables and failed when the Bold entry was pointed at the Regular file. All six cards were rendered and compared with production's. Each changed only in its headline band (0.9 to 4.1 % of pixels), the regular text did not change, and every card stayed 1200×630 |
 | Uneven word spacing on the cards | **Deferred** 2026-11-27 (DEC-078, backlog item 6). The cause was found in #123: Satori, which `next/og` bundles, positions each word by its unkerned width but draws it with kerning, so the gap after a word grows by that word's own kerning, about 5–6 px after "Software" and after "Yogyakarta,". Checked on 2026-11-27: Next.js 16.4.6, the newest 16.x release, bundles `@vercel/og` 1.0.1 with Satori 0.29.0. Satori 0.46.0 (2026-10-09) added a `fontKerning` property, which might even out the gaps by turning kerning off; that is untested. No compatible Next.js release bundles it, and the standalone `@vercel/og` (1.0.3) uses Satori 0.33.5. Using a newer Satori would mean a new dependency and moving the cards off `next/og`, which DEC-078 rules out. Revisit when a Next.js release bundles Satori 0.46 or later |
-| Safe project visuals (OPEN-006), custom domain (OPEN-007) | **Decided** 2026-11-26. Original technical diagrams where they support a case study, each reviewed before publication (DEC-076, backlog item 11). The first two, one for each case study, were approved as proposals on 2026-11-28 and are on `staging`; they reach production with the next promotion. The custom domain stays deferred (DEC-077) |
+| Safe project visuals (OPEN-006), custom domain (OPEN-007) | **Decided** 2026-11-26. Original technical diagrams where they support a case study, each reviewed before publication (DEC-076, backlog item 11). The first two, one for each case study, were approved as proposals on 2026-11-28, and are **live** since the promotion of 2026-11-30 (#153); see that entry. The custom domain stays deferred (DEC-077) |
 | The v2 résumé lists Backend Developer as current | By Randi's decision (D6), revised on 2026-11-26 and 2026-11-27 (DEC-073): two variants, from PDFs he will supply, with the current PDF staying until then (backlog item 12) |
 
 Randi decided these items on 2026-11-26, together with a few new ones. The decisions, and the work
@@ -1594,3 +1594,226 @@ Neither is part of this release, and both wait for Randi.
   whose first item named his review of it.
 - How each platform renders a shared link.
 - LinkedIn and the email action, which need a human. Nothing about them changed.
+
+## 2026-11-30 — promotion: the case-study diagrams and the hero photograph's rise
+
+| | |
+|---|---|
+| Promoted | `staging` (`7eda5d5`) to `production` as `99ebb5e`, through #153 |
+| Merged | By Claude on 2026-11-30 at 12:19 (UTC+7), with Randi's approval given in the conversation shortly before. He wrote "approved. please go ahead" in reply to Claude's report that ended: "The next promotion still needs your Preview review and go-ahead." |
+| Tree | `2dbe2fe`, the same as `staging`'s and as the tree the release gate passed on |
+| Content state | Changed: both case studies gain a `diagram` (DEC-076), whose words restate their published text. No other text, claim, or résumé changes |
+| Purpose | Take the approved diagrams live (backlog item 11), and stop the home page's photograph fading in (backlog item 9, DEC-081) |
+
+### What went out
+
+| PR | What it does | Commit on `staging` |
+|---|---|---|
+| #150 | Both case studies draw their approved diagram under Architecture and Workflow, from a new `diagram` field (DEC-076) | `d2a881a` |
+| #149 | The hero photograph rises without fading, as the hero's text does (DEC-081) | `af4777b` |
+| #152 | Dependabot groups `react`, `react-dom`, `@types/react` and `@types/react-dom` into one pull request | `e588074` |
+| #148 | Records: the previous promotion, and backlog items 3, 4 and 8 corrected | `a8d5454` |
+
+#145 and #151, two Dependabot updates, were already in production: they were merged there
+on 2026-11-28 and 2026-11-30.
+
+### How it was gated
+
+- **The release gate.** `SITE_URL=https://randi-fajar-wicaksono.vercel.app npm run
+  release:check`, its steps run one at a time on the tree being promoted, passed:
+  - `check`: 38 test files with 551 tests passed, and the build succeeded;
+  - release validation passed;
+  - no public link was broken (LinkedIn and the email link need a human);
+  - the end-to-end suite: 389 passed, 4 skipped. Each engine ran in two halves with one
+    worker, as CI runs it, because the laptop was short of memory;
+  - `audit:prod`: 0 vulnerabilities.
+- **CI.** On #153 (run 46357671013, `7eda5d5`) and on `99ebb5e` (run 46358794759),
+  `quality`, `audit` and `e2e` passed, with 389 passed and 4 skipped, and CodeQL passed.
+- **A confidentiality scan.** It covered the 1,165 lines the promotion added, and the commit
+  messages since the previous promotion's sync. It looked for the design reference's names,
+  the service names DEC-064 keeps out of public text, the internal application names,
+  phone-like numbers, and email addresses other than the public one. It found none. The same
+  scan, run on the lines #115 removed, found 38.
+
+### Production verification
+
+The Production deployment succeeded 27 seconds after the merge. `release-checklist.md` step 9
+ran at 12:22 and again at 12:33 (UTC+7). Both runs gave the same result:
+
+| Check | Result |
+|---|---|
+| `npm run smoke:live`: each Published page answers at the canonical address and declares it, and so do the sitemap and `robots.txt`; the résumé is a PDF; an unknown route is a 404; no Draft title shows | 29 of 29 |
+| This release's changes: the served stylesheet gives the photograph the rise and no fade; with motion allowed, the photograph's only animation is the rise, and nothing in the hero's entrance fades; each case study draws one diagram, captioned with its record's title and named by its description, with the gated build's words, under Architecture and Workflow; the wide layout only at 1280 px and the one-column layout only at 390 px, with no overflow at either | 26 of 26 |
+| The previous promotion's checks, which still hold: the completed role, the overviews, the Résumé row, every card 1200×630, no overflow at 320 px | 51 of 51 |
+| The supplementary checks: contact links, Draft content in the HTML, the DOM text, and every client JavaScript file, Not Found, the sitemap, social-card metadata, served files against the commit, and confidentiality | 58 of 58 |
+| The six cards served | Byte-identical across the two runs |
+
+The second row's checks were written for this release and run against production before the
+merge, as a break test. 18 of the 26 failed there, each on something this release changes; the
+other 8 passed. The Smoke Check workflow also ran after the Production deployment (run
+46358846495) and passed.
+
+### Mobile speed (backlog item 9)
+
+PageSpeed Insights, mobile (Lighthouse 13.6.0, emulated Moto G Power, Slow 4G), against
+production after the merge, between 12:41 and 12:55 (UTC+7). Each run is a separate analysis:
+
+| Page | Run | Performance | FCP | LCP | TBT | CLS | Speed Index |
+|---|---|---|---|---|---|---|---|
+| `/` | 1 | 97 | 1.2 s | 2.0 s | 0 ms | 0 | **4.2 s** |
+| `/` | 2 | 99 | 0.9 s | 2.0 s | 50 ms | 0 | **2.4 s** |
+| `/` | 3 | 99 | 0.9 s | 2.0 s | 30 ms | 0 | **1.1 s** |
+| `/backend` | 1 | 100 | 0.9 s | 0.9 s | 20 ms | 0 | 0.9 s |
+| `/backend` | 2 | 100 | 0.9 s | 0.9 s | 10 ms | 0 | 0.9 s |
+| `/backend` | 3 | 100 | 0.9 s | 0.9 s | 40 ms | 0 | 0.9 s |
+| `/infrastructure` | 1 | 100 | 0.9 s | 0.9 s | 0 ms | 0 | 0.9 s |
+| `/infrastructure` | 2 | 100 | 0.9 s | 0.9 s | 50 ms | 0 | 0.9 s |
+| `/infrastructure` | 3 | 100 | 0.9 s | 0.9 s | 40 ms | 0 | 0.9 s |
+
+A fourth analysis of `/`, started at about 12:43, never displayed, and its result could not be
+retrieved.
+
+**What the runs show.** Before the change, the home page's Speed Index was 4.7, 1.4 and 1.4 s
+(backlog item 9), and the fade was taken to be the cause of the variance (DEC-081). After it:
+
+- the Speed Index still varies, from 1.1 to 4.2 s, with a median of 2.4 s against 1.4 s;
+- the LCP is 2.0 s in every run, against 1.2 s measured at the V3 release (2026-11-22, one run),
+  and the report names the photograph as the LCP element.
+
+Backend and Infrastructure are unchanged at 0.9 s. Every figure is within NFAC-PERF-001 and
+NFAC-PERF-002: an LCP of at most 2.5 s, and a Performance score of at least 90.
+
+**Corrected the same day.** This entry first read these runs as "the change did not steady the
+home page", and offered an unverified explanation for the LCP. The investigation in the next entry
+found otherwise:
+
+- **The swing is PageSpeed's own.** In some runs its browser paints nothing for 0.8–1.7 s after
+  the page has loaded, on pages with and without the photograph. Two of the three runs of `/`
+  above had that delay. Without it, the home page measures 0.9–1.1 s, as the other pages do.
+- **The 2.0 s LCP is the photograph, now counted.** Chrome does not count an image whose first
+  paint is fully transparent, which could happen to the photograph while it faded in.
+
+Item 9 is closed; see the next entry.
+
+### Sync
+
+`staging` was then synced with `production` (`git-workflow.md` §10): `3e20911`, a merge commit
+with no file changes, pushed after `npm run check` and the end-to-end suite passed on its tree
+(551 tests; 389 passed, 4 skipped), each engine in two halves with one worker.
+
+Firefox's first half failed twice before that, while the laptop's CPU stood at 93–100% with
+other applications running. Every failure was a timeout:
+
+- a browser context that took too long to close;
+- an accessibility scan that ran past 30 seconds;
+- a click whose navigation did not arrive within 5 seconds.
+
+It passed on the third run, once the load fell. The same tree had passed the full gate twice
+earlier that day, and in CI three times.
+
+### Since the merge
+
+Dependabot reads its configuration from `production`, so #152's group took effect at the merge:
+
+- **Within two minutes of the merge,** Dependabot opened #154, which updates the React group
+  together: `react` and `react-dom` from 19.2.8 to 19.3.1, `@types/react` to 19.3.3, and
+  `@types/react-dom` to 19.3.0.
+- **It closed #146**, which could not install, as superseded by #154.
+- **It also opened #155**, Prettier 3.10.1.
+
+Both pass CI, and both wait for Randi.
+
+### Not checked by Claude
+
+- The staging Preview, which sits behind the Vercel login. Randi's approval answered a report
+  that ended by asking for his review of it.
+- How each platform renders a shared link. No card changed.
+- LinkedIn and the email action, which need a human. Nothing about them changed.
+
+## 2026-11-30 — backlog item 9 closed: the Speed Index swing is PageSpeed's own
+
+| | |
+|---|---|
+| Question | Why the home page's mobile Speed Index still varied after #153 (4.2, 2.4 and 1.1 s), and why its LCP rose to 2.0 s |
+| Answer | The swing comes from a late first paint inside PageSpeed's browser, on any page. The 2.0 s LCP is the photograph, now counted. The fade's removal worked |
+| Decision | No page change. PageSpeed's mobile figures are read as the median of at least five runs, and a run whose first paint comes after the page has loaded is treated as noise (DEC-082). Randi chose this on 2026-11-30 |
+| Repository change | Records only: this entry, the correction in the previous entry, backlog item 9, DEC-082, and `release-checklist.md` step 8 |
+
+### How it was measured
+
+- **PageSpeed's own data.** Each PageSpeed report contains the full Lighthouse result, including
+  the timings PageSpeed's browser observed before it simulated a slow phone. They were read for
+  every run.
+- **Distinct runs only.** PageSpeed merges simultaneous analyses of one address into a single run
+  under several report IDs. Such duplicates were counted once.
+- **Local experiments in Chrome 158**, against production. PageSpeed uses Chrome 157.
+
+### The swing is a late first paint in PageSpeed's browser
+
+PageSpeed, mobile, production, 2026-11-30. The control pages share nothing with this site.
+
+| Page | Runs | Simulated Speed Index (ms) | Runs whose first paint came after the page had loaded |
+|---|---|---|---|
+| `/` | 5 | 901, 1,054, 2,266, 2,385, 4,228 | 3 |
+| `/backend` | 4 | 901, 901, 901, 937 | 0 |
+| `/infrastructure` | 4 | 901, 901, 901, 2,382 | 1 |
+| Jury case study | 2 | 901, 2,257 | 1 |
+| Portfolio case study | 3 | 901, 901, 2,178 | 1 |
+| example.com, example.org, example.net | 3 | 754, 754, 755 | 0 |
+
+- **Every run with a late first paint scored 2.2–4.2 s, and every other run 0.9–1.1 s,** on every
+  page.
+- **PageSpeed simulates the mobile Speed Index from what its browser observed.** Across these runs
+  the reported value rose by about 1.4–1.5 ms for each millisecond observed.
+- **The late paint is not the page's doing.**
+  - In the slowest run of `/`, 1.7 s passed between the page finishing loading and its first paint.
+    That gap held 45 ms of main-thread work, and no request was pending but Next's background
+    prefetches.
+  - In the late run of `/infrastructure`, which has no photograph, 0.8 s passed with 94 ms of work.
+  - The HTML has no render-blocking hints.
+- **It does not reproduce locally.** In Chrome 158 without a GPU and with the CPU slowed 4×, 15
+  loads of `/`, `/backend` and the jury case study painted before they finished loading, all but
+  one, which painted 18 ms after.
+- **Not settled:**
+  - why PageSpeed's browser holds back the first frame;
+  - whether something this site's pages share makes it likelier. The control pages had no delay in
+    3 runs, which at this rate could be chance.
+
+### The fade's removal worked
+
+Without the late paint, the home page measures 0.9–1.1 s, the same as the other pages. Before the
+change, its two runs without a high outlier measured 1.4 s (backlog item 9).
+
+### The 2.0 s LCP is the photograph, now counted
+
+- **PageSpeed names the photograph as the LCP element,** 412×455 px on a phone.
+- **Chrome does not count an image whose first paint is fully transparent.**
+  - With the old fade injected, Chrome 158 skipped the photograph in 1 of 4 runs, and the headline
+    became the LCP.
+  - Without the fade, it counted the photograph in all 6 runs, in Chrome 158 and Chromium 151.
+- **In PageSpeed's lab the photograph usually arrives before the first paint:** 172 ms against a
+  244 ms first paint in run 3 of `/` after #153. While it faded in, it was then first painted at
+  opacity 0.
+
+The photograph is drawn when it was before; the measurement now includes it. 2.0 s is within
+NFAC-PERF-001's 2.5 s.
+
+### `fetchpriority="high"` was tried and not adopted
+
+Lighthouse's one flag on the photograph is that its preload should carry `fetchpriority="high"`.
+It was tried locally in Chrome 158, under PageSpeed's throttling, in four alternating pairs:
+
+| | Without | With `fetchpriority="high"` |
+|---|---|---|
+| Photograph requested at | Low priority | High priority |
+| Photograph finished (median) | 1,198 ms | 1,164 ms |
+| LCP (median) | 1,748 ms | 1,756 ms |
+
+No change was made.
+
+### Corrections
+
+- **The previous entry** read the promotion's runs as "the change did not steady the home page".
+  It is corrected there.
+- **DEC-081** gave the fade as the cause of the swing between 1.4 and 4.7 s. DEC-082 corrects
+  that.
