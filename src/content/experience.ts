@@ -73,8 +73,11 @@ export const experience = [
       "Troubleshoot AWS email-event delivery, dead-letter routing, cloud-region mismatches, and application configuration issues across environments.",
     ],
 
+    // The second sentence is Randi's wording of 2026-11-30 (DEC-087): he took
+    // part in these fixes, so it no longer reads "Resolved", and it names no
+    // proxy technology.
     contributions: [
-      "Migrated Jenkins build execution to an Ubuntu-based AWS EC2 agent, configuring Docker Buildx, QEMU, AWS CLI, and headless Chrome. Resolved WebSocket connectivity, Nginx reverse-proxy, file-permission, and environment PATH issues.",
+      "Migrated Jenkins build execution to an Ubuntu-based AWS EC2 agent, configuring Docker Buildx, QEMU, AWS CLI, and headless Chrome. Investigated and helped resolve WebSocket connectivity, reverse-proxy configuration, file-permission, and environment PATH issues.",
     ],
 
     // Jenkins, Linux, and AWS gained skill records on 2026-11-19, when Randi
