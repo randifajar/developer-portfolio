@@ -528,3 +528,6 @@ ledger, as DEC-071 to DEC-080 alongside the decisions above.
   under Architecture and Workflow. Live since #153, after Randi's Staging Preview review.
 - **#153.** The promotion of 2026-11-30 took items 9 and 11 live, with #152. The release audit
   records how it was gated and verified, and the PageSpeed runs after it.
+- **#158.** A documentation-only promotion took the records of #153 and item 9 to `production`
+  the same day (DEC-086). The site was checked before and after the merge, and served the same
+  pages.
