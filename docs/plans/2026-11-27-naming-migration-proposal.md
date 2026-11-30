@@ -5,7 +5,7 @@
 | Field | Value |
 |---|---|
 | Date | 2026-11-27 |
-| Status | **Proposed.** Nothing is renamed until Randi approves this proposal, and each rename is its own step |
+| Status | **Deferred by decision, 2026-11-30 (DEC-083).** Randi W01 stays the project's identity, and nothing is renamed until further notice: no immediate benefit justifies the deployment and integration risk. The analysis below stands for when the question returns, and any rename would still be its own approved step |
 | Source | DEC-071 (the Randi W01 identity), DEC-077 (the domain stays), backlog item 8 |
 | Scope | The four names that still say "developer-portfolio" or point to it: the GitHub repository, the Vercel project, the production domain, and the package |
 

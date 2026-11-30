@@ -132,11 +132,11 @@ ledger, as DEC-071 to DEC-080 alongside the decisions above.
 | 5 | Card headline weight | 6, B | **Done**, live since #144 |
 | 6 | Card word spacing check | 7 | **Done:** deferred (section 4) |
 | 7 | Randi W01 in the README and documentation | 12, C | **Done** in #140 |
-| 8 | Naming migration proposal | 12 | **Proposal done** in #143. The new names, and approval before any rename |
+| 8 | Naming migration proposal | 12 | **Done:** decided 2026-11-30. Randi W01 stays the identity, and nothing is renamed until further notice (DEC-083) |
 | 9 | Home page mobile performance investigation | 10 | **Done:** closed 2026-11-30 with no page change. The remaining swing is PageSpeed's own late first paint (DEC-082) |
-| 10 | Jenkins CI/CD case study | 3 | Answers to the proposal's questions; content approval |
+| 10 | Jenkins CI/CD case study | 3 | Answers to the proposal's 22 questions, which Randi is preparing; then content approval. Draft until then (DEC-085) |
 | 11 | Case-study diagrams | 4 | **Done** for both case studies, live since #153; the Jenkins one waits for item 10 |
-| 12 | Two résumé variants and a contextual Résumé menu | 2, D | The two approved PDFs |
+| 12 | Two résumé variants and a contextual Résumé menu | 2, D | The two approved PDFs. The backend one replaces `/resume.pdf` as soon as it is ready (DEC-084) |
 | 13 | The next promotion | 8, 9 | **Done:** #144, 2026-11-28 |
 
 **Why this order:**
@@ -334,6 +334,13 @@ ledger, as DEC-071 to DEC-080 alongside the decisions above.
 - **Done when.** The proposal lists, for each rename, the effects, the steps, the verification, and
   the way back.
 - **Needs from Randi.** Approval of the proposal before anything is renamed.
+- **Decision, 2026-11-30 (DEC-083).**
+  - Randi W01 stays the project's official identity.
+  - The GitHub repository, the Vercel project, the production domain, and the package keep their
+    names.
+  - The technical naming migration and the custom domain are deferred until further notice: no
+    immediate benefit justifies the deployment and integration risk.
+  - The proposal stays in `docs/plans/` for when the question returns.
 
 ### Item 9 — Home page mobile performance investigation
 
@@ -400,6 +407,10 @@ ledger, as DEC-071 to DEC-080 alongside the decisions above.
   - Release validation passes.
   - He approves the text.
 - **Needs from Randi.** Answers to the proposal's questions, and content approval.
+- **Decision, 2026-11-30 (DEC-085).** Randi is preparing his answers to the 22 questions
+  separately. The case study and its diagram stay Draft until he has confirmed the technical
+  details and approved the final content. Until he has answered, the proposal stays outside this
+  repository.
 
 ### Item 11 — Case-study diagrams
 
@@ -446,6 +457,11 @@ ledger, as DEC-071 to DEC-080 alongside the decisions above.
   - Release validation enforces one active résumé per variant.
 - **Needs from Randi.** The two approved PDFs. `/resume.pdf` serves the backend one (answered
   2026-11-27).
+- **Decision, 2026-11-30 (DEC-084).** The scope no longer waits for both PDFs.
+  - The approved backend résumé replaces `/resume.pdf` as soon as it is ready.
+  - The infrastructure résumé follows when it is approved.
+  - The Résumé menu keeps deriving its entries from the published records (DEC-074).
+  - Each PDF still has its personal-data check before it is committed.
 
 ### Item 13 — The next promotion
 
@@ -498,9 +514,9 @@ ledger, as DEC-071 to DEC-080 alongside the decisions above.
 - **Item 4, #142.** The smoke check runs as `npm run smoke:live`, and from a workflow after each
   Production deployment and daily. Its first runs followed #144: 29 of 29 checks passed, and the
   drill opened its issue (#147) and the next run closed it.
-- **Item 8, #143.** The naming migration proposal is in `docs/plans/`. Nothing is renamed: that
-  waits for Randi to choose the new names and approve a rename, and for the two Vercel checks the
-  proposal lists, which only his account can make.
+- **Item 8, #143.** The naming migration proposal is in `docs/plans/`. On 2026-11-30 Randi
+  decided that nothing is renamed for now: Randi W01 stays the identity, and the repository, the
+  Vercel project, the domain, and the package keep their names until further notice (DEC-083).
 - **Item 13, #144.** The promotion of 2026-11-28 took items 1, 2, 3, 4, 5, 7, 8, and 14 live,
   with #133. The release audit records how it was gated and verified.
 - **Item 9.** The hero photograph rises without fading, the findings' recommendation (DEC-081).
