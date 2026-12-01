@@ -131,6 +131,16 @@ item and are recorded there. Two concern the whole backlog:
   has worked with, Nginx included. Case studies follow DEC-064: no internal topology,
   configuration details, or relationships between internal services.
 
+### 1.3 The decisions of 2026-12-01
+
+- **Documentation follows the next promotion (DEC-079).** #162 is the records of DEC-088 to
+  DEC-091 and of the promotion #161. It goes to `production` with the next promotion. DEC-086
+  stays a specific exception, not the default.
+- **The résumés do not block other work.** Randi supplies both PDFs when they are ready. The
+  Jenkins case study and the other approved improvements go ahead without them (item 12).
+- **The Jenkins case study's final review.** Randi asked for the complete revision 2 text and
+  diagram. Publication approval stays pending until he approves them (item 10, DEC-091).
+
 ---
 
 ## 2. The backlog, in priority order
@@ -148,9 +158,9 @@ item and are recorded there. Two concern the whole backlog:
 | 7 | Randi W01 in the README and documentation | 12, C | **Done** in #140 |
 | 8 | Naming migration proposal | 12 | **Done:** decided 2026-11-30. Randi W01 stays the identity, and nothing is renamed until further notice (DEC-083) |
 | 9 | Home page mobile performance investigation | 10 | **Done:** closed 2026-11-30 with no page change. The remaining swing is PageSpeed's own late first paint (DEC-082) |
-| 10 | Jenkins CI/CD case study | 3 | Answered 2026-11-30. Three approvals, in order: the final text and diagram, publication, then the promotion (DEC-091). Draft until then |
+| 10 | Jenkins CI/CD case study | 3 | Revision 2 sent for Randi's final review, 2026-12-01. Then publication approval, then the promotion (DEC-091). Draft until then |
 | 11 | Case-study diagrams | 4 | **Done** for both case studies, live since #153; the Jenkins one waits for item 10 |
-| 12 | Two résumé variants and a contextual Résumé menu | 2, D | The two approved PDFs, which Randi supplies to DEC-090's requirements. The backend one replaces `/resume.pdf` as soon as it is ready (DEC-084) |
+| 12 | Two résumé variants and a contextual Résumé menu | 2, D | The two approved PDFs, which Randi supplies to DEC-090's requirements. The backend one replaces `/resume.pdf` as soon as it is ready (DEC-084). Neither blocks other approved work |
 | 13 | The next promotion | 8, 9 | **Done:** #144, 2026-11-28 |
 
 **Why this order:**
@@ -434,6 +444,10 @@ item and are recorded there. Two concern the whole backlog:
 - **Decision, 2026-11-30 (DEC-091).** Three approvals, in order: the final text and diagram, then
   publication, then the production promotion after his Staging Preview review. The case study
   stays Draft until all three are given.
+- **Final review, 2026-12-01.** The complete revision 2 text and its diagram went to Randi,
+  outside this repository. He reviews the technical claims, his individual contributions,
+  confidentiality, the narrative, and the visual presentation. Publication approval stays pending
+  until he approves them.
 
 ### Item 11 — Case-study diagrams
 
@@ -495,6 +509,8 @@ item and are recorded there. Two concern the whole backlog:
     experience, while project descriptions follow the portfolio's confidentiality rules.
 
   Randi supplies both PDFs. Claude generates, modifies, or publishes none without his approval.
+- **Decision, 2026-12-01.** Randi provides both PDFs when they are ready. Neither blocks the
+  Jenkins case study or any other approved improvement.
 
 ### Item 13 — The next promotion
 
@@ -578,3 +594,5 @@ item and are recorded there. Two concern the whole backlog:
 - **Item 15, #160.** The Jenkins troubleshooting line reads "Investigated and helped resolve …"
   in the experience record and on the Infrastructure page (DEC-087). The promotion #161 took it
   live on its own, ahead of the Jenkins case study (DEC-089), with the records of #159.
+- **#162.** The records of DEC-088 to DEC-091 and of the promotion #161, merged into `staging` on
+  2026-12-01 (UTC+7). They go to `production` with the next promotion (DEC-079).
