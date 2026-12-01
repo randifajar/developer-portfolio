@@ -68,7 +68,6 @@ All criteria in this document are `P0` or `P1`.
 - The page displays:
   - `Randi Fajar Wicaksono`
   - The approved professional title
-  - The approved headline
   - `Sleman, Yogyakarta, Indonesia`
 - The page does not state availability.
 
@@ -86,6 +85,12 @@ All criteria in this document are `P0` or `P1`.
 > **Location amended on 2026-11-19 (SUP-015).** "Sleman, Yogyakarta, Indonesia",
 > as in the experience records and on both résumés; it was `Yogyakarta,
 > Indonesia` (DEC-013).
+>
+> **Headline removed on 2026-12-01 (SUP-019).** The list included "The approved
+> headline": the profile's `headline` field (OPEN-001), which no page has shown
+> since V3 (#107). Randi confirmed its wording on 2026-12-01 as a content
+> record, and showing it on a page needs his approval. The headline that DEC-072
+> keeps is the professional title, which the Overall hero shows above the name.
 
 **Acceptance evidence**
 - Homepage screenshot on desktop
@@ -114,7 +119,7 @@ All criteria in this document are `P0` or `P1`.
 
 ---
 
-## FAC-PROFILE-003 — Display the professional summary
+## FAC-PROFILE-003 — Display the profile statement
 
 **Priority:** P0
 
@@ -122,14 +127,31 @@ All criteria in this document are `P0` or `P1`.
 - A Published Professional Profile exists.
 
 **When**
-- A visitor views the About section.
+- A visitor views the Profile section of the homepage.
 
 **Then**
-- The section explains:
-  - Backend-focused full-stack positioning
-  - Relevant professional experience
-  - Main engineering strengths
-  - Current career direction
+- The section shows the approved profile statement (OPEN-009).
+- It lists where Randi is based, his current or most recent role and its
+  company, his years in software delivery, and his education, each taken from
+  a content record.
+
+> **Amended on 2026-12-01 (SUP-019).** This criterion was "Display the
+> professional summary". It asked an About section to explain backend-focused
+> full-stack positioning, relevant professional experience, main engineering
+> strengths, and current career direction. V3 replaced the About section with
+> the Overall page's profile (SUP-012, UX3 7.1), and no page has shown the
+> summary since (#107). Randi confirmed the summary's wording on 2026-12-01 as
+> a content record, and showing it on a page needs his approval.
+>
+> Of the four points, the positioning is now the professional title
+> (FAC-PROFILE-001, SUP-010), and the experience is in the statement and the
+> list. What the engineering covers has sections of its own, Engineering focus
+> and How I approach engineering (UX3 7.1). The Career section tells the
+> direction the career has taken, and no section states a current one: Randi
+> had the availability statement and the target roles removed (SUP-011,
+> SUP-017), and since his role ended the site makes no new employment claim
+> (DEC-072). The section and its list are asserted by
+> `tests/components/overall-page.test.tsx`.
 
 ---
 
