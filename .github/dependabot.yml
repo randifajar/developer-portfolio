@@ -42,6 +42,17 @@ updates:
           - "@types/react"
           - "@types/react-dom"
 
+      # Vitest's packages are released together, and each requires vitest at
+      # exactly its own version: @vitest/coverage-v8 4.1.12 asks for vitest
+      # 4.1.12, and 5.1.2 for vitest 5.1.2. Dependabot proposed
+      # @vitest/coverage-v8 5.1.2 alone in #167, which npm could not install
+      # (ERESOLVE). Grouped, vitest and its packages arrive in one pull request,
+      # so CI tests the new major as a whole.
+      vitest:
+        patterns:
+          - "vitest"
+          - "@vitest/*"
+
     # Three packages are held back deliberately. Without these rules Dependabot
     # reopens the same pull requests every Monday, each failing CI for a known
     # reason — and a recurring red check trains everyone to stop reading them.
