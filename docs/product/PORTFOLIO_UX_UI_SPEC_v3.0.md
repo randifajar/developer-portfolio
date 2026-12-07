@@ -137,7 +137,7 @@ measures them against the contrast and zoom tests.
 | < 900 px | The career sequence stops pinning and stacks (§8.4). Profile and project rows become one column. The approach and toolkit grids drop to two columns |
 | < 860 px | Hero content aligns to the bottom, under the photograph. Education and the work blocks become one column |
 | < 760 px | Engineering focus, role lists, case-study sections and footer columns become one column |
-| < 640 px | The header height token drops to 76 px and its gaps tighten. The Infrastructure mode label shortens to "Infra"; its accessible name stays "Infrastructure" |
+| < 640 px | The header height token drops to 76 px and its gaps tighten. The Infrastructure mode label shortens to "Infra", and its accessible name with it: a control is named by the text it shows (WCAG 2.5.3, DEC-092). Until 2026-12-07 the name stayed "Infrastructure" |
 | < 560 px | The approach grid becomes one column |
 | < 520 px | The toolkit becomes one column |
 | 390 px | The header is still one row |

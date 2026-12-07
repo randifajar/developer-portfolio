@@ -22,6 +22,24 @@ afterEach(() => {
   navigation.pathname = "/";
 });
 
+/**
+ * A mode link found by its route. Not by name: the Infrastructure link is named
+ * by the label it shows, and jsdom applies no stylesheet, so it renders both
+ * labels and names the link with the two run together. The real names, "Infra"
+ * on a phone and "Infrastructure" above 640 px, are asserted in a browser
+ * (e2e/home.spec.ts).
+ */
+function modeLink(href: string): HTMLElement {
+  const link = within(screen.getByRole("navigation", { name: "Modes" }))
+    .getAllByRole("link")
+    .find((candidate) => candidate.getAttribute("href") === href);
+
+  if (!link) {
+    throw new Error(`No mode link to ${href}`);
+  }
+  return link;
+}
+
 describe("ModeSwitch (UX3 6.2)", () => {
   it("links the three modes, in order, to real routes (V3-NAV-001, 002)", () => {
     render(<ModeSwitch />);
@@ -40,9 +58,7 @@ describe("ModeSwitch (UX3 6.2)", () => {
 
     expect(screen.getByRole("link", { name: "Backend" })).toHaveAttribute("aria-current", "page");
     expect(screen.getByRole("link", { name: "Overall" })).not.toHaveAttribute("aria-current");
-    expect(screen.getByRole("link", { name: "Infrastructure" })).not.toHaveAttribute(
-      "aria-current",
-    );
+    expect(modeLink("/infrastructure")).not.toHaveAttribute("aria-current");
   });
 
   it("marks no mode off the mode routes", () => {
@@ -54,21 +70,28 @@ describe("ModeSwitch (UX3 6.2)", () => {
     }
   });
 
-  it("keeps the full accessible name where the label shortens to Infra", () => {
+  it("names the Infrastructure link by the label it shows, never a hidden one (WCAG 2.5.3, DEC-092)", () => {
     render(<ModeSwitch />);
-    const link = screen.getByRole("link", { name: "Infrastructure" });
+    const link = modeLink("/infrastructure");
+    const short = within(link).getByText("Infra");
+    const full = within(link).getByText("Infrastructure");
 
-    expect(link).toHaveTextContent("Infra");
+    // No name of its own: the visible label is the name.
+    expect(link).not.toHaveAttribute("aria-label");
+    // Each label leaves the accessibility tree by display at the other width,
+    // never by aria-hidden, which would take it out of the name everywhere.
+    expect(short).toHaveClass("sm:hidden");
+    expect(full).toHaveClass("hidden", "sm:inline");
+    expect(short).not.toHaveAttribute("aria-hidden");
+    expect(full).not.toHaveAttribute("aria-hidden");
   });
 
   it("shows the current mode by shape, not colour alone (a filled pill)", () => {
     navigation.pathname = "/infrastructure";
     render(<ModeSwitch />);
 
-    expect(screen.getByRole("link", { name: "Infrastructure" }).className).toContain(
-      "rounded-full",
-    );
-    expect(screen.getByRole("link", { name: "Infrastructure" }).className).toContain("bg-accent");
+    expect(modeLink("/infrastructure").className).toContain("rounded-full");
+    expect(modeLink("/infrastructure").className).toContain("bg-accent");
     expect(screen.getByRole("link", { name: "Overall" }).className).not.toContain("bg-accent");
   });
 });
