@@ -16,9 +16,11 @@ import { countedNoun } from "@/lib/numbers";
  * Backend, Infrastructure, All projects, Résumés. Contact follows in the
  * footer, as on every page.
  *
- * Each entry is named by its label alone, and its line of description is the
- * accessible description, so a screen reader announces "Backend, link" and
- * then the detail, rather than one long run-on name.
+ * Each entry is named by everything it shows, its label and then its line of
+ * description, so the name contains the visible text (WCAG 2.5.3, Label in
+ * Name; DEC-092). Until 2026-12-07 the label alone was the name and the line
+ * its accessible description, which axe-core 4.14 flags. The arrow is
+ * decoration, hidden from assistive technology.
  *
  * The descriptions are the approved mockup's, with one change: its "Seven
  * pieces of work, by discipline" is a count, so it is counted here from what
@@ -102,17 +104,8 @@ export function ExploreSection() {
         <ul className="flex flex-col border-b border-border">
           {destinations.map((destination) => (
             <li key={destination.id}>
-              <Link
-                href={destination.href}
-                aria-labelledby={`explore-${destination.id}`}
-                aria-describedby={`explore-${destination.id}-description`}
-                className={ROW_CLASS}
-              >
-                <RowText
-                  id={`explore-${destination.id}`}
-                  label={destination.label}
-                  description={destination.description}
-                />
+              <Link href={destination.href} className={ROW_CLASS}>
+                <RowText label={destination.label} description={destination.description} />
                 <span aria-hidden="true" className="text-page-title text-accent">
                   →
                 </span>
@@ -121,16 +114,8 @@ export function ExploreSection() {
           ))}
           {resumes ? (
             <li>
-              <ResumeMenuTrigger
-                aria-labelledby="explore-resumes"
-                aria-describedby="explore-resumes-description"
-                className={ROW_CLASS}
-              >
-                <RowText
-                  id="explore-resumes"
-                  label={resumes.label}
-                  description={resumes.description}
-                />
+              <ResumeMenuTrigger className={ROW_CLASS}>
+                <RowText label={resumes.label} description={resumes.description} />
                 <span aria-hidden="true" className="text-page-title text-accent">
                   ↗
                 </span>
@@ -143,23 +128,16 @@ export function ExploreSection() {
   );
 }
 
-function RowText({
-  id,
-  label,
-  description,
-}: {
-  readonly id: string;
-  readonly label: string;
-  readonly description: string;
-}) {
+/**
+ * The space between the two lines is never drawn, since whitespace between
+ * flex items is not rendered, but it keeps the label and the description two
+ * words apart in the accessible name wherever styles do not apply.
+ */
+function RowText({ label, description }: { readonly label: string; readonly description: string }) {
   return (
     <span className="flex flex-col gap-1">
-      <span id={id} className="text-page-title font-semibold">
-        {label}
-      </span>
-      <span id={`${id}-description`} className="text-body text-text-secondary">
-        {description}
-      </span>
+      <span className="text-page-title font-semibold">{label}</span>{" "}
+      <span className="text-body text-text-secondary">{description}</span>
     </span>
   );
 }

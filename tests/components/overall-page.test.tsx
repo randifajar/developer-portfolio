@@ -194,19 +194,39 @@ describe("Overall content (UX3 7.1)", () => {
     renderOverall();
     const explore = within(screen.getByRole("region", { name: "Explore further" }));
 
-    expect(explore.getByRole("link", { name: "Backend" })).toHaveAttribute("href", "/backend");
-    expect(explore.getByRole("link", { name: "Infrastructure" })).toHaveAttribute(
-      "href",
-      "/infrastructure",
-    );
-    expect(explore.getByRole("link", { name: "All projects" })).toHaveAccessibleDescription(
-      /^\w+ pieces? of work, by discipline\.$/,
-    );
+    expect(
+      explore.getByRole("link", { name: "Backend Services, data, integrations and debugging." }),
+    ).toHaveAttribute("href", "/backend");
+    expect(
+      explore.getByRole("link", {
+        name: "Infrastructure Jenkins, Linux and Docker, AWS, and the troubleshooting between them.",
+      }),
+    ).toHaveAttribute("href", "/infrastructure");
+    expect(
+      explore.getByRole("link", { name: /^All projects \w+ pieces? of work, by discipline\.$/ }),
+    ).toHaveAttribute("href", "/projects");
 
     // Only the backend résumé is published, so the row names that one (DEC-074).
-    const resumes = explore.getByRole("button", { name: "Résumé" });
+    const resumes = explore.getByRole("button", { name: "Résumé Backend engineering résumé." });
     expect(resumes).toHaveAttribute("popovertarget", "resume-menu");
-    expect(resumes).toHaveAccessibleDescription("Backend engineering résumé.");
+  });
+
+  it("names each onward path by everything it shows (WCAG 2.5.3, DEC-092)", () => {
+    renderOverall();
+    const explore = within(screen.getByRole("region", { name: "Explore further" }));
+    const rows = [...explore.getAllByRole("link"), ...explore.getAllByRole("button")];
+
+    expect(rows).toHaveLength(4);
+    for (const row of rows) {
+      // The label and its line of description, without the decorative arrow.
+      const shown = Array.from(row.querySelectorAll(":scope > span:not([aria-hidden]) > span"))
+        .map((line) => line.textContent)
+        .join(" ");
+
+      expect(row).toHaveAccessibleName(shown);
+      // The line is in the name, so it is not repeated as a description.
+      expect(row).not.toHaveAttribute("aria-describedby");
+    }
   });
 });
 

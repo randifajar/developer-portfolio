@@ -20,9 +20,11 @@ import { ROUTES } from "@/lib/constants";
  * before that, and wherever it cannot be measured, the active link fills
  * itself. Reduced motion stops the movement through the global guard.
  *
- * Below 640 px the Infrastructure label shortens to "Infra" (UX3 5). The link
- * keeps its full accessible name, so a screen reader never hears the
- * abbreviation.
+ * Below 640 px the Infrastructure label shortens to "Infra" (UX3 5), and the
+ * link is named by the label it shows: the other one is `display: none`, which
+ * leaves it out of the accessibility tree. Someone using voice control can say
+ * what they see (WCAG 2.5.3, Label in Name; DEC-092). Until 2026-12-07 the link
+ * was named "Infrastructure" at every width, which axe-core 4.14 flags.
  *
  * Spacing is the approved mockup's: 0.05em tracking, 16 px of padding, 11 px
  * below 640 px. P4 had the eyebrow's 0.2em, which made the header 23 px too
@@ -107,7 +109,6 @@ export function ModeSwitch() {
               <Link
                 href={link.href}
                 aria-current={current ? "page" : undefined}
-                aria-label={link.short ? link.label : undefined}
                 className={[
                   "relative inline-flex min-h-10 items-center rounded-full px-[11px] text-kicker font-semibold tracking-[0.05em] sm:px-4",
                   current
@@ -119,12 +120,8 @@ export function ModeSwitch() {
               >
                 {link.short ? (
                   <>
-                    <span aria-hidden="true" className="sm:hidden">
-                      {link.short}
-                    </span>
-                    <span aria-hidden="true" className="hidden sm:inline">
-                      {link.label}
-                    </span>
+                    <span className="sm:hidden">{link.short}</span>
+                    <span className="hidden sm:inline">{link.label}</span>
                   </>
                 ) : (
                   link.label
