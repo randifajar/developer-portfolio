@@ -2050,8 +2050,9 @@ Dependabot reads its configuration from `production`, so #170's group took effec
   together: `vitest` and `@vitest/coverage-v8` from 4.1.12 to 5.1.2.
 - **It closed #166 two minutes after the merge,** since `production` now has
   `@axe-core/playwright` 4.14.1.
+- **It also opened #174**, `eslint-config-next` 16.5.0.
 
-#173 waits for Randi's decision on Vitest 5.
+#173 and #174 wait for Randi. #173 needs his decision on Vitest 5.
 
 ### Not checked by Claude
 
