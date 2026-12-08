@@ -2073,3 +2073,93 @@ its tree.
 - The new names with a real screen reader. For the check above, Playwright and axe-core read
   them in Chromium. The end-to-end suite asserts them in Chromium, Firefox and WebKit.
 - LinkedIn and the email action, which need a human. Nothing about them changed.
+
+## 2026-12-08 — promotion: the record of #172 and the coverage pattern (no change to the site)
+
+| | |
+|---|---|
+| Promoted | `staging` (`19e9289`) to `production` as `b277305`, through #177 |
+| Merged | By Claude on 2026-12-08 at 22:30 (UTC+7), after Randi's Staging Preview review. He wrote "Preview reviewed, approved. merge #177 and sync staging" |
+| Tree | `3e9c471`, the same as `staging`'s and as the tree the release gate passed on |
+| Content state | Unchanged. Two documentation files, and the coverage configuration, which only `npm run test:coverage` reads |
+| Purpose | Take the record of the promotion #172 and the coverage pattern to `production`, the repository's default branch, where readers see the documents. Randi asked for this promotion on 2026-12-08. Like #158 (DEC-086), it carries maintenance only, which DEC-079 otherwise holds for the next approved improvements |
+
+### What went out
+
+| PR | What it does | Commit on `staging` |
+|---|---|---|
+| #176 | The coverage report measures the social card again. Vitest 5 matches the coverage patterns exactly, so the domain layer's pattern now names `.tsx` files too | `c6c4a2f` |
+| #175 | Records: the promotion #172, its sync, and the Dependabot updates #173 and #174 that followed it. The backlog's lines for #162 and #172 | `19e9289` |
+
+#173 and #174, two Dependabot updates, were already in production: they were merged there on
+2026-12-08.
+
+### How it was gated
+
+- **The release gate.** `SITE_URL=https://randi-fajar-wicaksono.vercel.app npm run
+  release:check`, its steps run one at a time on the tree being promoted after a clean
+  `npm ci`, passed:
+  - `check`: 38 test files with 553 tests passed, and the build succeeded;
+  - release validation passed;
+  - no public link was broken (LinkedIn and the email link need a human);
+  - the end-to-end suite: 395 passed, 4 skipped, each engine in two halves with one worker;
+  - `audit:prod`: 0 vulnerabilities. `npm ci` reported 0 across all dependencies.
+- **CI.** On #177 (run 48064271135, `19e9289`) and on `b277305` (run 48094494311), `quality`,
+  `audit` and `e2e` passed, with 553 tests, and 395 passed and 4 skipped. CodeQL passed.
+- **A confidentiality scan.** It covered the 124 lines the promotion added, and the commit
+  messages since the previous promotion's sync. It found none of the names and numbers it looks
+  for. On the lines #115 removed it found 37.
+- **The build is the same as production's.** Production's tree (`e9aac9d`) and the promoted
+  tree, each built from a clean `.next` with the same `SITE_URL`, gave the same 206 files under
+  `.next/static` and `.next/server/app`, byte for byte once the build ID is set aside. They are
+  every route's HTML and payload, Not Found included, every script, the stylesheet, the fonts,
+  the social cards, `robots.txt` and the sitemap. Built again with Next's build cache, each tree
+  gave the same 206 files. The next section says why this was needed.
+- **Production serves the same site as the gated build.** The comparison written for the
+  previous promotion read both at 1280 px and at 360 px: all 81 comparisons matched, the whole
+  accessibility tree included. With one character of the home page's text changed, 1 of 81
+  failed.
+
+### A documentation change can change the site
+
+`src/app/globals.css` imports Tailwind without naming its sources. Tailwind therefore reads
+every file git does not ignore, `docs/` included, and writes a rule for each class name it
+recognises. A documentation-only change can change the site's stylesheet.
+
+The break test: one class name in Tailwind's notation, a top margin of 13.37 px, was added to
+this file and the tree was built again. 48 of the 206 files differed: the stylesheet, which
+gained exactly that one rule and so took a new name, and the 47 files that name it, the routes'
+HTML, payloads and manifests.
+
+"Nothing changes on the site" is therefore a claim to check for a documentation-only promotion,
+not one to assume. This promotion checked it by comparing builds. The release checklist does
+not ask for that comparison.
+
+### Production verification
+
+The Production deployment succeeded 23 seconds after the merge. Since the build did not change,
+the checks would also pass against the previous deployment. The build ID in production's pages
+had changed by the first check, and it stayed the same through both runs, so they read the new
+deployment. The checks ran at 22:32 and again at 22:33 (UTC+7), with the same results:
+
+| Check | Result |
+|---|---|
+| `npm run smoke:live` | 29 of 29 |
+| The comparison of production with the gated build, the whole accessibility tree included | 81 of 81 |
+
+The Smoke Check workflow ran after the Production deployment (run 48094580755) and passed.
+
+### Sync
+
+`staging` was then synced with `production` (`git-workflow.md` §10): `aa20f23`, a merge commit
+with no file changes. Its tree is `3e9c471`, the tree the release gate passed on, so it was
+pushed without running the gate again. CI on the push (run 48094587491) passed: `quality`
+with 553 tests, `audit`, and `e2e` with 395 passed and 4 skipped.
+
+### Not checked by Claude
+
+- The staging Preview, which Randi reviewed through his Vercel account before approving the
+  merge.
+- The build Vercel made, file by file. The builds were compared on this machine, and production
+  by what it serves.
+- LinkedIn and the email action, which need a human. Nothing about them changed.

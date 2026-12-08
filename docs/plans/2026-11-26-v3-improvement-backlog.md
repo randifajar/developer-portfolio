@@ -600,3 +600,7 @@ item and are recorded there. Two concern the whole backlog:
   shows (DEC-092), and nothing changes on screen. It also took #170's Vitest group, #164's
   confirmed headline and summary, and the records #162, #163 and #165 to `production`. The
   release audit records how it was gated and verified.
+- **#177.** A second promotion on 2026-12-08, at Randi's request, took #175, the record of #172,
+  and #176's coverage pattern to `production`. Its build was the same as production's, file for
+  file, and the site served the same pages after the merge. The release audit records how it was
+  gated and verified.
