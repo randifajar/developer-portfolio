@@ -1960,3 +1960,116 @@ both passed, so it was pushed without running them a third time. CI on the push 
 - The staging Preview, which Randi reviewed through his Vercel account before approving the
   merge.
 - LinkedIn and the email action, which need a human. Nothing about them changed.
+
+## 2026-12-08 — promotion: controls named by the text they show
+
+| | |
+|---|---|
+| Promoted | `staging` (`ae5032d`) to `production` as `d2be64c`, through #172 |
+| Merged | By Claude on 2026-12-08 at 13:39 (UTC+7), after Randi's Staging Preview review. He wrote "Preview reviewed, approved. merge #172 and sync staging" |
+| Tree | `9fac0e8`, the same as `staging`'s and as the tree the release gate passed on |
+| Content state | Nothing changes on screen. Accessible names change in two places (DEC-092): the mode switch's Infrastructure link is named "Infra" below 640 px, and each Explore further row is named by its label and its line of description. The profile's headline and summary change in their records, which no page renders (SUP-019). The rest is documentation, tests, development dependencies and Dependabot's configuration |
+| Purpose | Name each control by the text it shows (WCAG 2.5.3, Label in Name), and take the records of 2026-11-30 to 2026-12-07 to `production` (DEC-079) |
+
+### What went out
+
+| PR | What it does | Commit on `staging` |
+|---|---|---|
+| #171 | Each control is named by the text it shows (DEC-092). The mode switch's Infrastructure link is named "Infra" below 640 px, where that is its label. Each Explore further row is named by its label and its line of description, which is no longer a separate description. `@axe-core/playwright` and `axe-core` go to 4.14.1, whose scans check Label in Name on every page | `c69f995` |
+| #170 | Dependabot groups `vitest` and `@vitest/*` into one pull request | `9ee7e48` |
+| #165 | FAC-PROFILE-001 and FAC-PROFILE-003 no longer expect the headline and summary on the homepage | `b82c1bb` |
+| #164 | The profile's headline and summary become Randi's confirmed wording, as content records that no page renders (OPEN-001, OPEN-002, SUP-019) | `2087e04` |
+| #163 | Records: Randi's decisions of 2026-12-01 | `bbe91d7` |
+| #162 | Records: DEC-088 to DEC-091, and the promotion #161 | `b66040a` |
+
+#168 and #169, two Dependabot updates, were already in production: they were merged there
+on 2026-12-07.
+
+### How it was gated
+
+- **The release gate.** `SITE_URL=https://randi-fajar-wicaksono.vercel.app npm run
+  release:check`, its steps run one at a time on the tree being promoted after a clean
+  `npm ci`, passed:
+  - `check`: 38 test files with 553 tests passed, and the build succeeded;
+  - release validation passed;
+  - no public link was broken (LinkedIn and the email link need a human);
+  - the end-to-end suite: 395 passed, 4 skipped, each engine in two halves with one worker;
+  - `audit:prod`: 0 vulnerabilities. `npm ci` reported 0 across all dependencies.
+- **CI.** On #172 (run 48001736852, `ae5032d`) and on `d2be64c` (run 48004048429),
+  `quality`, `audit` and `e2e` passed, with 553 tests, and 395 passed and 4 skipped. CodeQL
+  passed.
+- **A confidentiality scan.** It covered the 392 lines the promotion added, and the commit
+  messages since the previous promotion's sync. It found none of the names and numbers it looks
+  for. The scan was written again for this promotion, because the earlier script no longer
+  existed. On the lines #115 removed it found 37, where the earlier one found 38.
+- **Nothing changes on screen, and the names change as intended.** A check written for this
+  promotion read production and the gated build at 1280 px and at 360 px:
+  - All 81 comparisons matched. For all seven public routes, Not Found included, it compared
+    the status, the title, the canonical address, the description and social tags, and the
+    social card byte for byte. At both widths it compared the visible text, the accessibility
+    tree outside the two changed places, and those two places as pixels. It also compared
+    `robots.txt` and the sitemap.
+  - All 32 checks of the names passed on the gated build: the mode switch on every route, the
+    four Explore further rows, and axe-core 4.14.1's Label in Name rule on every route, at both
+    widths.
+  - Four break tests. On production before the merge, the name checks failed 19 of 32, exactly
+    where the release changes something. Compared whole, the accessibility trees differed in 8
+    of 81 comparisons, exactly where the names changed. With one character of the home page's
+    text changed, 1 of 81 failed. Read twice from the gated build, the two readings matched in
+    all 81 comparisons.
+
+### Production verification
+
+The Production deployment succeeded 28 seconds after the merge. The checks ran at 13:40 and again
+at 13:41 (UTC+7), with the same results:
+
+| Check | Result |
+|---|---|
+| `npm run smoke:live` | 29 of 29 |
+| This promotion's name checks: the mode switch, the Explore further rows, and axe-core's Label in Name rule | 32 of 32 |
+| This promotion's comparison of production with the gated build, the whole accessibility tree included | 81 of 81 |
+
+The Smoke Check workflow ran after the Production deployment (run 48004109168) and passed.
+
+The checks written for earlier promotions were not run, because their scripts no longer existed.
+This release changed nothing they covered, and production now serves the gated build, whose
+end-to-end suite passed.
+
+### Sync
+
+`staging` was then synced with `production` (`git-workflow.md` §10): `16e6791`, a merge commit
+with no file changes. Its tree is `9fac0e8`, the tree the release gate passed on, so it was
+pushed without running the gate again. CI on the push (run 48004355787) passed: `quality`
+with 553 tests, `audit`, and `e2e` with 395 passed and 4 skipped.
+
+### Since the merge
+
+Dependabot reads its configuration from `production`, so #170's group took effect at the merge:
+
+- **About a minute after the merge,** Dependabot opened #173, which updates the Vitest group
+  together: `vitest` and `@vitest/coverage-v8` from 4.1.12 to 5.1.2.
+- **It closed #166 two minutes after the merge,** since `production` now has
+  `@axe-core/playwright` 4.14.1.
+- **It also opened #174**, `eslint-config-next` 16.5.0.
+
+Dependabot's log for that run lists ten more pull requests as created, among them `next`
+16.5.0, but GitHub opened none of them. It held back `next` 16.5.1, published the day before,
+for its cooldown.
+
+Randi approved #173 and #174 the same day, after Claude reviewed each:
+
+- **#173** merged into `production` as `47b3c7d`, and `staging` was synced as `ffdec34`. Vitest
+  5 matches `coverage.include` exactly, so the coverage report had stopped measuring the social
+  card, the one component in the domain layer. #176 restored it in `staging` (`c6c4a2f`).
+- **#174** merged into `production` as `e9aac9d`, and `staging` was synced as `fb8eb09`.
+
+Both change development dependencies only. Each sync was pushed after the full gate passed on
+its tree.
+
+### Not checked by Claude
+
+- The staging Preview, which Randi reviewed through his Vercel account before approving the
+  merge.
+- The new names with a real screen reader. For the check above, Playwright and axe-core read
+  them in Chromium. The end-to-end suite asserts them in Chromium, Firefox and WebKit.
+- LinkedIn and the email action, which need a human. Nothing about them changed.

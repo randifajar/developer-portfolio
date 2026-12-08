@@ -595,4 +595,8 @@ item and are recorded there. Two concern the whole backlog:
   in the experience record and on the Infrastructure page (DEC-087). The promotion #161 took it
   live on its own, ahead of the Jenkins case study (DEC-089), with the records of #159.
 - **#162.** The records of DEC-088 to DEC-091 and of the promotion #161, merged into `staging` on
-  2026-12-01 (UTC+7). They go to `production` with the next promotion (DEC-079).
+  2026-12-01 (UTC+7). They went to `production` with the promotion #172 (DEC-079).
+- **#172.** The promotion of 2026-12-08 took #171 live: each control is named by the text it
+  shows (DEC-092), and nothing changes on screen. It also took #170's Vitest group, #164's
+  confirmed headline and summary, and the records #162, #163 and #165 to `production`. The
+  release audit records how it was gated and verified.
