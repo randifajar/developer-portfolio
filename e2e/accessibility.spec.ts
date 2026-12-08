@@ -61,10 +61,14 @@ const ALWAYS_BLOCKING_RULES = new Set([
   "region",
 ]);
 
-async function blockingViolations(page: Page): Promise<string[]> {
-  const results = await new AxeBuilder({ page })
+function scan(page: Page) {
+  return new AxeBuilder({ page })
     .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa", "best-practice"])
     .analyze();
+}
+
+async function blockingViolations(page: Page): Promise<string[]> {
+  const results = await scan(page);
 
   return results.violations
     .filter(
@@ -127,6 +131,28 @@ test("Home passes an accessibility scan at mobile width", async ({ page }) => {
   await waitUntilRendered(page);
 
   expect(await blockingViolations(page)).toEqual([]);
+});
+
+/**
+ * The scans above check Label in Name (WCAG 2.5.3, DEC-092): a control's
+ * accessible name contains the text it shows. axe-core ran that rule,
+ * `label-content-name-mismatch`, only from 4.14; before, it was experimental
+ * and never ran, so a scan without violations said nothing about it. This
+ * fails if it stops running, whether by a downgrade or a change of tags.
+ */
+test("the scans include the Label in Name check (WCAG 2.5.3, DEC-092)", async ({ page }) => {
+  await page.goto("/");
+  await waitUntilRendered(page);
+
+  const results = await scan(page);
+  const ran = [
+    ...results.passes,
+    ...results.violations,
+    ...results.incomplete,
+    ...results.inapplicable,
+  ].map((rule) => rule.id);
+
+  expect(ran).toContain("label-content-name-mismatch");
 });
 
 test("the open Résumé menu passes an accessibility scan", async ({ page }) => {

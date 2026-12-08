@@ -239,11 +239,26 @@ test.describe("mode switch (UX3 6.2, V3-NAV-001, 002, 007)", () => {
   test("stays reachable on a phone, never behind a menu (V3-NAV-010)", async ({ page }) => {
     await page.setViewportSize({ width: 360, height: 800 });
 
-    for (const name of ["Overall", "Backend", "Infrastructure"]) {
+    for (const name of ["Overall", "Backend", "Infra"]) {
       await expect(
-        page.getByRole("navigation", { name: "Modes" }).getByRole("link", { name }),
+        page.getByRole("navigation", { name: "Modes" }).getByRole("link", { name, exact: true }),
       ).toBeVisible();
     }
+  });
+
+  test("names Infrastructure by the label it shows, Infra on a phone (WCAG 2.5.3, DEC-092)", async ({
+    page,
+  }) => {
+    const link = page
+      .getByRole("navigation", { name: "Modes" })
+      .locator('a[href="/infrastructure"]');
+
+    await expect(link).toHaveText("Infrastructure", { useInnerText: true });
+    await expect(link).toHaveAccessibleName("Infrastructure");
+
+    await page.setViewportSize({ width: 360, height: 800 });
+    await expect(link).toHaveText("Infra", { useInnerText: true });
+    await expect(link).toHaveAccessibleName("Infra");
   });
 });
 
@@ -263,8 +278,9 @@ test.describe("Overall page (UX3 7.1)", () => {
     page,
   }) => {
     const explore = page.getByRole("region", { name: "Explore further" });
-    // "Résumé" with one published résumé, "Résumés" with both (DEC-074).
-    const resumes = explore.getByRole("button", { name: /^Résumés?$/ });
+    // "Résumé" with one published résumé, "Résumés" with both (DEC-074), then
+    // its line of description, which is part of its name (DEC-092).
+    const resumes = explore.getByRole("button", { name: /^Résumés? / });
     const menu = page.locator("#resume-menu");
 
     await resumes.click();
