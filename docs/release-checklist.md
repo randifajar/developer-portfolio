@@ -247,8 +247,10 @@ steps happen in order:
 2. Randi reviews the staging Preview with the checklist below.
 3. `SITE_URL=https://<production-domain> npm run release:check` passes on the
    exact tree being promoted.
-4. Randi approves the merge in the conversation.
-5. After the merge, production is checked (step 9 above) and `staging` is synced
+4. When the promotion pull request says nothing on the site changes, the builds
+   show it ("When nothing on the site should change", below).
+5. Randi approves the merge in the conversation.
+6. After the merge, production is checked (step 9 above) and `staging` is synced
    again.
 
 The Preview review and the production check answer different questions. The
@@ -308,6 +310,51 @@ Compare each page with the live site:
 **Then.** Either approve the promotion in the conversation, or list what to
 fix. A fix goes to `staging` through its own pull request, and the Preview is
 reviewed again.
+
+### When nothing on the site should change
+
+A promotion of documentation, tests or tooling says the site stays as it was.
+That is a claim to check, not to assume. `src/app/globals.css` imports Tailwind
+without naming its sources, so Tailwind reads class names from every file git
+does not ignore, `docs/` and `tests/` included, and writes a rule for each one it
+recognises. A change that touches no page can still change the stylesheet, and
+with it every page that links the stylesheet. The release audit's entry
+"2026-12-08 — promotion: the record of #172 and the coverage pattern" records the
+break test that showed it.
+
+Build both trees in the same checkout, one after the other, each from a clean
+`.next` with the same `SITE_URL`. Take both snapshots with the promoted tree's
+tool, since `production`'s tree may predate it, and write them outside the
+checkout, where Tailwind does not read them:
+
+```bash
+git switch --detach origin/production
+npm ci
+rm -rf .next && SITE_URL=https://<production-domain> npm run build
+git switch --detach origin/staging
+npm ci
+npm run compare:builds -- snapshot ../production-build.json
+
+rm -rf .next && SITE_URL=https://<production-domain> npm run build
+npm run compare:builds -- snapshot ../staging-build.json
+npm run compare:builds -- compare ../production-build.json ../staging-build.json
+```
+
+- [ ] The comparison exits 0. Every file under `.next/static` and
+      `.next/server/app` is the same in both builds once the build ID is set
+      aside: each route's HTML and payload, the scripts, the stylesheet, the
+      fonts, the social cards, `robots.txt` and the sitemap
+- [ ] Its break test fails it. Add one class name the site does not use, written
+      in Tailwind's notation (an arbitrary value, such as a top margin of
+      13.37 px), to a file under `docs/`. Build again the same way, take a third
+      snapshot, and compare it with the second: the stylesheet and every file
+      that names it must differ. Then undo the change, and never commit it: a
+      class name committed anywhere in the repository becomes a rule in the
+      site's stylesheet
+
+The comparison replaces neither Randi's Preview review nor the production check
+after the merge. Vercel builds the tree itself, and the production check compares
+what it then serves.
 
 ---
 
