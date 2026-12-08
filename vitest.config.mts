@@ -40,7 +40,12 @@ export default defineConfig({
       // The domain layer holds the correctness-critical logic: publication
       // filtering, confidentiality filtering, validation, and selectors.
       // Coverage is reported for it specifically so gaps are visible.
-      include: ["src/domain/**/*.ts", "src/lib/**/*.ts", "src/components/**/*.tsx"],
+      //
+      // The domain layer also holds one component, the social card
+      // (src/domain/metadata/social-card.tsx), so its pattern names `.tsx` too.
+      // Vitest 4 matched these patterns loosely, and `*.ts` caught the card
+      // anyway. Vitest 5 matches them exactly (#173).
+      include: ["src/domain/**/*.{ts,tsx}", "src/lib/**/*.ts", "src/components/**/*.tsx"],
     },
   },
 });
