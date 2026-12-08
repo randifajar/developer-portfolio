@@ -2052,7 +2052,19 @@ Dependabot reads its configuration from `production`, so #170's group took effec
   `@axe-core/playwright` 4.14.1.
 - **It also opened #174**, `eslint-config-next` 16.5.0.
 
-#173 and #174 wait for Randi. #173 needs his decision on Vitest 5.
+Dependabot's log for that run lists ten more pull requests as created, among them `next`
+16.5.0, but GitHub opened none of them. It held back `next` 16.5.1, published the day before,
+for its cooldown.
+
+Randi approved #173 and #174 the same day, after Claude reviewed each:
+
+- **#173** merged into `production` as `47b3c7d`, and `staging` was synced as `ffdec34`. Vitest
+  5 matches `coverage.include` exactly, so the coverage report had stopped measuring the social
+  card, the one component in the domain layer. #176 restored it in `staging` (`c6c4a2f`).
+- **#174** merged into `production` as `e9aac9d`, and `staging` was synced as `fb8eb09`.
+
+Both change development dependencies only. Each sync was pushed after the full gate passed on
+its tree.
 
 ### Not checked by Claude
 
