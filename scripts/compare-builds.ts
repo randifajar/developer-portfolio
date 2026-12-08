@@ -6,10 +6,11 @@
  *   npm run compare:builds -- compare <first.json> <second.json>
  *
  * snapshot records the build in .next. Make each build from a clean .next with
- * the same SITE_URL. Snapshots are written outside the checkout only: Tailwind
- * reads every file in it that git does not ignore, so a snapshot left there
- * would be read into the next build. compare lists each file that differs and
- * exits 1 if any does.
+ * the same SITE_URL. Snapshots are written outside the checkout only, so that
+ * the checkout holds nothing but the tree being compared: Tailwind reads every
+ * file under src/, so a snapshot there would be read into the next build, and
+ * one anywhere else could be committed by mistake. compare lists each file that
+ * differs and exits 1 if any does.
  */
 import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { isAbsolute, join, relative, resolve, sep } from "node:path";
@@ -52,7 +53,7 @@ function insideCheckout(path: string): boolean {
 function snapshot(out: string): void {
   if (insideCheckout(out)) {
     throw new Error(
-      `Write the snapshot outside the checkout, for example ../${out}: Tailwind reads the checkout.`,
+      `Write the snapshot outside the checkout, for example ../${out}: the checkout holds only the tree being compared.`,
     );
   }
   const buildIdFile = join(NEXT_DIR, "BUILD_ID");
