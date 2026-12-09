@@ -612,3 +612,6 @@ item and are recorded there. Two concern the whole backlog:
   reads class names from `src/` only. With it went #182, the record of #181. The stylesheet lost
   nine rules no element uses, and the pages looked and laid out as before. The release audit
   records how it was gated and verified.
+- **#185.** A promotion on 2026-12-09, at Randi's request, took #184, the record of #183, to
+  `production`. Its build was the same as production's, file for file, and the site served the
+  same pages after the merge. The release audit records how it was gated and verified.
