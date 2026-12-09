@@ -608,3 +608,7 @@ item and are recorded there. Two concern the whole backlog:
   #179's build comparison to `production`. Its build was the same as production's, file for file,
   shown with the comparison it carries, and the site served the same pages after the merge. The
   release audit records how it was gated and verified.
+- **#183.** A promotion on 2026-12-09, at Randi's request, took #180 to `production`: Tailwind
+  reads class names from `src/` only. With it went #182, the record of #181. The stylesheet lost
+  nine rules no element uses, and the pages looked and laid out as before. The release audit
+  records how it was gated and verified.
