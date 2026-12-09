@@ -314,18 +314,21 @@ reviewed again.
 ### When nothing on the site should change
 
 A promotion of documentation, tests or tooling says the site stays as it was.
-That is a claim to check, not to assume. `src/app/globals.css` imports Tailwind
-without naming its sources, so Tailwind reads class names from every file git
-does not ignore, `docs/` and `tests/` included, and writes a rule for each one it
-recognises. A change that touches no page can still change the stylesheet, and
-with it every page that links the stylesheet. The release audit's entry
-"2026-12-08 — promotion: the record of #172 and the coverage pattern" records the
-break test that showed it.
+That is a claim to check, not to assume. Tailwind writes a rule for each class
+name it recognises in the files it reads, whether a page uses it or not, so a
+change that touches no page can still change the stylesheet, and with it every
+page that links the stylesheet. `src/app/globals.css` names `src/` as Tailwind's
+only source, so a change to `docs/`, `tests/` or `scripts/` no longer adds a
+rule, but tooling under `src/` still can, and a change to the build's
+configuration or dependencies can change the build in other ways. Before `src/`
+was named, Tailwind read every file git does not ignore: the release audit's
+entry "2026-12-08 — promotion: the record of #172 and the coverage pattern"
+records the break test that showed it.
 
 Build both trees in the same checkout, one after the other, each from a clean
 `.next` with the same `SITE_URL`. Take both snapshots with the promoted tree's
 tool, since `production`'s tree may predate it, and write them outside the
-checkout, where Tailwind does not read them:
+checkout, so that it holds only the tree being built:
 
 ```bash
 git switch --detach origin/production
@@ -346,11 +349,11 @@ npm run compare:builds -- compare ../production-build.json ../staging-build.json
       fonts, the social cards, `robots.txt` and the sitemap
 - [ ] Its break test fails it. Add one class name the site does not use, written
       in Tailwind's notation (an arbitrary value, such as a top margin of
-      13.37 px), to a file under `docs/`. Build again the same way, take a third
-      snapshot, and compare it with the second: the stylesheet and every file
-      that names it must differ. Then undo the change, and never commit it: a
-      class name committed anywhere in the repository becomes a rule in the
-      site's stylesheet
+      13.37 px), to a comment in a file under `src/`, where Tailwind reads it.
+      Build again the same way, take a third snapshot, and compare it with the
+      second: the stylesheet and every file that names it must differ. Then undo
+      the change, and never commit it: a class name committed anywhere under
+      `src/`, in a comment or not, becomes a rule in the site's stylesheet
 
 The comparison replaces neither Randi's Preview review nor the production check
 after the merge. Vercel builds the tree itself, and the production check compares

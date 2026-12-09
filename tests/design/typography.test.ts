@@ -11,10 +11,11 @@ import { describe, expect, it } from "vitest";
  *    no error — the element just inherits, and it looks *almost* right.
  *
  *    Note the prose here deliberately avoids spelling out the class names.
- *    Tailwind v4 scans this file for class-like strings, and the first version
- *    of this comment caused two dead utilities to be emitted into the shipped
- *    stylesheet — generated from documentation, used by nothing. Harmless, but
- *    a guard should not pollute the artifact it guards.
+ *    Tailwind v4 used to scan this file for class-like strings, and the first
+ *    version of this comment caused two dead utilities to be emitted into the
+ *    shipped stylesheet — generated from documentation, used by nothing.
+ *    Tailwind now reads src/ only (tailwind-sources.test.ts), but the rule
+ *    stands: a guard should not pollute the artifact it guards.
  *
  * 2. A clamp() without a rem term. A preferred value expressed purely in vw
  *    does not respond to browser zoom, so the text stays put while everything

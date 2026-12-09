@@ -1,4 +1,15 @@
-@import "tailwindcss";
+/*
+ * Tailwind reads class names from src/ only. source("..") is resolved from this
+ * file's folder, src/app. Without it, Tailwind reads every file git does not
+ * ignore in the folder the build runs in, docs/ and tests/ included, and writes
+ * a rule for each class name it recognises there, so a documentation change
+ * could change the site's stylesheet (release audit, 2026-12-08). The guard is
+ * tests/design/tailwind-sources.test.ts.
+ *
+ * Tailwind reads files as plain text. Write every class name whole in src/: a
+ * class name assembled at runtime is never found.
+ */
+@import "tailwindcss" source("..");
 
 /*
  * Design tokens — "Quiet Engineering" (UX/UI Specification section 4).
