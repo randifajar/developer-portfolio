@@ -2269,3 +2269,115 @@ with a later promotion.
 - The build Vercel made, file by file. The builds were compared on this machine, and production
   by what it serves.
 - LinkedIn and the email action, which need a human. Nothing about them changed.
+
+## 2026-12-09 — promotion: Tailwind reads src/ only, and the record of #181 (no visible change)
+
+| | |
+|---|---|
+| Promoted | `staging` (`af7712c`) to `production` as `063d118`, through #183 |
+| Merged | By Claude on 2026-12-09 at 12:50 (UTC+7), after Randi's Staging Preview review. He wrote "Preview reviewed, approved. merge #183 and sync staging" |
+| Tree | `c6cea08`, the same as `staging`'s and as the tree the release gate passed on |
+| Content state | Unchanged. The stylesheet lost nine rules that no element uses |
+| Purpose | Take #180 to `production`, so that a change to documentation or tests can no longer change the site's stylesheet, with the record of the promotion #181. Randi asked for this promotion on 2026-12-09. Like #158 (DEC-086), #177 and #181, it carries maintenance only, which DEC-079 otherwise holds for the next approved improvements |
+
+### What went out
+
+| PR | What it does | Commit on `staging` |
+|---|---|---|
+| #180 | `src/app/globals.css` names `src/` as Tailwind's only source, so Tailwind no longer reads `docs/`, `tests/` or the other files git tracks for class names. A test asks Tailwind where it reads. The release checklist's build comparison moves its break test into `src/` | `751efb2` |
+| #182 | Records: the promotion #181, and the backlog's line for it | `af7712c` |
+
+### How it was gated
+
+- **The release gate.** `SITE_URL=https://randi-fajar-wicaksono.vercel.app npm run
+  release:check`, its steps run one at a time on the tree being promoted, passed. `npm ls`
+  found nothing missing, invalid or extraneous, and no package file differed from
+  `production`'s:
+  - `check`: 40 test files with 562 tests passed, and the build succeeded;
+  - release validation passed;
+  - no public link was broken (LinkedIn and the email link need a human);
+  - the end-to-end suite: 395 passed, 4 skipped, each engine in two halves with one worker.
+    Before and after each half, the server on port 3000 was checked to serve this build;
+  - `audit:prod`: 0 vulnerabilities.
+- **CI.** On #183 (run 48236616567, `af7712c`) and on `063d118` (run 48239058604), `quality`,
+  `audit` and `e2e` passed, with 562 tests, and 395 passed and 4 skipped. CodeQL passed on #183.
+- **A confidentiality scan.** It covered the 217 lines the promotion added, and the commit
+  messages since the previous promotion's sync. It found none of the names and numbers it looks
+  for. On the lines #115 removed it found 37.
+
+### What the build changed
+
+This promotion changed the stylesheet, so the comparison of builds was expected to differ, and
+was used to show where. Production's tree (`e9baf29`) and the promoted tree were each built from
+a clean `.next` with the same `SITE_URL`. `npm run compare:builds` found 153 of the 206 files
+identical, 52 different, and the stylesheet renamed. Each of the 52 was then read in both
+builds, with the build ID and the stylesheet's name set aside:
+
+| Files | What differed |
+|---|---|
+| 41 | Nothing else: each route's HTML and payloads (35), and the client manifests (6) |
+| 11 | Trace files, which are not served: the hash they keep of `src/app/globals.css`, which #180 edits, and in the six page traces the hash of the page's client manifest |
+| 1 | The stylesheet: 44,383 → 43,415 bytes |
+
+With one character of the home page's HTML changed, that file became the one other difference.
+Each tree built twice gave the same 206 files, so the differences came from the trees.
+
+The stylesheet went from 512 rules to 499. The 14 that left are all for the nine utilities #180
+lists: `blur`, `collapse`, `container` with its five breakpoints, `contents`, `lg:grid-cols-3`,
+`min-w-11`, `ring`, `shadow` and `text-wrap`. `.shadow-sm`, which the minifier had merged with
+`.shadow`, stands alone with the same declarations. The other 469 rules are the same,
+declaration for declaration and in the same order. With `blur` left out of the removed set, the
+check found 101 mismatches.
+
+### Nothing visible changed
+
+- **The builds.** Production's tree and the promoted tree, each served locally by `next start`,
+  were read in Chromium on all seven public routes, Not Found included, at 1280 and 360 px with
+  reduced motion: a full-page screenshot, and the computed style of every element and of its
+  `::before` and `::after`. All 43 checks matched: the 14 screenshots byte for byte, and the
+  styles of all 3,862 elements. No element carried any of the nine classes, not even in
+  production's build, which still had their rules. With one element's style and one screenshot
+  changed, exactly those 2 checks failed.
+- **Production before the merge.** The comparison used for the previous promotions matched the
+  gated build in all 81 comparisons, read twice. Live production's full-page screenshots matched
+  the gated build's on all 14 pages, and so did its computed styles, except in markup that is
+  not displayed, on four routes: Vercel's pages order the head's metadata differently and have
+  two fewer `<script>` elements at the end of `<body>`. Live production showed the same
+  difference against its own tree served locally, so it comes from the hosting.
+
+### Production verification
+
+The Production deployment succeeded 24 seconds after the merge, and the build ID in production's
+pages changed from `bnwuRXYhtGaWLikNPhhIh` to `LE2sOdmd_9lLfABWag_tf` within 28 seconds. It was
+the same before and after each reading. The checks ran from 12:51 to 12:57 (UTC+7):
+
+| Check | Result |
+|---|---|
+| `npm run smoke:live` | 29 of 29 |
+| The stylesheet production served before the merge against the one it serves after, rule by rule | Exactly the 14 rules above left, and `.shadow-sm` stands alone. The other 469 are the same, in the same order |
+| Production before the merge against production after it: the screenshots and the computed style of every element, read twice | 43 of 43, both times. Only the stylesheet's name differs |
+| The comparison of production with the gated build, the whole accessibility tree included, read three times | 81 of 81 in the second and third readings. The first, right after the deployment, differed in the home page's header pixels at both widths (79 of 81) |
+
+The stylesheet production serves is the gated build's apart from the names of the font files it
+links, which Vercel names differently from a local build. The stylesheet it served before the
+merge differed from a local build of its tree in the same way.
+
+The Smoke Check workflow ran after the Production deployment (run 48239109164) and passed.
+
+### Sync
+
+`staging` was then synced with `production` (`git-workflow.md` §10): `b4fe730`, a merge commit
+with no file changes. Its tree is `c6cea08`, the tree the release gate passed on, so it was
+pushed without running the gate again. CI on the push (run 48239938788) passed: `quality`
+with 562 tests, `audit`, and `e2e` with 395 passed and 4 skipped.
+
+### Not checked by Claude
+
+- The staging Preview, which Randi reviewed through his Vercel account before approving the
+  merge.
+- The pages in Firefox and WebKit, and at other widths, screenshot for screenshot. The
+  end-to-end suite ran in all three engines. No element carries any of the nine classes, so no
+  engine or width can show their absence; that is reasoning, not a reading.
+- PageSpeed (release checklist step 8). The stylesheet shrank by 968 bytes, and nothing else
+  changed.
+- LinkedIn and the email action, which need a human. Nothing about them changed.
