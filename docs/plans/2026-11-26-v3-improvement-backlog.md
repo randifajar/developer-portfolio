@@ -604,3 +604,7 @@ item and are recorded there. Two concern the whole backlog:
   and #176's coverage pattern to `production`. Its build was the same as production's, file for
   file, and the site served the same pages after the merge. The release audit records how it was
   gated and verified.
+- **#181.** A promotion on 2026-12-09, at Randi's request, took #178, the record of #177, and
+  #179's build comparison to `production`. Its build was the same as production's, file for file,
+  shown with the comparison it carries, and the site served the same pages after the merge. The
+  release audit records how it was gated and verified.

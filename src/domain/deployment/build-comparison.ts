@@ -4,13 +4,14 @@ import { createHash } from "node:crypto";
  * Does a promotion that says nothing on the site changes leave the build as it
  * was? (Release checklist, "When nothing on the site should change".)
  *
- * src/app/globals.css imports Tailwind without naming its sources, so Tailwind
- * reads class names from every file git does not ignore: documentation, tests
- * and scripts as well as src/. A change that touches no page can still add a
- * rule to the stylesheet, and with it change every page that links the
- * stylesheet. The 2026-12-08 promotion entry in docs/release-audit.md records
- * the break test that showed it: one class name added to that file changed 48
- * of the 206 files the site is served from.
+ * A change that touches no page can still change the build. Tailwind writes a
+ * rule for each class name it finds in the files it reads, whether a page uses
+ * it or not, and a new rule renames the stylesheet and with it every page that
+ * links the stylesheet. src/app/globals.css limits those files to src/, where
+ * tooling such as this module is read too. Before that, Tailwind read every
+ * file git does not ignore: the 2026-12-08 promotion entry in
+ * docs/release-audit.md records the break test that showed it, where one class
+ * name added to that file changed 48 of the 206 files the site is served from.
  *
  * Two builds of the same source differ only in their build id, which Next
  * writes into file names and contents. A fingerprint replaces it with a
