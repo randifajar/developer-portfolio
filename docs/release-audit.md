@@ -2163,3 +2163,109 @@ with 553 tests, `audit`, and `e2e` with 395 passed and 4 skipped.
 - The build Vercel made, file by file. The builds were compared on this machine, and production
   by what it serves.
 - LinkedIn and the email action, which need a human. Nothing about them changed.
+
+## 2026-12-09 — promotion: the record of #177 and the build comparison (no change to the site)
+
+| | |
+|---|---|
+| Promoted | `staging` (`58fd2e9`) to `production` as `e9baf29`, through #181 |
+| Merged | By Claude on 2026-12-09 at 10:08 (UTC+7), after Randi's Staging Preview review. He wrote "Preview reviewed, approved. merge #181 and sync staging" |
+| Tree | `c2d4bd6`, the same as `staging`'s and as the tree the release gate passed on |
+| Content state | Unchanged. Documentation, and a tool that runs only when someone runs `npm run compare:builds` |
+| Purpose | Take the record of the promotion #177 and the build comparison to `production`, the repository's default branch, where readers see the documents. Randi asked for this promotion on 2026-12-09. Like #158 (DEC-086) and #177, it carries maintenance only, which DEC-079 otherwise holds for the next approved improvements |
+
+### What went out
+
+| PR | What it does | Commit on `staging` |
+|---|---|---|
+| #179 | The release checklist's promotion step 4 and its section "When nothing on the site should change": a promotion of documentation, tests or tooling shows that its build is the same as production's. `npm run compare:builds` makes the comparison (`scripts/compare-builds.ts`, `src/domain/deployment/build-comparison.ts`), with 7 unit tests | `58fd2e9` |
+| #178 | Records: the promotion #177 and its sync, and the finding that a documentation change can change the stylesheet. The backlog's line for #177 | `cd8b853` |
+
+### How it was gated
+
+- **The release gate.** `SITE_URL=https://randi-fajar-wicaksono.vercel.app npm run
+  release:check`, its steps run one at a time on the tree being promoted, passed. Instead of a
+  fresh `npm ci`, `node_modules` was checked against the tree's lockfile: all 562 installed
+  packages matched by version and integrity, none missing and none extra.
+  - `check`: 39 test files with 560 tests passed, and the build succeeded. Two steps needed a
+    second run, both for reasons outside the tree:
+    - The unit tests first ran 36 files with 493 tests, all passing, but 3 files never started:
+      their workers timed out while the machine was busy. Run again with one worker, all 39
+      files and 560 tests passed.
+    - Lint first ran with `.claude/worktrees/` left out. Another session's worktree sat inside
+      the checkout, where git ignores it, and `eslint .` linted the build output there. Once
+      that output was gone, `npm run lint` ran as defined and passed.
+  - release validation passed;
+  - no public link was broken (LinkedIn and the email link need a human);
+  - the end-to-end suite: 395 passed, 4 skipped, each engine in two halves with one worker.
+    Before and after each half, the server on port 3000 was checked to serve this build, since
+    another session on the machine used that port;
+  - `audit:prod`: 0 vulnerabilities.
+- **CI.** On #181 (run 48165640706, `58fd2e9`) and on `e9baf29` (run 48218565675), `quality`,
+  `audit` and `e2e` passed, with 560 tests, and 395 passed and 4 skipped. CodeQL passed on #181.
+- **A confidentiality scan.** It covered the 467 lines the promotion added, and the commit
+  messages since the previous promotion's sync. It found none of the names and numbers it looks
+  for. On the lines #115 removed it found 37.
+- **The build is the same as production's, checked with the tool the promotion carries.**
+  Production's tree (`b277305`) and the promoted tree, each built from a clean `.next` with the
+  same `SITE_URL`, gave the same 206 files under `.next/static` and `.next/server/app`, byte for
+  byte once the build ID is set aside: `npm run compare:builds -- compare` exited 0. The
+  previous promotion's break test was repeated with the tool. With one class name in Tailwind's
+  notation, a top margin of 13.37 px, added to this file, a third build differed: the
+  stylesheet took a new name, and 47 files that name it changed with it, the seven routes' HTML
+  and payloads (35), their client-reference manifests (6) and their trace files (6). The
+  comparison exited 1. The class name was never committed.
+- **Production serves the same site as the gated build.** The comparison written for the
+  promotion #172 read both at 1280 px and at 360 px. The first reading of the gated build
+  differed from production in one of 81 comparisons, the home page's header as pixels at
+  1280 px. A second reading of the same build differed from the first in exactly that
+  comparison and matched production in all 81, and production read twice matched itself. With
+  one character of the home page's text changed, that comparison failed.
+
+### Production verification
+
+The Production deployment succeeded 23 seconds after the merge. The build is the same as the
+previous one, so the checks would also pass against the previous deployment. The build ID in
+production's pages changed from `8piNZRtomT7vK5LqytE7_` to `bnwuRXYhtGaWLikNPhhIh` within about a
+minute of the merge, and it was the same before and after each reading, so the checks read the
+new deployment. They ran from 10:09 to 10:11 (UTC+7):
+
+| Check | Result |
+|---|---|
+| `npm run smoke:live` | 29 of 29 |
+| The comparison of production with the gated build, the whole accessibility tree included, read twice | 81 of 81, both times |
+| The same comparison of production before the merge with production after it | 81 of 81 |
+| With one character of the home page's text changed | 80 of 81: exactly that comparison failed |
+
+The Smoke Check workflow ran after the Production deployment (run 48218613866) and passed.
+
+### The merge commit's title
+
+The title given to GitHub for the squash commit left out the pull request's number, and GitHub
+adds none when a title is given. Every other pull request merged into `production` gives its
+number in the commit's title; `e9baf29` does not. A pushed commit on `production` is never
+amended, so it stays that way. GitHub still links `e9baf29` to #181.
+
+### Sync
+
+`staging` was then synced with `production` (`git-workflow.md` §10): `aacf1b7`, a merge commit
+with no file changes. Its tree is `c2d4bd6`, the tree the release gate passed on, so it was
+pushed without running the gate again. CI on the push (run 48218696443) passed: `quality`
+with 560 tests, `audit`, and `e2e` with 395 passed and 4 skipped.
+
+### Held while the promotion was open
+
+#180, which limits the files Tailwind reads for class names to `src/`, was ready while the
+promotion was open. It was held until the promotion had merged and `staging` had been synced:
+the promotion's head was `staging` itself, so a merge there would have changed the promotion
+after its release gate. #180 changes the stylesheet, so it is not part of this promotion. It
+merged into `staging` after the sync, at 10:19 (UTC+7), as `751efb2`, and goes to `production`
+with a later promotion.
+
+### Not checked by Claude
+
+- The staging Preview, which Randi reviewed through his Vercel account before approving the
+  merge.
+- The build Vercel made, file by file. The builds were compared on this machine, and production
+  by what it serves.
+- LinkedIn and the email action, which need a human. Nothing about them changed.
