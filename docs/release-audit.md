@@ -2863,3 +2863,114 @@ with 562 tests, `audit`, and `e2e` with 395 passed and 4 skipped. No test needed
 - The build Vercel made, file by file. The builds were compared on this machine, and production
   by what it serves.
 - LinkedIn and the email action, which need a human. Nothing about them changed.
+
+## 2026-12-13 — promotion: the record of #193 (no change to the site)
+
+| | |
+|---|---|
+| Promoted | `staging` (`32bfb5f`) to `production` as `c0b38ca`, through #195 |
+| Merged | By Claude on 2026-12-13 at 22:48 (UTC+7), after Randi's Staging Preview review. Asked whether he had reviewed the staging Preview and approved the merge, he chose "Reviewed, merge #195" |
+| Tree | `07db722`, the same as `staging`'s and as the tree the release gate passed on |
+| Content state | Unchanged. Two documentation files only |
+| Purpose | Take the record of the promotion #193 to `production`, the repository's default branch, where readers see the documents. Randi asked for this promotion on 2026-12-11. Like #158 (DEC-086), #177, #181, #183, #185, #187, #189, #191 and #193, it carries maintenance only, which DEC-079 otherwise holds for the next approved improvements |
+
+### What went out
+
+| PR | What it does | Commit on `staging` |
+|---|---|---|
+| #194 | Records: the promotion #193, and the backlog's line for it | `32bfb5f` |
+
+### How it was gated
+
+- **The release gate.** `SITE_URL=https://randi-fajar-wicaksono.vercel.app npm run
+  release:check`, its steps run one at a time on the tree being promoted, passed. `npm ls`
+  found nothing missing, invalid or extraneous, and no package file differed from
+  `production`'s:
+  - `check`: 40 test files with 562 tests passed, and the build succeeded, though not as one
+    command. Prettier, lint, the type check and content validation passed. The unit tests
+    first ran 37 files with 511 tests, all passing, but 3 files never started: Vitest timed
+    out waiting for their workers to respond, and `check` stopped before the build. Run again
+    with one worker, all 40 files and 562 tests passed. The build then ran on its own, from a
+    clean `.next`, and succeeded. The same happened in #181's gate;
+  - release validation passed;
+  - no public link was broken (LinkedIn and the email link need a human);
+  - the end-to-end suite: 395 passed, 4 skipped, each engine in two halves with one worker.
+    Before and after each half and the re-run, the server on port 3000 was checked to serve
+    this build. Three tests passed only when run again, all in the first Firefox half, which
+    took 8.7 minutes; the second took 4.1, and the other four halves 2.0 to 3.0. The
+    accessibility scan of Home (`accessibility.spec.ts:118`) reached Playwright's 30-second
+    test timeout. The test "keeps every chapter in the document while pinned"
+    (`career-journey.spec.ts:71`) reached it in its `beforeEach` hook while the page was still
+    loading, and closing its browser context timed out as well. The test "the mode pill moves
+    to the new mode" (`header.spec.ts:52`) clicked Backend, and the address was still `/` when
+    the assertion's 5 seconds ran out. Run again against the same server, by `file:line`, all
+    eight tests those three lines define passed, the six page scans among them. Read before
+    the gate, just after `check` stopped, and after the six halves, the machine had 0.58, 1.16
+    and 1.92 GB of its 7.9 GB of memory free;
+  - `audit:prod`: 0 vulnerabilities.
+- **CI.** On #195 (run 48747777884, `32bfb5f`) and on `c0b38ca` (run 49130047053), `quality`,
+  `audit` and `e2e` passed, with 562 tests, and 395 passed and 4 skipped. No test needed a
+  retry. CodeQL passed on both.
+- **A confidentiality scan.** It covered the 112 lines the promotion added, and the commit
+  messages since the previous promotion's head (`8263aae`). It found none of the names and
+  numbers it looks for. On the lines #115 removed it found 37.
+- **The build is the same as production's.** Production's tree (`0de0a89`) and the promoted
+  tree, each built from a clean `.next` with the same `SITE_URL`, gave the same 206 files under
+  `.next/static` and `.next/server/app`, byte for byte once the build ID is set aside:
+  `npm run compare:builds -- compare` exited 0. Each tree also built the same as when it was
+  last gated: production's tree as for #193, and the promoted tree as for #194.
+- **The comparison's break test, planted in `src/` as for #185, #187, #189, #191 and #193.**
+  With a top margin of 13.37 px, in Tailwind's notation, added to a comment in
+  `src/lib/environment.ts`, a third build differed: the stylesheet took a new name and gained
+  exactly that one rule, 36 bytes, with nothing else in it changed, and 47 files that name it
+  changed with it, the seven routes' HTML and payloads (35), their client-reference manifests
+  (6) and their trace files (6). The comparison exited 1. The comment was never committed. The
+  gated build was set aside for the break test and put back, and it still matched its
+  snapshot.
+- **Production serves the same site as the gated build.** The comparison used for the previous
+  promotions read both at 1280 px and at 360 px: all 81 comparisons matched on the first
+  reading, the whole accessibility tree and the header's pixels at both widths included. With
+  one character of the home page's text changed, 1 of 81 failed. Production then served build
+  `U9-jZRFKse1SK6gmIWUiz`.
+
+### Production verification
+
+The merge came two days after the release gate. Just before it, `production` and `staging` were
+still at the commits the gate ran on, and production still served `U9-jZRFKse1SK6gmIWUiz`.
+
+The Production deployment succeeded 22 seconds after the merge. The build is the same as the
+previous one, so the checks would also pass against the previous deployment. The build ID in
+production's pages had changed to `OwWucESqce_F38c6t8zXT` when read 41 to 45 seconds after the
+merge. It was the same before each reading and after the last, so the checks read the new
+deployment. They ran from 22:49 to 22:51 (UTC+7):
+
+| Check | Result |
+|---|---|
+| `npm run smoke:live` | 29 of 29 |
+| The comparison of production with the gated build, the whole accessibility tree included, read three times | 81 of 81 in the second and third readings. The first differed in one comparison, the home page's header as pixels at 1280 px |
+| The three readings compared with each other, all of the same build | The first and second differ in exactly that comparison. The second and third match, 81 of 81 |
+| The same comparison of production before the merge, read during the release gate, with production after it | 81 of 81 against the second and third readings. Against the first, exactly that comparison differs |
+| With one character of the home page's text changed | 80 of 81 against the second reading: exactly that comparison failed. Against the first, 79 of 81: that comparison and the header's pixels |
+
+**The header's pixels at 1280 px were an image already examined.** The first reading's
+screenshot of the header has the same SHA-256 as those of the first and third readings after
+#191, the image that record compared with the gated build's: the two differ in 31 pixels, by at
+most 2 of 255 levels in a colour channel. The second and third readings had the gated build's
+image.
+
+The Smoke Check workflow ran after the Production deployment (run 49130082253) and passed.
+
+### Sync
+
+`staging` was then synced with `production` (`git-workflow.md` §10): `84bf8f1`, a merge commit
+with no file changes. Its tree is `07db722`, the tree the release gate passed on, so it was
+pushed without running the gate again. CI on the push (run 49130091408) passed: `quality`
+with 562 tests, `audit`, and `e2e` with 395 passed and 4 skipped. No test needed a retry.
+
+### Not checked by Claude
+
+- The staging Preview, which Randi reviewed through his Vercel account before approving the
+  merge.
+- The build Vercel made, file by file. The builds were compared on this machine, and production
+  by what it serves.
+- LinkedIn and the email action, which need a human. Nothing about them changed.
