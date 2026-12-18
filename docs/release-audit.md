@@ -2974,3 +2974,123 @@ with 562 tests, `audit`, and `e2e` with 395 passed and 4 skipped. No test needed
 - The build Vercel made, file by file. The builds were compared on this machine, and production
   by what it serves.
 - LinkedIn and the email action, which need a human. Nothing about them changed.
+
+## 2026-12-18 — promotion: the record of #195 and the semver fix (no change to the site)
+
+| | |
+|---|---|
+| Promoted | `staging` (`7972918`) to `production` as `8f7d3d1`, through #200 |
+| Merged | By Claude on 2026-12-18 at 15:23 (UTC+7), after Randi's Staging Preview review. He wrote "reviewed, merge #200" |
+| Tree | `afa3f87`, the same as `staging`'s and as the tree the release gate passed on |
+| Content state | Unchanged. Two documentation files, and two development-only entries of the lockfile |
+| Purpose | Take the record of the promotion #195 to `production`, the repository's default branch, where readers see the documents, and with it the fix for a `semver` advisory. On 2026-12-17, asked whether to prepare this promotion once CI on `staging` passed, Randi answered "continue". Like #158 (DEC-086), #177, #181, #183, #185, #187, #189, #191, #193 and #195, it carries maintenance only, which DEC-079 otherwise holds for the next approved improvements |
+
+### What went out
+
+| PR | What it does | Commit on `staging` |
+|---|---|---|
+| #198 | Records: the promotion #195, and the backlog's line for it | `166d984` |
+| #199 | Dependencies: `semver` 6.3.1 → 6.3.2 and 7.8.5 → 7.8.6 in `package-lock.json`, the two development-only copies that GHSA-rfgr-cjwv-66j6 affects. No `package.json` changed | `7972918` |
+
+### How it was gated
+
+- **The release gate.** `SITE_URL=https://randi-fajar-wicaksono.vercel.app npm run
+  release:check`, its steps run one at a time on the tree being promoted, passed.
+  `node_modules` matched `staging`'s lockfile, 562 packages by version and checksum; the 125
+  entries not installed are all optional, builds for other platforms and WebAssembly fallbacks:
+  - `check`: as one command, from a clean `.next`. Prettier, lint, the type check and content
+    validation passed, 40 test files with 562 tests passed, and the build succeeded;
+  - release validation passed;
+  - no public link was broken (LinkedIn and the email link need a human);
+  - the end-to-end suite: 395 passed, 4 skipped, each engine in two halves with one worker.
+    Before and after each half and the re-run, the server on port 3000 was checked to serve
+    this build. One test passed only when run again: in the first Firefox half, the
+    accessibility scan of Home (`accessibility.spec.ts:118`) reached Playwright's 30-second
+    test timeout without reporting a violation. When that half started, the CPU read 85%, with
+    1.62 GB of the machine's 7.9 GB of memory free. Run again against the same server, by
+    `file:line`, all six scans that line defines passed, Home in 7.9 seconds. The six halves
+    took 1.8 to 3.6 minutes;
+  - `audit:prod`: 0 vulnerabilities.
+- **CI.** On `staging` at `7972918` (run 50088716074), on #200 (run 50103039980) and on
+  `8f7d3d1` (run 50256283280), `quality`, `audit` and `e2e` passed, with 562 tests, and 395
+  passed and 4 skipped. No test needed a retry. On #200, the end-to-end job's first attempt to
+  install the browsers ran out of its 270 seconds while downloading system packages, and the
+  second succeeded. In all three, `audit`'s `npm ci` found 0 vulnerabilities, where a fresh
+  install of `production`'s previous lockfile had reported the advisory on 2026-12-17. CodeQL
+  passed on #200 and on `8f7d3d1`.
+- **A confidentiality scan.** It covered the 120 lines the promotion added, and the commit
+  messages since the previous promotion's head (`32bfb5f`). It found none of the names and
+  numbers it looks for. On the lines #115 removed it found 37.
+- **The site's pages and assets are the same as production's build.** Production's tree
+  (`c0b38ca`) was built in a temporary worktree beside the repository, after `npm ci` from its
+  own lockfile, and the promoted tree in the repository's checkout, each from a clean `.next`
+  with the same `SITE_URL`. 194 of the 206 files under `.next/static` and `.next/server/app`
+  were the same, byte for byte once the build ID is set aside: every route's HTML and payload,
+  every script, the stylesheet, the fonts, the social cards, `robots.txt` and the sitemap. The
+  other 12 are server trace files (`.nft.json`), which list the files a server route may load,
+  with a content hash for each. Each lists the same files in the same order as production's,
+  and differs in one hash: that of `node_modules/semver/package.json`, the top-level copy #199
+  moved from 6.3.1 to 6.3.2, whose code no trace lists. So `npm run compare:builds -- compare`
+  exited 1, where the release checklist's "When nothing on the site should change" asks for 0;
+  #200 said why before the merge. Each tree also built the same as when it was last gated:
+  production's tree as for #195, and the promoted tree as for #199. A worktree build of
+  `staging`'s previous tree had matched the checkout's build of it for #198, all 206 files, so
+  the folder does not change a build.
+- **The comparison's break test, planted in `src/` as for #185, #187, #189, #191, #193 and
+  #195.** With a top margin of 13.37 px, in Tailwind's notation, added to a comment in
+  `src/lib/environment.ts`, a third build differed: the stylesheet took a new name and gained
+  exactly that one rule, 36 bytes, with nothing else in it changed, and 47 files that name it
+  changed with it, the seven routes' HTML and payloads (35), their client-reference manifests
+  (6) and their trace files (6). The comparison exited 1. The comment was never committed. The
+  gated build was set aside for the break test and put back, and it still matched its
+  snapshot.
+- **Production serves the same site as the gated build.** The comparison used for the previous
+  promotions read both at 1280 px and at 360 px: all 81 comparisons matched on the first
+  reading, the whole accessibility tree and the header's pixels at both widths included. With
+  one character of the home page's text changed, 1 of 81 failed. Production then served build
+  `OwWucESqce_F38c6t8zXT`. The comparison's script lives outside the repository, and its copy
+  was rebuilt on 2026-12-17: that day's reading of production matched two readings of the same
+  build taken on 2026-12-13 with the earlier copy, 81 of 81 each.
+
+### Production verification
+
+The merge came the day after the release gate. Just before it, `production` and `staging` were
+still at the commits the gate ran on, and production still served `OwWucESqce_F38c6t8zXT`.
+
+The Production deployment succeeded 21 seconds after the merge. It serves the same site as the
+previous deployment, so the checks would also pass against that one. The build ID in
+production's pages was still the previous one 20 seconds after the merge, before the deployment
+had finished, and had changed to `SFaNIgXBNfpsjX8PU73V6` when read 86 seconds after it. It was
+the same before and after each reading, so the checks read the new deployment. They ran from
+15:24 to 15:27 (UTC+7):
+
+| Check | Result |
+|---|---|
+| `npm run smoke:live` | 29 of 29 |
+| The comparison of production with the gated build, the whole accessibility tree included, read three times | 81 of 81 in each reading |
+| The three readings compared with each other, all of the same build | 81 of 81: the first with the second, and the second with the third |
+| The same comparison of production before the merge, read during the release gate, with production after it | 81 of 81 against each reading |
+| With one character of the home page's text changed | 80 of 81 against the second reading: exactly that comparison failed |
+
+The header's screenshots were the same in every reading and in the gated build, at both widths.
+Since #183, some readings had differed there by at most 2 of 255 levels in a colour channel,
+which earlier records traced to how the header was drawn, not to the page.
+
+The Smoke Check workflow ran after the Production deployment (run 50256336824) and passed. CI's
+`audit` job on `8f7d3d1` found 0 vulnerabilities in its `npm ci`: the versions of `semver` the
+advisory affects are no longer in `production`'s lockfile.
+
+### Sync
+
+`staging` was then synced with `production` (`git-workflow.md` §10): `a4babd4`, a merge commit
+with no file changes. Its tree is `afa3f87`, the tree the release gate passed on, so it was
+pushed without running the gate again. CI on the push (run 50257023110) passed: `quality` with
+562 tests, `audit`, and `e2e` with 395 passed and 4 skipped. No test needed a retry.
+
+### Not checked by Claude
+
+- The staging Preview, which Randi reviewed through his Vercel account before approving the
+  merge.
+- The build Vercel made, file by file. The builds were compared on this machine, and production
+  by what it serves.
+- LinkedIn and the email action, which need a human. Nothing about them changed.
