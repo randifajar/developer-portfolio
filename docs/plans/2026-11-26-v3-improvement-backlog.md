@@ -630,3 +630,7 @@ item and are recorded there. Two concern the whole backlog:
 - **#195.** A promotion on 2026-12-13, at Randi's request, took #194, the record of #193, to
   `production`. Its build was the same as production's, file for file, and the site served the
   same pages after the merge. The release audit records how it was gated and verified.
+- **#200.** A promotion on 2026-12-18, at Randi's request, took #198, the record of #195, and
+  #199, the fix for a `semver` advisory in development-only packages, to `production`. Its
+  pages and assets were the same as production's, and the site served the same pages after the
+  merge. The release audit records how it was gated and verified.
