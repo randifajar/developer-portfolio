@@ -627,3 +627,6 @@ item and are recorded there. Two concern the whole backlog:
 - **#193.** A promotion on 2026-12-11, at Randi's request, took #192, the record of #191, to
   `production`. Its build was the same as production's, file for file, and the site served the
   same pages after the merge. The release audit records how it was gated and verified.
+- **#195.** A promotion on 2026-12-13, at Randi's request, took #194, the record of #193, to
+  `production`. Its build was the same as production's, file for file, and the site served the
+  same pages after the merge. The release audit records how it was gated and verified.
