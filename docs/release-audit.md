@@ -3094,3 +3094,112 @@ pushed without running the gate again. CI on the push (run 50257023110) passed: 
 - The build Vercel made, file by file. The builds were compared on this machine, and production
   by what it serves.
 - LinkedIn and the email action, which need a human. Nothing about them changed.
+
+## 2026-12-18 — promotion: the record of #200 (no change to the site)
+
+| | |
+|---|---|
+| Promoted | `staging` (`71d5d32`) to `production` as `38684d5`, through #202 |
+| Merged | By Claude on 2026-12-18 at 22:23 (UTC+7), after Randi's Staging Preview review. Asked whether he had reviewed the staging Preview and approved the merge, he chose "Reviewed, merge #202" |
+| Tree | `897f33e`, the same as `staging`'s and as the tree the release gate passed on |
+| Content state | Unchanged. Two documentation files only |
+| Purpose | Take the record of the promotion #200 to `production`, the repository's default branch, where readers see the documents. On 2026-12-18, asked whether to prepare a promotion of this record now or leave it for the next release, Randi answered "continue please". Like #158 (DEC-086), #177, #181, #183, #185, #187, #189, #191, #193, #195 and #200, it carries maintenance only, which DEC-079 otherwise holds for the next approved improvements |
+
+### What went out
+
+| PR | What it does | Commit on `staging` |
+|---|---|---|
+| #201 | Records: the promotion #200, and the backlog's line for it | `71d5d32` |
+
+### How it was gated
+
+- **The release gate.** `SITE_URL=https://randi-fajar-wicaksono.vercel.app npm run
+  release:check`, its steps run one at a time on the tree being promoted, passed.
+  `node_modules` matched `staging`'s lockfile, which is the same as `production`'s, 562
+  packages by version and checksum; the 125 entries not installed are all optional, builds for
+  other platforms and WebAssembly fallbacks:
+  - `check`: as one command, from a clean `.next`. Prettier, lint, the type check and content
+    validation passed, 40 test files with 562 tests passed, and the build succeeded;
+  - release validation passed;
+  - no public link was broken (LinkedIn and the email link need a human);
+  - the end-to-end suite: 395 passed, 4 skipped, each engine in two halves with one worker.
+    Before and after each half, the server on port 3000 was checked to serve this build. No
+    test failed, and none was run again. The six halves took 2.2 to 2.9 minutes;
+  - `audit:prod`: 0 vulnerabilities.
+- **CI.** On `staging` at `71d5d32` (run 50276235265), on #202 (run 50309643557) and on
+  `38684d5` (run 50325856664), `quality`, `audit` and `e2e` passed, with 562 tests, and 395
+  passed and 4 skipped. No test needed a retry, and each end-to-end job installed the browsers
+  on its first attempt. In all three, `audit`'s `npm ci` found 0 vulnerabilities. CodeQL
+  passed on #202 and on `38684d5`.
+- **A confidentiality scan.** It covered the 124 lines the promotion added, and the commit
+  messages since the previous promotion's head (`7972918`). It found none of the names and
+  numbers it looks for. On the lines #115 removed it found 37.
+- **The build is the same as production's.** Production's tree (`8f7d3d1`) and the promoted
+  tree were both built in the repository's checkout, since their lockfiles are the same, each
+  from a clean `.next` with the same `SITE_URL`. They gave the same 206 files under
+  `.next/static` and `.next/server/app`, byte for byte once the build ID is set aside:
+  `npm run compare:builds -- compare` exited 0. Each tree also built the same as when it was
+  last gated: production's tree as for #200, and the promoted tree as for #201.
+- **The comparison's break test, planted in `src/` as for #185, #187, #189, #191, #193, #195
+  and #200.** With a top margin of 13.37 px, in Tailwind's notation, added to a comment in
+  `src/lib/environment.ts`, a third build differed: the stylesheet took a new name and gained
+  exactly that one rule, 36 bytes, with nothing else in it changed, and 47 files that name it
+  changed with it, the seven routes' HTML and payloads (35), their client-reference manifests
+  (6) and their trace files (6). The comparison exited 1. The comment was never committed. The
+  gated build was set aside for the break test and put back, and it still matched its
+  snapshot.
+- **Production serves the same site as the gated build.** The comparison used for the previous
+  promotions read both at 1280 px and at 360 px. Production was read five times during the
+  gate, serving build `SFaNIgXBNfpsjX8PU73V6` each time. The gated build matched the fourth and
+  fifth readings in all 81 comparisons, the whole accessibility tree and the header's pixels at
+  both widths included. Against each of the first three, exactly one comparison differed, the
+  home page's header as pixels: at 1280 px in the first and second, and at 360 px in the third.
+  With one character of the home page's text changed, 1 of 81 failed against the fourth
+  reading.
+
+**The header images were ones already examined.** In the first and second readings, the
+header's screenshot at 1280 px has the same SHA-256 as the image #191's record compared with
+the gated build's. In the third, the header's screenshot at 360 px has the same SHA-256 as the
+image #193's record found once in six captures. Each differs from the gated build's image in 31
+pixels, by at most 2 of 255 levels in a colour channel, which those records traced to how the
+header was drawn, not to the page.
+
+### Production verification
+
+The merge came an hour and a half after the release gate. Just before it, `production` and
+`staging` were still at the commits the gate ran on, and production still served
+`SFaNIgXBNfpsjX8PU73V6`.
+
+The Production deployment succeeded 21 seconds after the merge. The build is the same as the
+previous one, so the checks would also pass against the previous deployment. The build ID in
+production's pages was still the previous one 7 seconds after the merge, before the deployment
+had finished, and had changed to `4nMCR6WzL5zQZgoEB1pjg` when read 23 to 26 seconds after it.
+It was the same before and after each reading, so the checks read the new deployment. They ran
+from 22:23 to 22:25 (UTC+7):
+
+| Check | Result |
+|---|---|
+| `npm run smoke:live` | 29 of 29 |
+| The comparison of production with the gated build, the whole accessibility tree included, read three times | 81 of 81 in each reading |
+| The three readings compared with each other, all of the same build | 81 of 81: the first with the second, and the second with the third |
+| The same comparison of production before the merge, read during the release gate, with production after it | 81 of 81: the fourth and fifth readings, the two the gated build matched in full, against each of the three |
+| With one character of the home page's text changed | 80 of 81 against the first reading: exactly that comparison failed |
+
+The header's screenshots were the same in every reading and in the gated build, at both widths.
+
+The Smoke Check workflow ran after the Production deployment (run 50325920912) and passed.
+
+### Sync
+
+`staging` was then synced with `production` (`git-workflow.md` §10): `0863dac`, a merge commit
+with no file changes. Its tree is `897f33e`, the tree the release gate passed on, so it was
+pushed without running the gate again. CI on the push (run 50325974890) passed: `quality` with
+562 tests, `audit`, and `e2e` with 395 passed and 4 skipped. No test needed a retry.
+
+### Not checked by Claude
+
+- The staging Preview, which Randi reviewed through his Vercel account before approving the
+  merge.
+- The build Vercel made, file by file. The builds were compared on this machine, and production
+  by what it serves.
+- LinkedIn and the email action, which need a human. Nothing about them changed.
