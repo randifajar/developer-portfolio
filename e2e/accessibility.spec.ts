@@ -3,8 +3,6 @@ import type { Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
 import { projects } from "../src/content/projects";
 
-const publishedProjects = projects.filter((project) => project.publicationStatus === "published");
-
 /**
  * Automated accessibility scanning (TD 15.4, NFAC-A11Y-001).
  *
@@ -85,15 +83,23 @@ async function blockingViolations(page: Page): Promise<string[]> {
 }
 
 /**
- * Project Detail is derived rather than hardcoded so the scan follows the
- * published set instead of a slug that could quietly stop existing.
+ * Every Published case study, derived rather than hardcoded so the scans follow
+ * the published set instead of slugs that could quietly stop existing, and a
+ * new case study is scanned as soon as it is published.
  *
- * `publishedProjects` reads the registry directly, which is deliberate here:
- * end-to-end specs sit outside the lint boundary precisely so a privacy test is
- * not circular. Falling back to the index route rather than throwing keeps the
- * suite meaningful in the empty-content state the project supports.
+ * This reads the registry directly, which is deliberate here: end-to-end specs
+ * sit outside the lint boundary precisely so a privacy test is not circular.
+ *
+ * All of them, not one as an example: each has its own diagram, so a problem
+ * can be on one case study and not on another.
  */
-const [firstPublished] = publishedProjects;
+const CASE_STUDIES = projects
+  .filter((project) => project.publicationStatus === "published")
+  .map((project) => ({ name: project.title, path: `/projects/${project.slug}` }));
+
+test("every published case study is scanned here", () => {
+  expect(CASE_STUDIES.length).toBeGreaterThan(0);
+});
 
 const PAGE_TYPES = [
   { name: "Home", path: "/" },
@@ -101,16 +107,8 @@ const PAGE_TYPES = [
   { name: "Backend", path: "/backend" },
   { name: "Infrastructure", path: "/infrastructure" },
   { name: "Projects Index", path: "/projects" },
-  {
-    /*
-     * Added in v2. Before this, the project detail route was scanned by
-     * nothing at all — and it is both the longest page on the site and the one
-     * receiving the largest redesign (PRD 33). The gap predates v2; it is fixed
-     * here because this is the phase that finishes the accessibility baseline.
-     */
-    name: "Project Detail",
-    path: firstPublished ? `/projects/${firstPublished.slug}` : "/projects",
-  },
+  // The longest pages on the site. Nothing scanned them before v2 (PRD 33).
+  ...CASE_STUDIES,
   { name: "Not Found", path: "/this-route-does-not-exist" },
 ];
 
@@ -125,13 +123,20 @@ for (const pageType of PAGE_TYPES) {
   });
 }
 
-test("Home passes an accessibility scan at mobile width", async ({ page }) => {
-  await page.setViewportSize({ width: 375, height: 812 });
-  await page.goto("/");
-  await waitUntilRendered(page);
+/**
+ * What a phone shows and the scans above do not: the home page's own layout, and
+ * each case study's diagram, which is drawn in another layout below 1024 px
+ * (DEC-076).
+ */
+for (const { name, path } of [{ name: "Home", path: "/" }, ...CASE_STUDIES]) {
+  test(`${name} passes an accessibility scan at mobile width`, async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 812 });
+    await page.goto(path);
+    await waitUntilRendered(page);
 
-  expect(await blockingViolations(page)).toEqual([]);
-});
+    expect(await blockingViolations(page)).toEqual([]);
+  });
+}
 
 /**
  * The scans above check Label in Name (WCAG 2.5.3, DEC-092): a control's
