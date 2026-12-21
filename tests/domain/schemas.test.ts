@@ -134,15 +134,49 @@ describe("case-study diagram schema", () => {
     };
   }
 
+  function beforeAfterDiagram() {
+    return {
+      kind: "before-after" as const,
+      title: "A part replaced",
+      description: "Two parts before and after a change, the second of them replaced.",
+      before: [{ label: "Shared part" }, { label: "Old part", detail: "where it ran" }],
+      after: [{ label: "Shared part" }, { label: "New part" }],
+      change: "Replaced",
+      features: ["Feature one"],
+      checks: { label: "Checked after", items: ["Check one"] },
+    };
+  }
+
   const withDiagram = (diagram: unknown) => ({
     ...validProject(),
     workflowOrArchitecture: "The text the diagram illustrates.",
     diagram,
   });
 
-  it("accepts a handoff diagram and a pipeline diagram beside their text", () => {
+  it("accepts each of the three shapes beside their text", () => {
     expect(() => projectCaseStudySchema.parse(withDiagram(handoffDiagram()))).not.toThrow();
     expect(() => projectCaseStudySchema.parse(withDiagram(pipelineDiagram()))).not.toThrow();
+    expect(() => projectCaseStudySchema.parse(withDiagram(beforeAfterDiagram()))).not.toThrow();
+  });
+
+  it("accepts a before-and-after diagram without its optional parts", () => {
+    const { features: _features, checks: _checks, ...bare } = beforeAfterDiagram();
+
+    expect(() => projectCaseStudySchema.parse(withDiagram(bare))).not.toThrow();
+  });
+
+  it("rejects a before-and-after diagram whose two sides do not line up", () => {
+    const after = [{ label: "Shared part" }, { label: "New part" }, { label: "Extra part" }];
+
+    expect(() =>
+      projectCaseStudySchema.parse(withDiagram({ ...beforeAfterDiagram(), after })),
+    ).toThrow(/same number of parts on each side/);
+  });
+
+  it("rejects a before-and-after diagram that does not say what changed", () => {
+    expect(() =>
+      projectCaseStudySchema.parse(withDiagram({ ...beforeAfterDiagram(), change: " " })),
+    ).toThrow();
   });
 
   it("rejects a diagram without the Architecture and Workflow text it illustrates", () => {

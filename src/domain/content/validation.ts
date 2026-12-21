@@ -529,6 +529,32 @@ export function validateContentSet(content: ContentSet): ValidationIssue[] {
     }
   }
 
+  /* Rule 21 — no project appears both as a case study and an overview. ------ */
+  // A case study replaces the overview of the same project (DEC-091), and the
+  // overview is then archived. Both Published would list the project twice on
+  // every page that shows case studies and overviews together.
+  const publishedCaseStudyTitles = new Set(
+    content.projects
+      .filter((project) => project.publicationStatus === "published")
+      .map((project) => project.title),
+  );
+
+  for (const overview of content.projectOverviews) {
+    if (
+      overview.publicationStatus === "published" &&
+      publishedCaseStudyTitles.has(overview.title)
+    ) {
+      add({
+        rule: "no-duplicate-project",
+        contentType: "Project Overview",
+        recordId: overview.id,
+        message:
+          `Published, and so is a case study with the same title, "${overview.title}". The case ` +
+          "study replaces the overview: archive the overview (DEC-091).",
+      });
+    }
+  }
+
   return issues;
 }
 

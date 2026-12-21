@@ -43,15 +43,20 @@ export function expectedPages(): readonly string[] {
   ];
 }
 
-/** The titles of everything not Published: none may appear on any page. */
+/**
+ * The titles of everything not Published: none may appear on any page.
+ *
+ * A title a Published record also carries is not one of them. An overview
+ * archived for the case study that replaced it keeps the case study's title
+ * (DEC-091), so the page shows that title because the case study is Published.
+ */
 export function draftTitles(): readonly string[] {
-  const published = new Set<string>([
-    ...getPublishedProjects().map((project) => project.id),
-    ...getPublishedProjectOverviews().map((overview) => overview.id),
-  ]);
+  const published = [...getPublishedProjects(), ...getPublishedProjectOverviews()];
+  const publishedIds = new Set(published.map((record) => record.id));
+  const publishedTitles = new Set(published.map((record) => record.title));
 
   return [...projects, ...projectOverviews]
-    .filter((record) => !published.has(record.id))
+    .filter((record) => !publishedIds.has(record.id) && !publishedTitles.has(record.title))
     .map((record) => record.title);
 }
 

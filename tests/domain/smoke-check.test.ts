@@ -43,6 +43,19 @@ describe("what the smoke check expects comes from the content", () => {
   it("treats the Draft overview's title as something no page may show", () => {
     expect(draftTitles()).toContain("AI-Assisted Development Across Three Applications");
   });
+
+  /**
+   * The Jenkins overview is archived, but its title is the title of the case
+   * study that replaced it (DEC-091), which every listing shows. Forbidding it
+   * would fail the check on every page that works.
+   */
+  it("lets pages show an archived overview's title that a Published case study carries", () => {
+    const title = "Jenkins CI/CD Migration and Agent Modernization";
+    const html = page("/infrastructure", { body: title });
+
+    expect(draftTitles()).not.toContain(title);
+    expect(failures(checkPage("/infrastructure", 200, html, ORIGIN))).toEqual([]);
+  });
 });
 
 describe("a page", () => {

@@ -141,6 +141,18 @@ item and are recorded there. Two concern the whole backlog:
 - **The Jenkins case study's final review.** Randi asked for the complete revision 2 text and
   diagram. Publication approval stays pending until he approves them (item 10, DEC-091).
 
+### 1.4 The decisions of 2026-12-21
+
+- **A promotion's record waits on `staging` (DEC-079).** From #177 to #208, fourteen
+  promotions in a row each took the record of the one before it to `production`, and each was
+  then recorded in turn, so the run could not end by itself. Asked what should happen to the
+  record of #208, Randi chose to keep it on `staging`: it is merged there once its checks pass,
+  and goes to `production` with the next real change, never in a promotion of its own. DEC-086
+  stays a specific exception, not the default.
+- **The Jenkins case study is approved (DEC-093).** Shown the finished page, Randi approved its
+  text and diagram, and its publication on `staging` (item 10). He reviews it again on the
+  staging Preview before the promotion.
+
 ---
 
 ## 2. The backlog, in priority order
@@ -158,8 +170,8 @@ item and are recorded there. Two concern the whole backlog:
 | 7 | Randi W01 in the README and documentation | 12, C | **Done** in #140 |
 | 8 | Naming migration proposal | 12 | **Done:** decided 2026-11-30. Randi W01 stays the identity, and nothing is renamed until further notice (DEC-083) |
 | 9 | Home page mobile performance investigation | 10 | **Done:** closed 2026-11-30 with no page change. The remaining swing is PageSpeed's own late first paint (DEC-082) |
-| 10 | Jenkins CI/CD case study | 3 | Revision 2 sent for Randi's final review, 2026-12-01. Then publication approval, then the promotion (DEC-091). Draft until then |
-| 11 | Case-study diagrams | 4 | **Done** for both case studies, live since #153; the Jenkins one waits for item 10 |
+| 10 | Jenkins CI/CD case study | 3 | **Done** on `staging` on 2026-12-21, approved by Randi (DEC-093). Live with the next promotion |
+| 11 | Case-study diagrams | 4 | **Done** for all three case studies: two live since #153, the Jenkins one with item 10 |
 | 12 | Two résumé variants and a contextual Résumé menu | 2, D | The two approved PDFs, which Randi supplies to DEC-090's requirements. The backend one replaces `/resume.pdf` as soon as it is ready (DEC-084). Neither blocks other approved work |
 | 13 | The next promotion | 8, 9 | **Done:** #144, 2026-11-28 |
 
@@ -448,6 +460,17 @@ item and are recorded there. Two concern the whole backlog:
   outside this repository. He reviews the technical claims, his individual contributions,
   confidentiality, the narrative, and the visual presentation. Publication approval stays pending
   until he approves them.
+- **Outcome, 2026-12-21 (DEC-093).**
+  - **The approvals.** Shown the finished page, Randi approved the final text and diagram, and the
+    case study's publication on `staging`. The promotion still needs his Staging Preview review
+    and his approval.
+  - **What changed.** The case study is Published, third in the project order, and its overview is
+    archived with the record kept. Overall, Infrastructure, and Projects each list the project
+    once, linked to its page.
+  - **What holds it.** Content validation refuses a Published case study and a Published overview
+    with the same title. Tests refuse the shapes a leaked detail takes, such as an address, a host
+    name, or an account number. The live smoke check now allows a title that a Published record
+    carries, because the archived overview shares its title with the case study.
 
 ### Item 11 — Case-study diagrams
 
@@ -470,7 +493,9 @@ item and are recorded there. Two concern the whole backlog:
     image file, so the media types above stay unused.
   - **What they say.** Every label restates the case study's own Architecture and Workflow text,
     and validation requires that text beside a diagram.
-  - **Still to do.** The Jenkins diagrams wait for item 10.
+  - **The Jenkins diagram.** Approved with its case study on 2026-12-21 (DEC-093). It is a third
+    shape, before and after: two panels that line up, so what the change brought sits level with
+    what it replaced.
 
 ### Item 12 — Two résumé variants and a contextual Résumé menu
 
@@ -644,3 +669,11 @@ item and are recorded there. Two concern the whole backlog:
   Preview, took #205, the record of #204, to `production`. Its build was the same as
   production's, file for file, and the site served the same pages after the merge. The release
   audit records how it was gated and verified.
+- **#208.** A promotion on 2026-12-21, which Randi approved after reviewing the staging
+  Preview, took #207, the record of #206, to `production`. Its build was the same as
+  production's, file for file, and the site served the same pages after the merge. The release
+  audit records how it was gated and verified. Its own record stays on `staging` until the next
+  real change (section 1.4).
+- **Items 10 and 11.** The Jenkins case study and its diagram are Published on `staging`, in place
+  of the overview (DEC-093). They go live with the next promotion, after Randi's Staging Preview
+  review.
