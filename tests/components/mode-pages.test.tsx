@@ -140,8 +140,6 @@ describe("Infrastructure (UX3 7.3)", () => {
   it("renders its sections in the approved order, each on its approved surface", () => {
     const { container } = renderMode("/infrastructure", InfrastructurePage);
 
-    // No infrastructure case study exists yet, so the projects section holds
-    // the infrastructure overviews, Published on 2026-11-26 (OPEN-011).
     expect(sectionsOf(container)).toEqual([
       ["Beyond Deployment.", "dark"],
       ["From backend developer to the infrastructure team.", "light"],
@@ -151,7 +149,7 @@ describe("Infrastructure (UX3 7.3)", () => {
     ]);
   });
 
-  it("lists the infrastructure overviews under its projects, unlinked, and not the Draft one", () => {
+  it("lists the case study, linked, then the infrastructure overviews, and not the Draft one", () => {
     renderMode("/infrastructure", InfrastructurePage);
     const work = within(screen.getByRole("region", { name: "Infrastructure projects." }));
 
@@ -160,7 +158,13 @@ describe("Infrastructure (UX3 7.3)", () => {
       "Notification Hub and AWS Email Events",
       "Evaluation and Certification Platform",
     ]);
-    expect(work.queryAllByRole("link", { name: /^Read the case study/ })).toEqual([]);
+    // The case study replaced its overview (DEC-091); an overview never links.
+    expect(work.getAllByRole("link", { name: /^Read the case study/ })).toHaveLength(1);
+    expect(
+      work.getByRole("link", {
+        name: "Read the case study: Jenkins CI/CD Migration and Agent Modernization",
+      }),
+    ).toHaveAttribute("href", "/projects/jenkins-ci-cd-migration-and-agent-modernization");
   });
 
   it("has exactly one h1, and the hero action leads to the first section", () => {

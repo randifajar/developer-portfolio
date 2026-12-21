@@ -14,6 +14,7 @@ import { ProjectsBackLink } from "@/components/project/project-filter";
 afterEach(() => {
   window.history.replaceState(null, "", "/projects");
   vi.doUnmock("@/content/project-overviews");
+  vi.doUnmock("@/content/projects");
   vi.resetModules();
 });
 
@@ -58,8 +59,14 @@ describe("the projects page (UX3 7.4)", () => {
     expect(
       screen.getByRole("link", { name: "Read the case study: Personal Developer Portfolio" }),
     ).toHaveAttribute("href", "/projects/personal-developer-portfolio");
-    // Only a case study has a page of its own (DEC-060).
-    expect(screen.getAllByRole("link", { name: /^Read the case study/ })).toHaveLength(2);
+    // Only a case study has a page of its own (DEC-060), and the Jenkins one
+    // is listed once: its overview is archived (DEC-091).
+    expect(screen.getAllByRole("link", { name: /^Read the case study/ })).toHaveLength(3);
+    expect(
+      screen.getByRole("link", {
+        name: "Read the case study: Jenkins CI/CD Migration and Agent Modernization",
+      }),
+    ).toHaveAttribute("href", "/projects/jenkins-ci-cd-migration-and-agent-modernization");
     // The AI-assisted overview stays Draft by Randi's decision (OPEN-011).
     expect(screen.queryByText("AI-Assisted Development Across Three Applications")).toBeNull();
   });
@@ -107,9 +114,16 @@ describe("the projects filter (UX3 7.4)", () => {
 
   it("says so when a filter has nothing published, rather than showing an empty list", async () => {
     // The real content has published work under every filter now, so the
-    // empty state is shown with the overviews taken away.
+    // empty state is shown with the infrastructure work taken away: the
+    // overviews, and the case studies tagged with it.
     vi.resetModules();
     vi.doMock("@/content/project-overviews", () => ({ projectOverviews: [] }));
+    vi.doMock("@/content/projects", async (importOriginal) => {
+      const { projects } = await importOriginal<typeof import("@/content/projects")>();
+      return {
+        projects: projects.filter((project) => !project.disciplines?.includes("infrastructure")),
+      };
+    });
     const { default: Page } = await import("@/app/projects/page");
     const user = userEvent.setup();
     render(<Page />);

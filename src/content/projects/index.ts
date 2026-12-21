@@ -1,4 +1,5 @@
 import type { ProjectCaseStudy } from "@/domain/content/schemas";
+import { jenkinsCiCdMigration } from "@/content/projects/jenkins-ci-cd-migration";
 import { juryProcessManagement } from "@/content/projects/jury-process-management";
 import { personalDeveloperPortfolio } from "@/content/projects/personal-developer-portfolio";
 
@@ -16,4 +17,5 @@ import { personalDeveloperPortfolio } from "@/content/projects/personal-develope
 export const projects: readonly ProjectCaseStudy[] = [
   personalDeveloperPortfolio,
   juryProcessManagement,
+  jenkinsCiCdMigration,
 ];

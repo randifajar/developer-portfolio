@@ -341,8 +341,9 @@ export function getPublishedToolkit(discipline: Discipline): readonly ToolkitGro
  * Published project overviews, optionally for one discipline (DEC-060).
  *
  * Overviews have no slug, so nothing here can produce a route; the case-study
- * selectors above never see them. Five are Published since 2026-11-26; the
- * sixth stays Draft by Randi's decision, and this never returns it (OPEN-011).
+ * selectors above never see them. One is archived, since its case study
+ * replaced it (DEC-091), and one stays Draft by Randi's decision (OPEN-011);
+ * this never returns either.
  */
 export function getPublishedProjectOverviews(discipline?: Discipline): readonly ProjectOverview[] {
   const published = publishedInOrder(projectOverviews);

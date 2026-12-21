@@ -9,29 +9,29 @@ import { ROUTES, SECTION_IDS } from "@/lib/constants";
 /**
  * Selected work — backend and infrastructure, side by side (UX3 7.1).
  *
- * Featured case studies come first, then the first three published project
- * overviews in their own order: the approved mockup's four rows. Two rules
- * from the mockup decide what appears:
+ * Featured case studies come first, then published project overviews in their
+ * own order, up to the approved mockup's four rows. Two rules from the mockup
+ * decide what appears:
  *
  * - A case study needs a discipline. The personal portfolio has none, so it is
  *   listed on the projects page and not here (UX3 7.4).
  * - Only a case study links. An overview has no page of its own, so it is
  *   never a link (DEC-060).
  *
- * With five overviews Published since 2026-11-26 (OPEN-011), the rows are the
- * case study and the first three overviews. Fewer published items would mean
- * fewer rows, never invented ones (FAC-HOME-004).
+ * A case study that replaces an overview takes its row, so the section keeps
+ * its length as case studies are written (DEC-091). Fewer published items
+ * would mean fewer rows, never invented ones (FAC-HOME-004).
  *
  * The rows are the same component the Backend and Infrastructure pages use.
  */
 const HEADING_ID = "work-heading";
-const OVERVIEW_LIMIT = 3;
+const ROW_LIMIT = 4;
 
 export function SelectedWorkSection() {
-  const caseStudies = getFeaturedProjects().filter(
-    (project) => (project.disciplines?.length ?? 0) > 0,
-  );
-  const overviews = getPublishedProjectOverviews().slice(0, OVERVIEW_LIMIT);
+  const caseStudies = getFeaturedProjects()
+    .filter((project) => (project.disciplines?.length ?? 0) > 0)
+    .slice(0, ROW_LIMIT);
+  const overviews = getPublishedProjectOverviews().slice(0, ROW_LIMIT - caseStudies.length);
 
   if (caseStudies.length + overviews.length === 0) {
     return null;

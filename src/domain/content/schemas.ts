@@ -144,10 +144,11 @@ export const workExperienceSchema = z
  * the PRD §51 condition for a field: it adds the shape of the work, not a new
  * claim.
  *
- * Two shapes cover the approved diagrams. A handoff diagram follows work
+ * Three shapes cover the approved diagrams. A handoff diagram follows work
  * between two systems; a pipeline diagram shows stages in order, with the modes
- * that apply to some of them. Each has a title, which is its caption, and a
- * description, which is its text alternative (NFAC-A11Y-004).
+ * that apply to some of them; a before-and-after diagram shows what one change
+ * replaced. Each has a title, which is its caption, and a description, which is
+ * its text alternative (NFAC-A11Y-004).
  */
 const diagramTextSchema = {
   title: nonEmptyText,
@@ -224,9 +225,39 @@ const pipelineDiagramSchema = z
     { message: "Emphasised pipeline stages must be consecutive.", path: ["stages"] },
   );
 
+const diagramBoxSchema = z.object({ label: nonEmptyText, detail: nonEmptyText.optional() });
+
+const beforeAfterDiagramSchema = z
+  .object({
+    kind: z.literal("before-after"),
+    ...diagramTextSchema,
+    /**
+     * The parts before and after, in order, each leading to the next. The two
+     * panels line up, and the last part is the one the change replaced.
+     */
+    before: z.array(diagramBoxSchema).min(1).max(3),
+    after: z.array(diagramBoxSchema).min(1).max(3),
+    /** What the arrow between the panels says. */
+    change: nonEmptyText,
+    /** What the replacement was set up with, listed under it. */
+    features: z.array(nonEmptyText).min(1).max(6).optional(),
+    /** What was checked once the change was made. */
+    checks: z
+      .object({ label: nonEmptyText, items: z.array(nonEmptyText).min(1).max(8) })
+      .optional(),
+    note: z.object({ title: nonEmptyText, body: nonEmptyText }).optional(),
+  })
+  .refine((diagram) => diagram.before.length === diagram.after.length, {
+    message:
+      "A before-and-after diagram has the same number of parts on each side, so the last one " +
+      "lines up with the one it replaced.",
+    path: ["after"],
+  });
+
 export const caseStudyDiagramSchema = z.discriminatedUnion("kind", [
   handoffDiagramSchema,
   pipelineDiagramSchema,
+  beforeAfterDiagramSchema,
 ]);
 
 const challengeSchema = z.object({

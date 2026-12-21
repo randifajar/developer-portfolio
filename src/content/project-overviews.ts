@@ -1,14 +1,18 @@
 import { defineProjectOverview } from "@/domain/content/define";
 
 /**
- * Project overviews — six résumé projects shown briefly, with no case study
- * and no route (DEC-060). Five PUBLISHED, one DRAFT.
+ * Project overviews — résumé projects shown briefly, with no case study and no
+ * route (DEC-060). Four PUBLISHED, one ARCHIVED, one DRAFT.
+ *
+ * The Jenkins overview is archived because the case study of the same name
+ * replaces it (DEC-091): the record is kept, and no entry appears twice. A
+ * cross-record rule refuses the two Published together.
  *
  * The titles were working titles until 2026-11-26 (OPEN-011; Randi, 2026-11-19:
  * "all in here is draft, we can revise it later"). On 2026-11-26 he kept the
  * first five titles and summaries as they are and approved them for
  * publication. The sixth stays Draft by his decision; its record says why. A
- * test holds each record to that decision.
+ * test holds each record to its approved status.
  *
  * Sources, line by line:
  *
@@ -42,7 +46,8 @@ export const projectOverviews = [
     technologies: ["Jenkins", "AWS EC2", "Docker Buildx"],
     disciplines: ["infrastructure"],
     confidentialityClass: "sanitized",
-    publicationStatus: "published",
+    // Replaced by the case study project-jenkins-ci-cd-migration (DEC-091).
+    publicationStatus: "archived",
     sortOrder: 1,
   }),
 

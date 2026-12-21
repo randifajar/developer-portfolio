@@ -28,45 +28,50 @@ import {
  * skills, AI practices, and the resume are Published. isPubliclyLaunchReady()
  * returns true, so indexing is enabled.
  */
-describe("both launch case studies are public", () => {
+describe("the case studies are public", () => {
   it("exposes them in the approved order", () => {
-    // featuredPriority decides: the portfolio case study is 1, the
-    // professional one 2 (FAC-PROJECTS-003).
+    // featuredPriority decides: the portfolio is 1, the jury integration 2, the
+    // Jenkins migration 3 (FAC-PROJECTS-003, DEC-091).
     expect(getPublishedProjects().map((project) => project.slug)).toEqual([
       "personal-developer-portfolio",
       "jury-process-management-integration",
+      "jenkins-ci-cd-migration-and-agent-modernization",
     ]);
   });
 
-  it("features both, so the homepage renders two balanced cards (FAC-HOME-004)", () => {
+  it("features all three, so each can take its row on Overall (FAC-HOME-004)", () => {
     expect(getFeaturedProjects().map((project) => project.slug)).toEqual([
       "personal-developer-portfolio",
       "jury-process-management-integration",
+      "jenkins-ci-cd-migration-and-agent-modernization",
     ]);
   });
 
-  it("resolves both slugs", () => {
+  it("resolves every slug", () => {
     expect(getPublishedProjectBySlug("personal-developer-portfolio")?.title).toBe(
       "Personal Developer Portfolio",
     );
     expect(getPublishedProjectBySlug("jury-process-management-integration")?.title).toBe(
       "Jury Process Management Integration",
     );
+    expect(
+      getPublishedProjectBySlug("jenkins-ci-cd-migration-and-agent-modernization")?.title,
+    ).toBe("Jenkins CI/CD Migration and Agent Modernization");
   });
 
-  /**
-   * Adjacency has a real subject for the first time. Until now one project was
-   * public, so both neighbours were null and the code path was never taken.
-   */
-  it("links each case study to the other, and nowhere else", () => {
+  it("links each case study to its neighbours in that order, and nowhere else", () => {
     const first = getAdjacentPublishedProjects("personal-developer-portfolio");
     const second = getAdjacentPublishedProjects("jury-process-management-integration");
+    const third = getAdjacentPublishedProjects("jenkins-ci-cd-migration-and-agent-modernization");
 
     expect(first.previous).toBeNull();
     expect(first.next?.slug).toBe("jury-process-management-integration");
 
     expect(second.previous?.slug).toBe("personal-developer-portfolio");
-    expect(second.next).toBeNull();
+    expect(second.next?.slug).toBe("jenkins-ci-cd-migration-and-agent-modernization");
+
+    expect(third.previous?.slug).toBe("jury-process-management-integration");
+    expect(third.next).toBeNull();
   });
 
   it("resolves an unknown slug to null", () => {
@@ -75,36 +80,66 @@ describe("both launch case studies are public", () => {
 });
 
 /**
- * The professional case study is public now, so the guarantee it needs has
+ * The professional case studies are public, so the guarantee they need has
  * changed from "must be invisible" to "must be safe to see".
  *
- * These are the properties that made publishing it acceptable, asserted at the
- * selector layer so a later content edit cannot quietly drop one.
+ * These are the properties that made publishing them acceptable, asserted at
+ * the selector layer so a later content edit cannot quietly drop one.
  */
-describe("the professional case study is published safely", () => {
-  const jury = () => getPublishedProjectBySlug("jury-process-management-integration");
+for (const slug of [
+  "jury-process-management-integration",
+  "jenkins-ci-cd-migration-and-agent-modernization",
+]) {
+  describe(`the professional case study ${slug} is published safely`, () => {
+    const study = () => getPublishedProjectBySlug(slug);
 
-  it("is classified sanitized and carries its confidentiality note", () => {
-    expect(jury()?.confidentialityClass).toBe("sanitized");
-    expect(jury()?.confidentialityNote).toBeTruthy();
+    it("is classified sanitized and carries its confidentiality note", () => {
+      expect(study()?.confidentialityClass).toBe("sanitized");
+      expect(study()?.confidentialityNote).toBeTruthy();
+    });
+
+    it("separates team work from Randi's own (FAC-PROJECT-003)", () => {
+      expect(study()?.personalResponsibilities.length).toBeGreaterThan(0);
+      expect(study()?.teamResponsibilities?.length).toBeGreaterThan(0);
+    });
+
+    it("does not claim production without verified confirmation (FAC-PROJECT-004)", () => {
+      expect(study()?.deliveryStatus).toBe("completed");
+      expect(study()?.productionConfirmation).toBeUndefined();
+    });
+
+    it("names no internal identifier, system, or URL (NFAC-SEC-002)", () => {
+      const record = JSON.stringify(study());
+
+      expect(record).not.toMatch(/\b[A-Z]{2,}_\d/);
+      expect(record).not.toMatch(/https?:\/\/(localhost|127\.0\.0\.1|10\.|192\.168\.)/);
+      expect(record).not.toMatch(/\.internal\b|\bintranet\b|\bvpn\./i);
+    });
+  });
+}
+
+/**
+ * An infrastructure case study has more to leak than an application one: a
+ * host, an address, or an account in one sentence would describe an employer's
+ * infrastructure. These hold the shapes such a detail takes, since the values
+ * themselves could not be listed in a public test (DEC-064, DEC-091).
+ */
+describe("the Jenkins case study describes no infrastructure detail", () => {
+  const record = () =>
+    JSON.stringify(getPublishedProjectBySlug("jenkins-ci-cd-migration-and-agent-modernization"));
+
+  it.each([
+    ["IP address", /\b\d{1,3}(\.\d{1,3}){3}\b/],
+    ["host name", /\b[a-z0-9-]+\.(com|net|org|io|dev|cloud|internal|local|lan)\b/i],
+    ["twelve-digit account number", /\b\d{12}\b/],
+    ["AWS resource identifier", /\barn:|\b(i|ami|sg|vpc|subnet|vol)-[0-9a-f]{8,}\b/i],
+    ["port or environment variable", /:\d{2,5}\b|\b[A-Z]+_[A-Z_]+\b/],
+  ])("contains no %s", (_, pattern) => {
+    expect(record()).not.toMatch(pattern);
   });
 
-  it("separates team work from Randi's own (FAC-PROJECT-003)", () => {
-    expect(jury()?.personalResponsibilities.length).toBeGreaterThan(0);
-    expect(jury()?.teamResponsibilities?.length).toBeGreaterThan(0);
-  });
-
-  it("does not claim production without verified confirmation (FAC-PROJECT-004)", () => {
-    expect(jury()?.deliveryStatus).toBe("completed");
-    expect(jury()?.productionConfirmation).toBeUndefined();
-  });
-
-  it("names no internal identifier, system, or URL (NFAC-SEC-002)", () => {
-    const record = JSON.stringify(jury());
-
-    expect(record).not.toMatch(/\b[A-Z]{2,}_\d/);
-    expect(record).not.toMatch(/https?:\/\/(localhost|127\.0\.0\.1|10\.|192\.168\.)/);
-    expect(record).not.toMatch(/\.internal\b|\bintranet\b|\bvpn\./i);
+  it("stops at what was verified, and claims no passing test run", () => {
+    expect(record()).not.toMatch(/\btests?\b[^.]*\bpass/i);
   });
 });
 
