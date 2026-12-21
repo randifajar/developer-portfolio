@@ -120,47 +120,56 @@ describe("confidentiality invariants for a public repository", () => {
   });
 });
 
-describe("content state at launch", () => {
-  it("publishes both launch case studies", () => {
+describe("content state", () => {
+  it("publishes the two launch case studies and the Jenkins one (DEC-091)", () => {
     const published = projects.filter((project) => project.publicationStatus === "published");
 
     expect(published.map((project) => project.slug).sort()).toEqual([
+      "jenkins-ci-cd-migration-and-agent-modernization",
       "jury-process-management-integration",
       "personal-developer-portfolio",
     ]);
   });
 
   /**
-   * The professional case study describes work under an employer, published on
-   * a public site with a public repository. These assert the properties that
-   * make that safe, rather than assuming the review that approved it will be
-   * repeated on every future edit.
+   * A professional case study describes work under an employer, published on a
+   * public site with a public repository. These assert the properties that make
+   * that safe, rather than assuming the review that approved it will be repeated
+   * on every future edit.
    */
-  it("keeps the professional case study sanitized and claim-free", () => {
-    const jury = projects.find((project) => project.slug === "jury-process-management-integration");
+  const professional = projects.filter((project) => project.projectType === "professional");
 
-    expect(jury?.confidentialityClass).toBe("sanitized");
-    expect(jury?.confidentialityNote).toBeTruthy();
-
-    // FAC-PROJECT-003: team work is stated separately, so nothing shared is
-    // read as solely his.
-    expect(jury?.teamResponsibilities?.length).toBeGreaterThan(0);
-
-    // FAC-PROJECT-004: "production" would require verified confirmation, and
-    // the evidence for this work does not support that claim.
-    expect(jury?.deliveryStatus).not.toBe("production");
-    expect(jury?.productionConfirmation).toBeUndefined();
+  it("holds both professional case studies to the checks below", () => {
+    expect(professional.map((project) => project.slug)).toEqual([
+      "jury-process-management-integration",
+      "jenkins-ci-cd-migration-and-agent-modernization",
+    ]);
   });
 
-  it("claims no invented metric in the professional case study", () => {
-    const jury = projects.find((project) => project.slug === "jury-process-management-integration");
-    const prose = `${jury?.outcome} ${jury?.implementationSummary} ${jury?.testingAndVerification}`;
+  for (const project of professional) {
+    it(`keeps "${project.title}" sanitized and claim-free`, () => {
+      expect(project.confidentialityClass).toBe("sanitized");
+      expect(project.confidentialityNote).toBeTruthy();
 
-    // No percentage, and no "Nx" multiplier. A measured number would be fine;
-    // none was measured, so none may appear.
-    expect(prose).not.toMatch(/\d+\s*%/);
-    expect(prose).not.toMatch(/\b\d+x\b/i);
-  });
+      // FAC-PROJECT-003: team work is stated separately, so nothing shared is
+      // read as solely his.
+      expect(project.teamResponsibilities?.length).toBeGreaterThan(0);
+
+      // FAC-PROJECT-004: "production" would require verified confirmation, and
+      // the evidence for this work does not support that claim.
+      expect(project.deliveryStatus).not.toBe("production");
+      expect(project.productionConfirmation).toBeUndefined();
+    });
+
+    it(`claims no invented metric in "${project.title}"`, () => {
+      const prose = `${project.outcome} ${project.implementationSummary} ${project.testingAndVerification}`;
+
+      // No percentage, and no "Nx" multiplier. A measured number would be
+      // fine; none was measured, so none may appear.
+      expect(prose).not.toMatch(/\d+\s*%/);
+      expect(prose).not.toMatch(/\b\d+x\b/i);
+    });
+  }
 
   it("publishes the profile now that Randi has written the headline and summary", () => {
     expect(profile.publicationStatus).toBe("published");

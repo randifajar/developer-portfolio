@@ -161,7 +161,7 @@ list above.
 
 A case study's diagram is not an image file. It is the `diagram` field of the
 project record: the diagram's words, which the case-study page draws in the
-design system under Architecture and Workflow (DEC-076, backlog item 11). Two
+design system under Architecture and Workflow (DEC-076, backlog item 11). Three
 shapes exist:
 
 - **`handoff`:** work moving between two systems. Name the two `lanes`, list
@@ -170,6 +170,11 @@ shapes exist:
   in different lanes. A `note` is optional.
 - **`pipeline`:** `stages` in order, the last being the output. Mark the stages
   that `modes` apply to with `emphasis`; they must be consecutive.
+- **`before-after`:** what one change replaced. List the parts `before` and
+  `after` it, the same number on each side; the last is the part that changed,
+  and `change` is what the arrow between the two says. `features` lists what the
+  replacement was set up with, `checks` what was verified on it, and a `note`
+  one thing the shape cannot say. All three are optional.
 
 Every diagram has a `title`, which becomes its caption, and a `description`,
 which is its text alternative. Validation requires `workflowOrArchitecture`

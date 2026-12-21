@@ -98,11 +98,12 @@ The Not Found copy is tested against phrases like "not yet published" and
 
 Splitting these is what makes it possible to build against placeholder content.
 
-**Structural** (`npm run validate:content`) runs on every pull request. Eighteen
-cross-record rules — uniqueness, references, at most one active résumé per
+**Structural** (`npm run validate:content`) runs on every pull request. Its
+cross-record rules cover uniqueness, references, at most one active résumé per
 variant, no Published private content, complete Published projects, career
 chapters inside their roles' dates, at most one intro per mode, every intro
-naming the engineer. Passes today.
+naming the engineer, and no project listed both as a case study and as an
+overview (DEC-091). Passes today.
 
 **Release** (`npm run validate:release`) runs before a release. It adds the
 launch-readiness rules — among them, since V3 P5b, a Published intro for every

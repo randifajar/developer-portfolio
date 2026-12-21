@@ -3,16 +3,17 @@ import type { CaseStudyDiagram } from "@/domain/content/schemas";
 
 type HandoffDiagram = Extract<CaseStudyDiagram, { kind: "handoff" }>;
 type PipelineDiagram = Extract<CaseStudyDiagram, { kind: "pipeline" }>;
+type BeforeAfterDiagram = Extract<CaseStudyDiagram, { kind: "before-after" }>;
 
 /**
  * A case study's diagram (DEC-076, backlog item 11), drawn from its record.
  *
  * One figure, two layouts. It spans the whole section, not only the text
  * column, so from 1024 px wide it has about 880 px: room for the approved
- * shape, two lanes for a handoff and a row of stages for a pipeline. Below
- * that, the same diagram runs down one column, so its text never shrinks below
- * the page's own sizes. Only one layout is displayed at a time; the other is
- * `display: none`.
+ * shape, two lanes for a handoff, a row of stages for a pipeline, and two
+ * panels for a before and after. Below that, the same diagram runs down one
+ * column, so its text never shrinks below the page's own sizes. Only one layout
+ * is displayed at a time; the other is `display: none`.
  *
  * Both sit inside one `role="img"`, named by the record's description, so a
  * screen reader hears the diagram once, in words, and its caption from the
@@ -37,17 +38,24 @@ export function ProjectDiagram({ diagram }: { readonly diagram: CaseStudyDiagram
         aria-label={diagram.description}
         className="rounded-(--radius-card) bg-surface-muted p-4 sm:p-6"
       >
-        {diagram.kind === "handoff" ? (
-          <HandoffDiagramView diagram={diagram} />
-        ) : (
-          <PipelineDiagramView diagram={diagram} />
-        )}
+        <DiagramView diagram={diagram} />
       </div>
       <figcaption id={captionId} className="text-meta text-text-muted">
         {diagram.title}
       </figcaption>
     </figure>
   );
+}
+
+function DiagramView({ diagram }: { readonly diagram: CaseStudyDiagram }) {
+  switch (diagram.kind) {
+    case "handoff":
+      return <HandoffDiagramView diagram={diagram} />;
+    case "pipeline":
+      return <PipelineDiagramView diagram={diagram} />;
+    case "before-after":
+      return <BeforeAfterDiagramView diagram={diagram} />;
+  }
 }
 
 const WIDE = "hidden lg:block";
@@ -61,15 +69,35 @@ function StepNumber({ value }: { readonly value: number }) {
   );
 }
 
-function ArrowHead({ down = false }: { readonly down?: boolean }) {
+function ArrowHead({
+  down = false,
+  muted = false,
+}: {
+  readonly down?: boolean;
+  readonly muted?: boolean;
+}) {
   return (
     <svg
       aria-hidden="true"
       viewBox="0 0 10 10"
-      className={`size-2.5 shrink-0 fill-accent ${down ? "rotate-90" : ""}`}
+      className={`size-2.5 shrink-0 ${muted ? "fill-text-muted" : "fill-accent"} ${down ? "rotate-90" : ""}`}
     >
       <path d="M0 0 L10 5 L0 10 z" />
     </svg>
+  );
+}
+
+/** The dashed callout under a diagram, for the one thing its shape cannot say. */
+function DiagramNote({
+  note,
+}: {
+  readonly note: { readonly title: string; readonly body: string };
+}) {
+  return (
+    <div className="rounded-(--radius-card) border border-dashed border-accent bg-surface p-4">
+      <p className="font-semibold text-text-primary">{note.title}</p>
+      <p className="text-meta text-text-secondary">{note.body}</p>
+    </div>
   );
 }
 
@@ -209,12 +237,7 @@ function HandoffDiagramView({ diagram }: { readonly diagram: HandoffDiagram }) {
         ))}
       </div>
 
-      {note ? (
-        <div className="rounded-(--radius-card) border border-dashed border-accent bg-surface p-4">
-          <p className="font-semibold text-text-primary">{note.title}</p>
-          <p className="text-meta text-text-secondary">{note.body}</p>
-        </div>
-      ) : null}
+      {note ? <DiagramNote note={note} /> : null}
     </div>
   );
 }
@@ -330,6 +353,194 @@ function PipelineDiagramView({ diagram }: { readonly diagram: PipelineDiagram })
           </div>
         ) : null}
       </div>
+    </div>
+  );
+}
+
+/* ------------------------------------------------------------------------- */
+/* Before and after: what one change replaced                                 */
+/* ------------------------------------------------------------------------- */
+
+type DiagramBox = BeforeAfterDiagram["before"][number];
+
+/** One part of a panel. Only the part the change brought is in the accent. */
+function PanelBox({ box, changed }: { readonly box: DiagramBox; readonly changed: boolean }) {
+  return (
+    <div
+      className={`flex flex-col items-center justify-center gap-0.5 rounded-(--radius-card) p-4 text-center ${changed ? "bg-accent-subtle text-on-accent-subtle" : "border border-border bg-surface-muted text-text-primary"}`}
+    >
+      <p className="font-semibold">{box.label}</p>
+      {box.detail ? (
+        <p className={`text-meta ${changed ? "" : "text-text-secondary"}`}>{box.detail}</p>
+      ) : null}
+    </div>
+  );
+}
+
+/** From one part of a panel to the next: grey before the change, the accent after it. */
+function PartArrow({ muted }: { readonly muted: boolean }) {
+  return (
+    <span aria-hidden="true" className="flex flex-col items-center py-1">
+      <span className={`h-3 w-0.5 ${muted ? "bg-text-muted" : "bg-accent"}`} />
+      <ArrowHead down muted={muted} />
+    </span>
+  );
+}
+
+function PanelFeatures({ features }: { readonly features: readonly string[] }) {
+  return (
+    <div className="flex flex-wrap gap-2 pt-3">
+      {features.map((feature) => (
+        <span
+          key={feature}
+          className="rounded-(--radius-badge) border border-accent/30 px-3 py-1 text-meta text-on-accent-subtle"
+        >
+          {feature}
+        </span>
+      ))}
+    </div>
+  );
+}
+
+function CheckMark() {
+  return (
+    <svg aria-hidden="true" viewBox="0 0 20 20" className="size-5 shrink-0">
+      <circle cx="10" cy="10" r="10" className="fill-accent-subtle" />
+      <path
+        d="M5.8 10.4 L8.7 13.2 L14.2 7.2"
+        fill="none"
+        strokeWidth={2}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        className="stroke-accent"
+      />
+    </svg>
+  );
+}
+
+const PANEL_NAMES = ["Before", "After"] as const;
+
+/*
+ * The wide layout is one grid, not two cards, so the parts of both panels share
+ * their rows: the part that changed sits level with the one it replaced, and
+ * the arrow between the panels runs between those two.
+ */
+function BeforeAfterDiagramView({ diagram }: { readonly diagram: BeforeAfterDiagram }) {
+  const { before, after, change, features, checks, note } = diagram;
+  const panels = [before, after];
+  const last = before.length - 1;
+  // Row 1 is the panels' names. Then the parts, each with its arrow's row
+  // above it, then the features, then the panels' bottom padding.
+  const partRow = (index: number) => index * 2 + 2;
+  const featureRow = partRow(last) + 1;
+
+  return (
+    <div className="flex flex-col gap-4">
+      <div
+        data-layout="wide"
+        className="hidden lg:grid"
+        style={{
+          gridTemplateColumns: "minmax(0, 1fr) 9rem minmax(0, 1fr)",
+          gridTemplateRows: `repeat(${featureRow}, auto) 1.25rem`,
+        }}
+      >
+        {panels.map((parts, panel) => {
+          const column = String(panel * 2 + 1);
+          return (
+            <Fragment key={PANEL_NAMES[panel]}>
+              <div
+                className="rounded-(--radius-card) border border-border bg-surface"
+                style={{ gridColumn: column, gridRow: `1 / ${featureRow + 2}` }}
+              />
+              <p
+                className="px-5 pt-4 pb-3 text-kicker font-semibold text-text-muted uppercase"
+                style={{ gridColumn: column, gridRow: "1" }}
+              >
+                {PANEL_NAMES[panel]}
+              </p>
+              {parts.map((part, index) => (
+                <Fragment key={`part-${index}`}>
+                  {index > 0 ? (
+                    <div style={{ gridColumn: column, gridRow: String(partRow(index) - 1) }}>
+                      <PartArrow muted={panel === 0} />
+                    </div>
+                  ) : null}
+                  <div
+                    className="mx-5 grid"
+                    style={{ gridColumn: column, gridRow: String(partRow(index)) }}
+                  >
+                    <PanelBox box={part} changed={panel === 1 && index === last} />
+                  </div>
+                </Fragment>
+              ))}
+            </Fragment>
+          );
+        })}
+
+        <div className="relative" style={{ gridColumn: "2", gridRow: String(partRow(last)) }}>
+          <span className="absolute inset-x-0 bottom-1/2 mb-2.5 px-2 text-center text-meta text-text-secondary">
+            {change}
+          </span>
+          <span
+            aria-hidden="true"
+            className="absolute inset-x-2 top-1/2 flex -translate-y-1/2 items-center"
+          >
+            <span className="h-0.5 flex-1 bg-accent" />
+            <ArrowHead />
+          </span>
+        </div>
+
+        {features ? (
+          <div className="mx-5" style={{ gridColumn: "3", gridRow: String(featureRow) }}>
+            <PanelFeatures features={features} />
+          </div>
+        ) : null}
+      </div>
+
+      <div data-layout="narrow" className={`flex flex-col ${NARROW}`}>
+        {panels.map((parts, panel) => (
+          <Fragment key={PANEL_NAMES[panel]}>
+            <div className="flex flex-col rounded-(--radius-card) border border-border bg-surface p-4">
+              <p className="pb-3 text-kicker font-semibold text-text-muted uppercase">
+                {PANEL_NAMES[panel]}
+              </p>
+              {parts.map((part, index) => (
+                <Fragment key={`part-${index}`}>
+                  {index > 0 ? <PartArrow muted={panel === 0} /> : null}
+                  <PanelBox box={part} changed={panel === 1 && index === last} />
+                </Fragment>
+              ))}
+              {panel === 1 && features ? <PanelFeatures features={features} /> : null}
+            </div>
+            {panel === 0 ? (
+              <div className="flex flex-col items-center py-1">
+                <span aria-hidden="true" className="h-3 w-0.5 bg-accent" />
+                <span className="py-1 text-center text-meta text-text-secondary">{change}</span>
+                <span aria-hidden="true" className="flex flex-col items-center">
+                  <span className="h-3 w-0.5 bg-accent" />
+                  <ArrowHead down />
+                </span>
+              </div>
+            ) : null}
+          </Fragment>
+        ))}
+      </div>
+
+      {checks ? (
+        <div className="rounded-(--radius-card) border border-border bg-surface p-4">
+          <p className="text-kicker font-semibold text-text-muted uppercase">{checks.label}</p>
+          <div className="mt-3 grid gap-x-6 gap-y-2.5 sm:grid-cols-2 lg:grid-cols-3">
+            {checks.items.map((item) => (
+              <p key={item} className="flex items-start gap-2.5 text-meta text-text-primary">
+                <CheckMark />
+                <span>{item}</span>
+              </p>
+            ))}
+          </div>
+        </div>
+      ) : null}
+
+      {note ? <DiagramNote note={note} /> : null}
     </div>
   );
 }

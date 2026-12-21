@@ -4,6 +4,7 @@ import { contentSet } from "@/content/content-set";
 import { experience } from "@/content/experience";
 import { mediaAssets } from "@/content/media";
 import { profile } from "@/content/profile";
+import { projectOverviews } from "@/content/project-overviews";
 import { projects } from "@/content/projects";
 import { resume } from "@/content/resume";
 import type { ContentSet } from "@/domain/content/validation";
@@ -328,6 +329,33 @@ describe("rule: local media paths", () => {
     };
 
     expect(rulesTriggeredBy(content)).toContain("local-media-paths");
+  });
+});
+
+describe("rule: no project is both a case study and an overview (DEC-091)", () => {
+  it("rejects a Published overview that carries a Published case study's title", () => {
+    const caseStudy = projects.find((project) => project.publicationStatus === "published");
+    const [overview] = projectOverviews;
+    const content = {
+      ...realContent(),
+      projectOverviews: [
+        { ...overview!, title: caseStudy!.title, publicationStatus: "published" as const },
+      ],
+    };
+
+    expect(rulesTriggeredBy(content)).toContain("no-duplicate-project");
+  });
+
+  it("lets an archived overview keep the title of the case study that replaced it", () => {
+    const replaced = projectOverviews.find(
+      (overview) => overview.id === "overview-jenkins-ci-cd-migration",
+    );
+
+    expect(replaced?.publicationStatus).toBe("archived");
+    expect(projects.find((project) => project.title === replaced?.title)?.publicationStatus).toBe(
+      "published",
+    );
+    expect(rulesTriggeredBy(realContent())).not.toContain("no-duplicate-project");
   });
 });
 

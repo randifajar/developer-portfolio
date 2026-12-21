@@ -134,7 +134,7 @@ describe("Overall content (UX3 7.1)", () => {
     expect(chapters.map(linksIn)).toEqual([[], ["/backend"], ["/infrastructure"]]);
   });
 
-  it("shows the case study with a discipline, linked, then the first three overviews", () => {
+  it("shows the case studies with a discipline, linked, then overviews up to four rows", () => {
     renderOverall();
     const work = within(
       screen.getByRole("region", { name: "Backend and infrastructure, side by side." }),
@@ -145,17 +145,23 @@ describe("Overall content (UX3 7.1)", () => {
         name: "Read the case study: Jury Process Management Integration",
       }),
     ).toHaveAttribute("href", "/projects/jury-process-management-integration");
+    expect(
+      work.getByRole("link", {
+        name: "Read the case study: Jenkins CI/CD Migration and Agent Modernization",
+      }),
+    ).toHaveAttribute("href", "/projects/jenkins-ci-cd-migration-and-agent-modernization");
 
-    // The approved mockup's four rows: the case study, then the first three
-    // Published overviews, which have no page of their own and never link
-    // (DEC-060). The personal portfolio has no discipline (UX3 7.4).
+    // The approved mockup's four rows: the case studies, then Published
+    // overviews, which have no page of their own and never link (DEC-060). The
+    // Jenkins case study took the row its overview had (DEC-091). The personal
+    // portfolio has no discipline (UX3 7.4).
     expect(work.getAllByRole("heading", { level: 3 }).map((h) => h.textContent)).toEqual([
       "Jury Process Management Integration",
       "Jenkins CI/CD Migration and Agent Modernization",
       "Notification Hub and AWS Email Events",
       "Configurable Data Tables and Export Workflows",
     ]);
-    expect(work.getAllByRole("link", { name: /^Read the case study/ })).toHaveLength(1);
+    expect(work.getAllByRole("link", { name: /^Read the case study/ })).toHaveLength(2);
     expect(work.queryByText("Personal Developer Portfolio")).toBeNull();
     expect(work.getByRole("link", { name: "All projects" })).toHaveAttribute("href", "/projects");
   });

@@ -40,27 +40,24 @@ describe("the project overview schema", () => {
 
 describe("the real overviews", () => {
   /**
-   * OPEN-011, decided by Randi on 2026-11-26: the first five are Published as
-   * titled, and the AI-assisted one stays Draft. Publication is his decision,
-   * so this fails the moment any record's status changes without the list
-   * below being updated on purpose.
+   * Both decisions are Randi's. On 2026-11-26 he approved the first five as
+   * titled and kept the AI-assisted one Draft (OPEN-011). The Jenkins one was
+   * then archived, because the case study of the same name replaced it
+   * (DEC-091). Publication is his decision, so this fails the moment any
+   * record's status changes without the list below being updated on purpose.
    */
-  it("publish exactly the five Randi approved, and keep the sixth Draft", () => {
-    const approved = new Set([
-      "overview-jenkins-ci-cd-migration",
-      "overview-notification-hub-aws-email-events",
-      "overview-configurable-data-tables",
-      "overview-notification-and-document-integrations",
-      "overview-evaluation-and-certification-platform",
-    ]);
-
-    for (const overview of projectOverviews) {
-      expect(overview.publicationStatus, overview.id).toBe(
-        approved.has(overview.id) ? "published" : "draft",
-      );
-    }
-    expect(projectOverviews.filter((overview) => approved.has(overview.id))).toHaveLength(
-      approved.size,
+  it("hold each record to the status Randi approved", () => {
+    expect(
+      new Map(projectOverviews.map((overview) => [overview.id, overview.publicationStatus])),
+    ).toEqual(
+      new Map([
+        ["overview-jenkins-ci-cd-migration", "archived"],
+        ["overview-notification-hub-aws-email-events", "published"],
+        ["overview-configurable-data-tables", "published"],
+        ["overview-notification-and-document-integrations", "published"],
+        ["overview-evaluation-and-certification-platform", "published"],
+        ["overview-ai-assisted-development", "draft"],
+      ]),
     );
   });
 
@@ -100,11 +97,11 @@ describe("the real overviews", () => {
 });
 
 describe("overview selection", () => {
-  it("returns the five Published overviews in order, and never the Draft one", async () => {
+  it("returns the Published overviews in order, and never the archived or Draft one", async () => {
     const { getPublishedProjectOverviews } = await import("@/domain/content/selectors");
 
     expect(getPublishedProjectOverviews().map((overview) => overview.sortOrder)).toEqual([
-      1, 2, 3, 4, 5,
+      2, 3, 4, 5,
     ]);
   });
 
@@ -142,10 +139,13 @@ describe("overview selection", () => {
 });
 
 describe("case-study disciplines (UX3 7.4)", () => {
-  it("tags the jury integration Backend and leaves the portfolio untagged", () => {
+  it("tags each professional case study with its side and leaves the portfolio untagged", () => {
     const bySlug = new Map(projects.map((project) => [project.slug, project]));
 
     expect(bySlug.get("jury-process-management-integration")?.disciplines).toEqual(["backend"]);
+    expect(bySlug.get("jenkins-ci-cd-migration-and-agent-modernization")?.disciplines).toEqual([
+      "infrastructure",
+    ]);
     expect(bySlug.get("personal-developer-portfolio")?.disciplines).toBeUndefined();
   });
 });

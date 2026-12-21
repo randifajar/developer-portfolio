@@ -47,6 +47,18 @@ const pipeline: CaseStudyDiagram = {
   },
 };
 
+const beforeAfter: CaseStudyDiagram = {
+  kind: "before-after",
+  title: "A part replaced",
+  description: "Two parts before and after a change, the second of them replaced.",
+  before: [{ label: "Shared part" }, { label: "Old part", detail: "where it ran" }],
+  after: [{ label: "Shared part" }, { label: "New part", detail: "where it runs" }],
+  change: "Moved over",
+  features: ["Feature one", "Feature two"],
+  checks: { label: "Checked after", items: ["Check one", "Check two"] },
+  note: { title: "A kept name.", body: "What the kept name avoids." },
+};
+
 const layout = (container: HTMLElement, name: "wide" | "narrow") => {
   const element = container.querySelector<HTMLElement>(`[data-layout="${name}"]`);
   if (!element) throw new Error(`no ${name} layout`);
@@ -166,6 +178,85 @@ describe("a pipeline diagram", () => {
   });
 });
 
+describe("a before-and-after diagram", () => {
+  it("reads before, then the change, then after, down one column", () => {
+    const { container } = render(<ProjectDiagram diagram={beforeAfter} />);
+    const text = layout(container, "narrow").textContent ?? "";
+    const order = [
+      "Before",
+      "Old part",
+      "where it ran",
+      "Moved over",
+      "After",
+      "New part",
+      "where it runs",
+      "Feature one",
+      "Feature two",
+    ];
+    const positions = order.map((item) => text.indexOf(item));
+
+    expect(positions.every((position) => position >= 0)).toBe(true);
+    expect(positions).toEqual([...positions].sort((a, b) => a - b));
+  });
+
+  it.each(["wide", "narrow"] as const)("marks only the replacement in the accent (%s)", (name) => {
+    const { container } = render(<ProjectDiagram diagram={beforeAfter} />);
+    const parts = within(layout(container, name)).getAllByText(/part$/);
+
+    expect(parts.map((part) => part.textContent)).toEqual([
+      "Shared part",
+      "Old part",
+      "Shared part",
+      "New part",
+    ]);
+    expect(parts.map((part) => part.parentElement?.className.includes("bg-accent-subtle"))).toEqual(
+      [false, false, false, true],
+    );
+  });
+
+  it("sets the replacement level with what it replaced, and points the change between them", () => {
+    const { container } = render(<ProjectDiagram diagram={beforeAfter} />);
+    const wide = within(layout(container, "wide"));
+    const placement = (text: string) => {
+      const style =
+        wide.getByText(text).closest("[style*='grid-row']")?.getAttribute("style") ?? "";
+      return {
+        column: /grid-column:\s*([^;]+)/.exec(style)?.[1]?.trim(),
+        row: /grid-row:\s*([^;]+)/.exec(style)?.[1]?.trim(),
+      };
+    };
+    const { row } = placement("Old part");
+
+    expect(row).toBeTruthy();
+    expect(placement("Old part")).toEqual({ column: "1", row });
+    expect(placement("Moved over")).toEqual({ column: "2", row });
+    expect(placement("New part")).toEqual({ column: "3", row });
+    // What the replacement was set up with goes under it.
+    expect(placement("Feature one")).toEqual({ column: "3", row: String(Number(row) + 1) });
+  });
+
+  it("shows the checks and the note once, under both layouts", () => {
+    render(<ProjectDiagram diagram={beforeAfter} />);
+
+    expect(screen.getAllByText("Checked after")).toHaveLength(1);
+    expect(screen.getAllByText("Check one")).toHaveLength(1);
+    expect(screen.getAllByText("What the kept name avoids.")).toHaveLength(1);
+  });
+
+  it("leaves out the features, checks and note a record does not have", () => {
+    const { before, after, change, title, description } = beforeAfter;
+    render(
+      <ProjectDiagram
+        diagram={{ kind: "before-after", title, description, before, after, change }}
+      />,
+    );
+
+    expect(screen.queryByText("Feature one")).toBeNull();
+    expect(screen.queryByText("Checked after")).toBeNull();
+    expect(screen.queryByText("A kept name.")).toBeNull();
+  });
+});
+
 describe("the diagram's place on a case study", () => {
   it("sits under the Architecture and Workflow text, which it never replaces", () => {
     render(
@@ -181,10 +272,11 @@ describe("the diagram's place on a case study", () => {
     expect(text.compareDocumentPosition(figure) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 
-  it("is drawn for both published case studies, each beside its own text", () => {
+  it("is drawn for every published case study, each beside its own text", () => {
     const withDiagrams = getPublishedProjects().filter((project) => project.diagram);
 
     expect(withDiagrams.map((project) => project.slug).sort()).toEqual([
+      "jenkins-ci-cd-migration-and-agent-modernization",
       "jury-process-management-integration",
       "personal-developer-portfolio",
     ]);
