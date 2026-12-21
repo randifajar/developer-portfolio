@@ -141,6 +141,15 @@ item and are recorded there. Two concern the whole backlog:
 - **The Jenkins case study's final review.** Randi asked for the complete revision 2 text and
   diagram. Publication approval stays pending until he approves them (item 10, DEC-091).
 
+### 1.4 The decision of 2026-12-21
+
+- **A promotion's record waits on `staging` (DEC-079).** From #177 to #208, fourteen
+  promotions in a row each took the record of the one before it to `production`, and each was
+  then recorded in turn, so the run could not end by itself. Asked what should happen to the
+  record of #208, Randi chose to keep it on `staging`: it is merged there once its checks pass,
+  and goes to `production` with the next real change, never in a promotion of its own. DEC-086
+  stays a specific exception, not the default.
+
 ---
 
 ## 2. The backlog, in priority order
@@ -644,3 +653,8 @@ item and are recorded there. Two concern the whole backlog:
   Preview, took #205, the record of #204, to `production`. Its build was the same as
   production's, file for file, and the site served the same pages after the merge. The release
   audit records how it was gated and verified.
+- **#208.** A promotion on 2026-12-21, which Randi approved after reviewing the staging
+  Preview, took #207, the record of #206, to `production`. Its build was the same as
+  production's, file for file, and the site served the same pages after the merge. The release
+  audit records how it was gated and verified. Its own record stays on `staging` until the next
+  real change (section 1.4).
