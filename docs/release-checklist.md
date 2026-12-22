@@ -30,7 +30,7 @@ npm run validate:content
 ```
 
 Must exit 0. Enforces the fifteen cross-record rules: unique ids and slugs,
-valid references, one active Resume, no Published private or restricted
+valid references, at most one active Resume per variant, no Published private or restricted
 content, complete Published projects, featured projects Published, unique
 featured priorities, Production requiring confirmation, safe URLs, PDF resume
 path, local media paths.
@@ -45,7 +45,7 @@ Must exit 0. This is the first time it ever should. It additionally requires:
 
 - at least two Published projects
 - both confirmed launch case studies Published
-- exactly one active Published Resume
+- exactly one active Published Resume per variant, backend and infrastructure
 - a Published profile, experience, skills, and AI practices
 - **no placeholder markers anywhere in public content**
 - an absolute HTTPS `SITE_URL`
@@ -117,9 +117,11 @@ checked without sending mail. Both need a human.
 
 ## 6. Resume validation
 
-- [ ] `public/resume.pdf` exists and is a valid PDF
-- [ ] Exactly one Resume record is active and Published
-- [ ] `/resume.pdf` returns 200 in production
+- [ ] `public/resume/backend.pdf` and `public/resume/infrastructure.pdf` exist and are
+      valid PDFs, and each is the file Randi confirmed
+- [ ] Exactly one Resume record of each variant is active and Published
+- [ ] Both return 200 in production, and `/resume.pdf` redirects permanently (308) to
+      the backend one
 - [ ] The Resume opens in browsers that render PDFs inline and in those that
       download instead (NFAC-COMPAT-003)
 
@@ -173,7 +175,7 @@ Deployment success is **not** acceptance (NFAC-CICD-004). Check the live site:
 - [ ] `/projects` lists every Published case study
 - [ ] Each Published Project Detail route opens directly, not only by clicking
       through
-- [ ] `/resume.pdf` resolves
+- [ ] Both résumés open, and `/resume.pdf` resolves to the backend one
 - [ ] Email, LinkedIn, and GitHub links work
 - [ ] Mobile layout at 320px has no horizontal overflow
 - [ ] An invalid route shows Not Found

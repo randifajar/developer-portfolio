@@ -1,5 +1,5 @@
 import { ButtonLink } from "@/components/ui/button-link";
-import { getActiveResume, getPublishedContactChannels } from "@/domain/content/selectors";
+import { getDefaultResume, getPublishedContactChannels } from "@/domain/content/selectors";
 import { ROUTES } from "@/lib/constants";
 
 /**
@@ -14,7 +14,7 @@ import { ROUTES } from "@/lib/constants";
  * Recovery actions are Home and Projects, both required by FAC-NAV-005.
  */
 export default function NotFound() {
-  const resume = getActiveResume();
+  const resume = getDefaultResume();
   const [contact] = getPublishedContactChannels();
 
   return (

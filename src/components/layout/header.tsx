@@ -1,7 +1,22 @@
 import { ModeSwitch } from "@/components/layout/mode-switch";
 import { ResumeMenu, type ResumeMenuItem } from "@/components/layout/resume-menu";
-import { getPublishedResumeFor } from "@/domain/content/selectors";
-import { DISCIPLINES } from "@/domain/content/types";
+import { getPublishedResumes } from "@/domain/content/selectors";
+import { RESUME_LABELS } from "@/lib/constants";
+
+/**
+ * The Résumé menu's items: one per variant with a Published résumé, and none
+ * for a variant without one (DEC-074). Both are Published since 2026-12-22.
+ *
+ * Never empty in a release: release validation requires exactly one active
+ * Published résumé per variant (`exactly-one-active-resume`).
+ */
+function resumeMenuItems(): ResumeMenuItem[] {
+  return getPublishedResumes().map(({ variant, publicPath }) => ({
+    variant,
+    label: RESUME_LABELS[variant],
+    href: publicPath,
+  }));
+}
 
 /**
  * The site header (UX3 6.1).
@@ -22,26 +37,6 @@ import { DISCIPLINES } from "@/domain/content/types";
  * contrast failures. An opaque near-black has one value, and the gate checks
  * it. Over the dark hero the difference is hard to see.
  */
-const RESUME_LABELS: Record<ResumeMenuItem["variant"], string> = {
-  backend: "Backend résumé",
-  infrastructure: "Infrastructure résumé",
-};
-
-/**
- * The Résumé menu's items: one per variant with a Published résumé, and none
- * for a variant without one (D6, 2026-11-21: the v2 PDF is the only résumé, so
- * the menu lists the backend résumé alone).
- *
- * Never empty in a release: release validation requires exactly one active
- * Published résumé (`exactly-one-active-resume`).
- */
-function resumeMenuItems(): ResumeMenuItem[] {
-  return DISCIPLINES.flatMap((variant) => {
-    const href = getPublishedResumeFor(variant)?.publicPath;
-    return href ? [{ variant, label: RESUME_LABELS[variant], href }] : [];
-  });
-}
-
 export function Header() {
   const resumes = resumeMenuItems();
 

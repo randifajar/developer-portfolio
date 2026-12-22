@@ -5,10 +5,10 @@ import {
   getPublishedContactChannels,
   getPublishedExternalProfiles,
   getPublishedProfile,
-  getPublishedResumeFor,
+  getPublishedResumes,
   getSiteConfig,
 } from "@/domain/content/selectors";
-import { MAIN_CONTENT_ID, ROUTES, SECTION_IDS } from "@/lib/constants";
+import { MAIN_CONTENT_ID, RESUME_LABELS, ROUTES, SECTION_IDS } from "@/lib/constants";
 
 interface FooterProps {
   /**
@@ -23,7 +23,7 @@ interface FooterProps {
  * The site footer (UX3 7.7).
  *
  * "Get in touch." with the public email (DEC-014) as a `mailto:` link and a
- * copy button; the pages; the external profiles and the résumé; the location;
+ * copy button; the pages; the external profiles and the résumés; the location;
  * and the name, so every page identifies the portfolio (FAC-NAV-004).
  *
  * Never a phone number and never an availability statement (SUP-011). Contact
@@ -31,7 +31,8 @@ interface FooterProps {
  * (FAC-CONTACT-002), and there is no form (FAC-CONTACT-005).
  *
  * Everything comes through selectors, so an unpublished channel, profile, or
- * résumé simply does not appear.
+ * résumé simply does not appear. Each Published résumé has its own link, named
+ * as in the Résumé menu ("Résumés" in UX3 7.7, DEC-074).
  */
 const PAGES = [
   { href: ROUTES.home, label: "Overall" },
@@ -44,7 +45,7 @@ export function Footer({ year = new Date().getFullYear() }: FooterProps) {
   const [email] = getPublishedContactChannels();
   const externalProfiles = getPublishedExternalProfiles();
   const profile = getPublishedProfile();
-  const resume = getPublishedResumeFor("backend");
+  const resumes = getPublishedResumes();
   const siteConfig = getSiteConfig();
 
   return (
@@ -92,16 +93,16 @@ export function Footer({ year = new Date().getFullYear() }: FooterProps) {
                 </ExternalLink>
               </li>
             ))}
-            {resume ? (
-              <li>
+            {resumes.map((resume) => (
+              <li key={resume.id}>
                 <ExternalLink
                   href={resume.publicPath}
                   className="text-meta text-text-secondary hover:text-accent"
                 >
-                  Résumé
+                  {RESUME_LABELS[resume.variant]}
                 </ExternalLink>
               </li>
-            ) : null}
+            ))}
           </ul>
         </div>
 

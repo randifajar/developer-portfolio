@@ -11,8 +11,8 @@ import { ExternalLink } from "@/components/ui/external-link";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { TechnologyTag } from "@/components/ui/technology-tag";
 import {
-  getActiveResume,
   getAdjacentPublishedProjects,
+  getDefaultResume,
   getPublishedContactChannels,
   getPublishedMediaAsset,
   getPublishedProjectBySlug,
@@ -70,7 +70,7 @@ export default async function ProjectDetailPage({ params }: { params: Promise<{ 
 
   const technologies = getTechnologyNames(project.technologyIds);
   const { previous, next } = getAdjacentPublishedProjects(slug);
-  const resume = getActiveResume();
+  const resume = getDefaultResume();
   const [contact] = getPublishedContactChannels();
   const [firstMediaId] = project.mediaAssetIds ?? [];
   const visual = getPublishedMediaAsset(firstMediaId);
