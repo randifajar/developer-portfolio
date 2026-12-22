@@ -5,7 +5,7 @@ import { ProjectFilter } from "@/components/project/project-filter";
 import { ProjectsEmptyState } from "@/components/project/projects-empty-state";
 import { toProjectRows } from "@/components/shared/project-rows";
 import {
-  getActiveResume,
+  getDefaultResume,
   getPublishedContactChannels,
   getPublishedProjectOverviews,
   getPublishedProjects,
@@ -29,7 +29,7 @@ export const metadata: Metadata = buildProjectsIndexMetadata();
 export default function ProjectsPage() {
   const projects = getPublishedProjects();
   const overviews = getPublishedProjectOverviews();
-  const resume = getActiveResume();
+  const resume = getDefaultResume();
   const [contact] = getPublishedContactChannels();
 
   return (

@@ -5,7 +5,7 @@ import { experience } from "@/content/experience";
 import { mediaAssets } from "@/content/media";
 import { profile } from "@/content/profile";
 import { projects } from "@/content/projects";
-import { resume } from "@/content/resume";
+import { resumes } from "@/content/resume";
 import { skills } from "@/content/skills";
 import { validateRelease } from "@/domain/content/release-validation";
 import type { ContentSet } from "@/domain/content/validation";
@@ -90,7 +90,7 @@ function releaseReadyContent(): ContentSet {
     })),
     projects: [cleanProject(projects[0]!, 1), cleanProject(projects[1]!, 2)],
     skills: skills.map((skill) => ({ ...skill, ...publish })),
-    resumes: [{ ...resume, ...publish, isActive: true, version: "2026.08" }],
+    resumes: resumes.map((resume) => ({ ...resume, ...publish, isActive: true })),
     contactChannels,
     externalProfiles,
     mediaAssets: [
@@ -203,24 +203,29 @@ describe("release validation accepts the real content set", () => {
    * because the condition was met is indistinguishable from a rule that
    * stopped firing because it broke.
    *
-   * The two-active case is asserted too. FAC-RESUME-004 allows exactly one,
-   * and "at least one" is the easy mistake to make when the rule is rewritten.
+   * The two-active case is asserted too. FAC-RESUME-004 allows exactly one per
+   * variant, and "at least one" is the easy mistake to make when the rule is
+   * rewritten. Since V3 (DEC-073) each variant needs its own: one backend
+   * résumé alone no longer passes, because the infrastructure one is offered.
    */
-  it("reports a missing or duplicated active Published Resume (FAC-RESUME-001)", () => {
+  it("reports a missing or duplicated active Published Resume of either variant (FAC-RESUME-001)", () => {
     const base = draftContent();
-    const [activeResume] = base.resumes;
+    const backend = base.resumes.find((resume) => resume.variant === "backend")!;
+    const infrastructure = base.resumes.find((resume) => resume.variant === "infrastructure")!;
 
-    const withDraftResume = {
+    const withDraftBackend = {
       ...base,
-      resumes: [{ ...activeResume!, publicationStatus: "draft" as const }],
+      resumes: [{ ...backend, publicationStatus: "draft" as const }, infrastructure],
     };
-    const withTwoActive = {
+    const withoutInfrastructure = { ...base, resumes: [backend] };
+    const withTwoBackend = {
       ...base,
-      resumes: [activeResume!, { ...activeResume!, id: "resume-second" }],
+      resumes: [backend, { ...backend, id: "resume-second" }, infrastructure],
     };
 
-    expect(rulesFor(withDraftResume)).toContain("exactly-one-active-resume");
-    expect(rulesFor(withTwoActive)).toContain("exactly-one-active-resume");
+    expect(rulesFor(withDraftBackend)).toContain("exactly-one-active-resume");
+    expect(rulesFor(withoutInfrastructure)).toContain("exactly-one-active-resume");
+    expect(rulesFor(withTwoBackend)).toContain("exactly-one-active-resume");
     expect(rulesFor(base)).not.toContain("exactly-one-active-resume");
   });
 

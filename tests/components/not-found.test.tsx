@@ -63,7 +63,7 @@ describe("Not Found reveals nothing about private content", () => {
     // is asserted separately above.
     expect(screen.getByRole("link", { name: /view resume/i })).toHaveAttribute(
       "href",
-      "/resume.pdf",
+      "/resume/backend.pdf",
     );
   });
 });

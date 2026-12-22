@@ -845,6 +845,11 @@ All criteria in this document are `P0` or `P1`.
 - Exactly one Resume is active and Published.
 - The file format is PDF.
 
+> **Amended for V3 (DEC-073, DEC-094).** Exactly one Resume of each variant,
+> backend and infrastructure, is active and Published, each at its own path.
+> Release validation enforces it (`exactly-one-active-resume`). The v1 and v2
+> path, `/resume.pdf`, redirects permanently to the backend résumé.
+
 ---
 
 ## FAC-RESUME-002 — Open or download the Resume

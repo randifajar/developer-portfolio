@@ -1,6 +1,6 @@
 import type { ContentSet, ValidationIssue } from "@/domain/content/validation";
 import { validateContentSet } from "@/domain/content/validation";
-import { MODES, isPubliclyEligible } from "@/domain/content/types";
+import { DISCIPLINES, MODES, isPubliclyEligible } from "@/domain/content/types";
 
 /**
  * Release validation.
@@ -233,19 +233,26 @@ export function validateRelease(
     }
   }
 
-  /* Exactly one active Published Resume (FAC-RESUME-001). ------------------ */
+  /* Exactly one active Published Resume per variant (FAC-RESUME-001). ----- */
+  // Amended for V3 (DEC-073): the backend and the infrastructure résumé are
+  // both published, and the legacy /resume.pdf redirects to the backend one,
+  // so a release without either would break a link the site offers.
   const activeResumes = content.resumes.filter(
     (candidate) => candidate.isActive && candidate.publicationStatus === "published",
   );
 
-  if (activeResumes.length !== 1) {
-    add({
-      rule: "exactly-one-active-resume",
-      contentType: "Resume",
-      message:
-        `${activeResumes.length} Resume(s) are active and Published. ` +
-        `Exactly one is required at launch.`,
-    });
+  for (const variant of DISCIPLINES) {
+    const ofVariant = activeResumes.filter((candidate) => candidate.variant === variant);
+
+    if (ofVariant.length !== 1) {
+      add({
+        rule: "exactly-one-active-resume",
+        contentType: "Resume",
+        message:
+          `${ofVariant.length} ${variant} Resume(s) are active and Published. ` +
+          `Exactly one per variant is required at release.`,
+      });
+    }
   }
 
   /* A Published Professional Profile (FAC-PROFILE-001). -------------------- */

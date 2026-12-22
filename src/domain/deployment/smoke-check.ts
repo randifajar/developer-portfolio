@@ -4,8 +4,9 @@ import {
   getPublishedProfile,
   getPublishedProjectOverviews,
   getPublishedProjects,
+  getPublishedResumes,
 } from "@/domain/content/selectors";
-import { RESUME_PATH, ROUTES } from "@/lib/constants";
+import { LEGACY_RESUME_PATH, RESUME_PATHS, ROUTES } from "@/lib/constants";
 
 /**
  * The post-deployment smoke check (DEC-077, backlog item 4): does the live site
@@ -63,8 +64,13 @@ export function draftTitles(): readonly string[] {
 /** The path a smoke check requests for a route that must not exist. */
 export const MISSING_PATH = "/smoke-check-not-a-page";
 
-/** The résumé every release serves (DEC-073 keeps this path). */
-export const RESUME_CHECK_PATH = RESUME_PATH;
+/** Every résumé a release serves: one per Published variant (DEC-073). */
+export function resumePaths(): readonly string[] {
+  return getPublishedResumes().map((resume) => resume.publicPath);
+}
+
+/** The v1 and v2 résumé path, which must keep resolving (DEC-073). */
+export const LEGACY_RESUME_CHECK_PATH = LEGACY_RESUME_PATH;
 
 function attribute(html: string, pattern: RegExp): string | undefined {
   return pattern.exec(html)?.[1];
@@ -149,14 +155,38 @@ export function checkRobots(text: string, origin: string): SmokeResult {
   );
 }
 
-/** The résumé answers, and what it serves is a PDF. */
-export function checkResume(status: number, firstBytes: Uint8Array): SmokeResult {
+/** A résumé answers at its own path, and what it serves is a PDF. */
+export function checkResume(path: string, status: number, firstBytes: Uint8Array): SmokeResult {
   const magic = new TextDecoder().decode(firstBytes.slice(0, 5));
 
   return result(
     status === 200 && magic === "%PDF-",
-    `${RESUME_CHECK_PATH} serves a PDF`,
+    `${path} serves a PDF`,
     `status ${status}, starts ${JSON.stringify(magic)}`,
+  );
+}
+
+/**
+ * The legacy path redirects permanently to the backend résumé on the same
+ * origin (next.config.ts), so links on old CVs and applications keep working.
+ */
+export function checkLegacyResume(
+  status: number,
+  location: string | null,
+  origin: string,
+): SmokeResult {
+  const target = new URL(RESUME_PATHS.backend, origin).href;
+  let resolved: string | undefined;
+  try {
+    resolved = location ? new URL(location, origin).href : undefined;
+  } catch {
+    resolved = undefined;
+  }
+
+  return result(
+    (status === 308 || status === 301) && resolved === target,
+    `${LEGACY_RESUME_CHECK_PATH} redirects permanently to ${RESUME_PATHS.backend}`,
+    `status ${status}, location ${JSON.stringify(location)}`,
   );
 }
 

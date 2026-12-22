@@ -98,7 +98,7 @@ describe("ModeSwitch (UX3 6.2)", () => {
 
 describe("ResumeMenu (UX3 6.3)", () => {
   const items: readonly ResumeMenuItem[] = [
-    { variant: "backend", label: "Backend résumé", href: "/resume.pdf" },
+    { variant: "backend", label: "Backend résumé", href: "/resume/backend.pdf" },
   ];
 
   it("is a native popover that the button controls, so it works without JavaScript", () => {
@@ -114,7 +114,7 @@ describe("ResumeMenu (UX3 6.3)", () => {
     render(<ResumeMenu items={items} />);
     const link = screen.getByRole("link", { name: /backend résumé/i, hidden: true });
 
-    expect(link).toHaveAttribute("href", "/resume.pdf");
+    expect(link).toHaveAttribute("href", "/resume/backend.pdf");
     expect(link).toHaveAttribute("target", "_blank");
     expect(link.getAttribute("rel")).toContain("noopener");
   });
@@ -137,8 +137,12 @@ describe("ResumeMenu (UX3 6.3)", () => {
   it("moves between items with the arrow keys, wrapping at the ends", async () => {
     const user = userEvent.setup();
     const both: readonly ResumeMenuItem[] = [
-      { variant: "backend", label: "Backend résumé", href: "/resume.pdf" },
-      { variant: "infrastructure", label: "Infrastructure résumé", href: "/resume/infra.pdf" },
+      { variant: "backend", label: "Backend résumé", href: "/resume/backend.pdf" },
+      {
+        variant: "infrastructure",
+        label: "Infrastructure résumé",
+        href: "/resume/infrastructure.pdf",
+      },
     ];
     render(<ResumeMenu items={both} />);
     const backend = screen.getByRole("link", { name: /backend résumé/i, hidden: true });
@@ -171,27 +175,29 @@ describe("Header (UX3 6.1)", () => {
     expect(within(banner).getAllByRole("link")).toHaveLength(3);
   });
 
-  it("lists the backend résumé alone, and nothing for a variant without a PDF (D6, FAC-RESUME-003)", () => {
+  it("lists both Published résumés, each at its own path (DEC-073)", () => {
     render(<Header />);
     const banner = screen.getByRole("banner");
+    const links = within(banner).getAllByRole("link", { name: /résumé/i, hidden: true });
 
-    expect(
-      within(banner).getByRole("link", { name: /backend résumé/i, hidden: true }),
-    ).toHaveAttribute("href", "/resume.pdf");
-    expect(within(banner).queryByText(/infrastructure résumé/i)).toBeNull();
+    expect(links.map((link) => [link.textContent, link.getAttribute("href")])).toEqual([
+      [expect.stringMatching(/^Backend résumé/), "/resume/backend.pdf"],
+      [expect.stringMatching(/^Infrastructure résumé/), "/resume/infrastructure.pdf"],
+    ]);
+    // Never a placeholder for a PDF that is not there (FAC-RESUME-003).
     expect(within(banner).queryByText(/after approval/i)).toBeNull();
   });
 
   /*
    * The list follows the content, not a hard-coded variant: publishing an
-   * infrastructure résumé needs a record, not a code change. The content is
+   * infrastructure résumé needed a record, not a code change. The content is
    * swapped for one where the only résumé is the infrastructure variant.
    */
   it("lists whichever variant has a Published résumé", async () => {
     vi.resetModules();
-    const { resume } = await import("@/content/resume");
+    const { resumes } = await import("@/content/resume");
     vi.doMock("@/content/resume", () => ({
-      resume: { ...resume, variant: "infrastructure", publicPath: "/resume/infrastructure.pdf" },
+      resumes: resumes.filter((resume) => resume.variant === "infrastructure"),
     }));
 
     try {
@@ -247,10 +253,17 @@ describe("Footer (UX3 7.7)", () => {
     ]);
   });
 
-  it("offers the Published résumé", () => {
+  it("offers each Published résumé, named as in the Résumé menu (UX3 7.7)", () => {
     render(<Footer year={2026} />);
 
-    expect(screen.getByRole("link", { name: /^Résumé/ })).toHaveAttribute("href", "/resume.pdf");
+    expect(screen.getByRole("link", { name: /^Backend résumé/ })).toHaveAttribute(
+      "href",
+      "/resume/backend.pdf",
+    );
+    expect(screen.getByRole("link", { name: /^Infrastructure résumé/ })).toHaveAttribute(
+      "href",
+      "/resume/infrastructure.pdf",
+    );
   });
 
   it("provides a back-to-top action", () => {

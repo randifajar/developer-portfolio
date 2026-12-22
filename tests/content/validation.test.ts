@@ -6,9 +6,12 @@ import { mediaAssets } from "@/content/media";
 import { profile } from "@/content/profile";
 import { projectOverviews } from "@/content/project-overviews";
 import { projects } from "@/content/projects";
-import { resume } from "@/content/resume";
+import { resumes } from "@/content/resume";
 import type { ContentSet } from "@/domain/content/validation";
 import { formatValidationIssues, validateContentSet } from "@/domain/content/validation";
+
+/** The backend résumé, the base record the résumé rules are varied from. */
+const resume = resumes[0]!;
 
 /** The real content set, which must always validate cleanly. */
 function realContent(): ContentSet {

@@ -112,7 +112,8 @@ scan across every Published record type. It failed for the whole of v1's
 development, by design, and passed from 2026-08-09, when the launch content was
 completed. From V3 P10 it failed on one condition, deliberately: the V3 hero
 photograph was not supplied yet (OPEN-010). It arrived on 2026-11-21, and the gate
-passes again.
+passes again. Since 2026-12-22 it also requires exactly one active Published
+résumé of each variant (DEC-094).
 
 That gate is the mechanism keeping Draft content out of production: Draft
 records are ignored, and Published ones must be complete. Each rule is asserted

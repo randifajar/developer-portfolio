@@ -108,7 +108,17 @@ vi.mock("@/content/skills", () => ({
 }));
 
 vi.mock("@/content/resume", () => ({
-  resume: { id: "resume-a", isActive: true, publicationStatus: "published" },
+  resumes: [
+    { id: "resume-old", variant: "backend", isActive: false, publicationStatus: "archived" },
+    {
+      id: "resume-infra",
+      variant: "infrastructure",
+      isActive: true,
+      publicationStatus: "published",
+    },
+    { id: "resume-a", variant: "backend", isActive: true, publicationStatus: "published" },
+    { id: "resume-draft", variant: "infrastructure", isActive: true, publicationStatus: "draft" },
+  ],
 }));
 
 vi.mock("@/content/contact", () => ({
@@ -131,8 +141,8 @@ vi.mock("@/content/media", () => ({
 }));
 
 const {
-  getActiveResume,
   getAdjacentPublishedProjects,
+  getDefaultResume,
   getFeaturedProjects,
   getPublishedContactChannels,
   getPublishedExperience,
@@ -141,6 +151,8 @@ const {
   getPublishedProfile,
   getPublishedProjectBySlug,
   getPublishedProjects,
+  getPublishedResumeFor,
+  getPublishedResumes,
   getPublishedSkillGroups,
 } = await import("@/domain/content/selectors");
 
@@ -294,7 +306,10 @@ describe("profile and resume", () => {
     expect(getPublishedProfile()?.id).toBe("profile-a");
   });
 
-  it("returns the active published resume", () => {
-    expect(getActiveResume()?.id).toBe("resume-a");
+  it("returns the active Published résumé of each variant, and the backend one by default", () => {
+    expect(getPublishedResumeFor("backend")?.id).toBe("resume-a");
+    expect(getPublishedResumeFor("infrastructure")?.id).toBe("resume-infra");
+    expect(getPublishedResumes().map((resume) => resume.id)).toEqual(["resume-a", "resume-infra"]);
+    expect(getDefaultResume()?.id).toBe("resume-a");
   });
 });

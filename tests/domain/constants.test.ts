@@ -1,6 +1,12 @@
 import { describe, expect, it } from "vitest";
 import { getPublishedModeIntro } from "@/domain/content/selectors";
-import { MAIN_CONTENT_ID, RESUME_PATH, ROUTES, SECTION_IDS } from "@/lib/constants";
+import {
+  LEGACY_RESUME_PATH,
+  MAIN_CONTENT_ID,
+  RESUME_PATHS,
+  ROUTES,
+  SECTION_IDS,
+} from "@/lib/constants";
 
 describe("section anchors", () => {
   const ids = Object.values(SECTION_IDS);
@@ -42,13 +48,23 @@ describe("section anchors", () => {
   });
 });
 
-describe("resume path", () => {
-  it("is a root-relative PDF path", () => {
-    expect(RESUME_PATH).toBe("/resume.pdf");
+describe("résumé paths", () => {
+  it("give each variant its own root-relative path (DEC-073)", () => {
+    expect(RESUME_PATHS).toEqual({
+      backend: "/resume/backend.pdf",
+      infrastructure: "/resume/infrastructure.pdf",
+    });
   });
 
-  it("ends in .pdf so FAC-RESUME-001 format validation can rely on it", () => {
-    expect(RESUME_PATH.endsWith(".pdf")).toBe(true);
+  it("end in .pdf so FAC-RESUME-001 format validation can rely on them", () => {
+    for (const path of [...Object.values(RESUME_PATHS), LEGACY_RESUME_PATH]) {
+      expect(path.endsWith(".pdf"), path).toBe(true);
+    }
+  });
+
+  it("keep the v1 and v2 path apart from both, since it only redirects", () => {
+    expect(LEGACY_RESUME_PATH).toBe("/resume.pdf");
+    expect(Object.values(RESUME_PATHS)).not.toContain(LEGACY_RESUME_PATH);
   });
 });
 

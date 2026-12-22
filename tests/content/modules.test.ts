@@ -6,7 +6,7 @@ import { mediaAssets } from "@/content/media";
 import { profile } from "@/content/profile";
 import { projectOverviews } from "@/content/project-overviews";
 import { projects } from "@/content/projects";
-import { resume } from "@/content/resume";
+import { resumes } from "@/content/resume";
 import { siteConfig } from "@/content/site";
 import { skills } from "@/content/skills";
 
@@ -24,7 +24,7 @@ describe("content modules load", () => {
     expect(experience.length).toBeGreaterThan(0);
     expect(projects.length).toBeGreaterThan(0);
     expect(skills.length).toBeGreaterThan(0);
-    expect(resume.id).toBeTruthy();
+    expect(resumes.length).toBeGreaterThan(0);
     expect(contactChannels.length).toBeGreaterThan(0);
     expect(externalProfiles.length).toBeGreaterThan(0);
     expect(mediaAssets.length).toBeGreaterThan(0);

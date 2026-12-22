@@ -95,36 +95,64 @@ test.describe("Projects Index (FAC-PROJECTS-001, 004)", () => {
 });
 
 test.describe("Resume (FAC-RESUME-002)", () => {
-  test("the Resume action resolves to a real PDF", async ({ page, request }) => {
+  test("each Resume action resolves to a real PDF", async ({ page, request }) => {
     await page.goto("/");
 
-    // The footer's link, on every page (UX3 7.7). The header's menu offers
-    // the same file and is covered in home.spec.ts.
-    const action = page.getByRole("contentinfo").getByRole("link", { name: /résumé/i });
+    // The footer's links, one per published résumé, on every page (UX3 7.7).
+    // The header's menu offers the same files and is covered in home.spec.ts.
+    const actions = page.getByRole("contentinfo").getByRole("link", { name: /résumé/i });
 
-    await expect(action).toBeVisible();
+    await expect(actions).toHaveCount(2);
 
-    const href = await action.getAttribute("href");
-    const response = await request.get(href ?? "");
+    for (const action of await actions.all()) {
+      await expect(action).toBeVisible();
 
-    // FAC-RESUME-003 and NFAC-REL-002: the site must never advertise a Resume
-    // it cannot deliver. Asserting the link exists proves nothing on its own —
-    // a 404 behind it would still be a broken promise to a recruiter.
-    expect(response.status()).toBe(200);
-    expect(response.headers()["content-type"]).toContain("pdf");
+      const href = await action.getAttribute("href");
+      const response = await request.get(href ?? "");
+
+      // FAC-RESUME-003 and NFAC-REL-002: the site must never advertise a Resume
+      // it cannot deliver. Asserting the link exists proves nothing on its own —
+      // a 404 behind it would still be a broken promise to a recruiter.
+      expect(response.status(), href ?? "").toBe(200);
+      expect(response.headers()["content-type"], href ?? "").toContain("pdf");
+    }
   });
 
   test("opens in a new tab without handing the opener away", async ({ page }) => {
     await page.goto("/");
 
-    // The footer's link, on every page (UX3 7.7). The header's menu offers
-    // the same file and is covered in home.spec.ts.
-    const action = page.getByRole("contentinfo").getByRole("link", { name: /résumé/i });
-    const rel = (await action.getAttribute("rel")) ?? "";
+    // The footer's links, on every page (UX3 7.7). The header's menu offers
+    // the same files and is covered in home.spec.ts.
+    const actions = page.getByRole("contentinfo").getByRole("link", { name: /résumé/i });
 
-    expect(await action.getAttribute("target")).toBe("_blank");
-    expect(rel).toContain("noopener");
-    expect(rel).toContain("noreferrer");
+    for (const action of await actions.all()) {
+      const rel = (await action.getAttribute("rel")) ?? "";
+
+      expect(await action.getAttribute("target")).toBe("_blank");
+      expect(rel).toContain("noopener");
+      expect(rel).toContain("noreferrer");
+    }
+  });
+
+  /*
+   * /resume.pdf was the only résumé path in v1 and v2, and it is on CVs and
+   * applications already sent. It redirects to the backend résumé rather than
+   * serving a copy (DEC-073), and the redirect has to be permanent, so a search
+   * engine or a link checker updates to the canonical file.
+   */
+  test("the v1 and v2 /resume.pdf redirects permanently to the backend résumé", async ({
+    request,
+  }) => {
+    const redirect = await request.get("/resume.pdf", { maxRedirects: 0 });
+
+    expect(redirect.status()).toBe(308);
+    expect(redirect.headers()["location"]).toBe("/resume/backend.pdf");
+
+    const followed = await request.get("/resume.pdf");
+
+    expect(followed.url()).toMatch(/\/resume\/backend\.pdf$/);
+    expect(followed.status()).toBe(200);
+    expect(followed.headers()["content-type"]).toContain("pdf");
   });
 });
 

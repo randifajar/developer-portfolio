@@ -124,7 +124,7 @@ src/content/
 ├── toolkits.ts           Grouped tool lists on the Backend and Infrastructure pages
 ├── skills.ts             Technical skills and classification
 ├── credentials.ts        Education, certifications, and languages
-├── resume.ts             Active Resume metadata
+├── resume.ts             The two résumés, one per variant
 ├── contact.ts            Email and external profiles
 ├── media.ts              Images and their alt text
 ├── project-overviews.ts  Résumé projects shown briefly, without a case study
