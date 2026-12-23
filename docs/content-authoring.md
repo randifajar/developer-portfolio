@@ -231,8 +231,14 @@ Five V3 fields sit on older records:
 - **`disciplines`, on a case study.** Optional. It drives the projects filter, and
   a case study without one appears only under "All".
 - **`variant`, on a résumé.** `backend` or `infrastructure` (DEC-059). One
-  active Published résumé per variant (FAC-RESUME-004, amended). The Résumé menu lists
-  only variants with a Published résumé, so adding one is a record, not a code change.
+  active Published résumé per variant (FAC-RESUME-004, amended), and since 2026-12-22 release
+  validation requires one of each (DEC-094). The Résumé menu and the footer list only
+  variants with a Published résumé, so adding one is a record, not a code change.
+- **Replacing a résumé.** Replace its file at its path in `src/lib/constants.ts`
+  (`RESUME_PATHS`) and update the record's `version` and `publicationDate`. Check the PDF
+  first, its text, file properties, and links included: a file under `public/` is public the
+  moment it is committed. `/resume.pdf` redirects to the backend path (`next.config.ts`), so
+  it needs no copy.
 
 The validation scripts and tests read one shared set, `src/content/content-set.ts`.
 A new content type goes there, and the `ContentSet` type makes forgetting it a

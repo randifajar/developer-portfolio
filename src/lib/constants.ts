@@ -2,7 +2,9 @@
  * Stable identifiers shared across routes and components.
  *
  * Defined once so an anchor link and its target section can never drift apart,
- * and so the Resume path is written in exactly one place.
+ * and so each résumé path is written in exactly one place.
+ *
+ * Nothing here imports anything: `next.config.ts` reads the résumé paths too.
  */
 
 /**
@@ -37,12 +39,23 @@ export type SectionId = (typeof SECTION_IDS)[keyof typeof SECTION_IDS];
 export const MAIN_CONTENT_ID = "main-content";
 
 /**
- * The single public path for the active Resume.
+ * Each résumé's stable public path: one canonical file per variant (DEC-073).
  *
- * Technical Design 11.6 requires every Resume action to use this stable path
- * rather than deriving one per component.
+ * Technical Design 11.6 requires every Resume action to use a stable path
+ * rather than deriving one per component. Since V3 there is one per variant,
+ * and the résumé records in src/content/resume.ts read them from here.
  */
-export const RESUME_PATH = "/resume.pdf";
+export const RESUME_PATHS = {
+  backend: "/resume/backend.pdf",
+  infrastructure: "/resume/infrastructure.pdf",
+} as const;
+
+/**
+ * The résumé's path in v1 and v2. It is no longer a file: `next.config.ts`
+ * redirects it permanently to the backend résumé (V3 plan 3.1, DEC-073), so
+ * links already on CVs and applications keep working.
+ */
+export const LEGACY_RESUME_PATH = "/resume.pdf";
 
 /**
  * The two disciplines' display names: the mode switch's labels, and the
@@ -51,6 +64,15 @@ export const RESUME_PATH = "/resume.pdf";
 export const DISCIPLINE_LABELS = {
   backend: "Backend",
   infrastructure: "Infrastructure",
+} as const;
+
+/**
+ * What a link to each résumé says, in the Résumé menu and the footer (UX3 6.3,
+ * 7.7). A variant without a Published résumé has no link at all (DEC-074).
+ */
+export const RESUME_LABELS = {
+  backend: "Backend résumé",
+  infrastructure: "Infrastructure résumé",
 } as const;
 
 /**

@@ -1434,7 +1434,7 @@ pages on mobile. Its cause was not investigated.
 | Social cards for `/projects` and each case study (plan 3.9) | **Closed** in production by #129 (`aebefd3`) on 2026-11-26; see that entry. Built in #123 (`e98aa3b`). Claude merged it at Randi's request, given in the conversation, on 2026-11-23 at 00:45 (UTC+7), and `staging`'s tree after the merge is the one tested. `/projects` and each Published case study now have their own 1200×630 card, served as `og:image` and `twitter:image`. The projects index also has Twitter fields of its own. CI passed on `e98aa3b`: `quality`, `audit`, and `e2e` (353 passed, 4 skipped). #123 left three privacy checks unbroken, because the session that built it was refused the edits that break them. After the merge, at Randi's choice, a second Claude session broke each check on the merged tree (`a99371a`) and restored every edit. All four breaks failed as they should; #124 lists them. They also showed that `dynamicParams = false` is what makes a card's 404 the site's 404 page. With it set to true, the handler's own `notFound()` answers instead, with an empty body. The cards were not viewed on the staging Preview, which needs a Vercel login |
 | Card headlines not bold | **Fixed** 2026-11-27 (DEC-078, backlog item 5), and live since the promotion of 2026-11-28 (#144). Finding, in #123: no card headline rendered bold. Cause: `next/og` (`@vercel/og` 1.0.1 in Next.js 16.4.6) bundles only Geist Regular and registers it for weight 700 as well, so `fontWeight: 700` drew the regular face. Fix: the cards pass the renderer Geist Regular and Bold from the official release (`vercel/geist-font` v1.9.2, unmodified, SIL Open Font License, in `src/assets/fonts/geist`), read at build time. Both weights are needed, because giving the renderer any font replaces its built-in one. Verification: the files match the release tag's git blobs; their own tables say Geist Regular 400 and Geist Bold 700 with embedding permitted; a test reads those tables and failed when the Bold entry was pointed at the Regular file. All six cards were rendered and compared with production's. Each changed only in its headline band (0.9 to 4.1 % of pixels), the regular text did not change, and every card stayed 1200×630 |
 | Uneven word spacing on the cards | **Deferred** 2026-11-27 (DEC-078, backlog item 6). The cause was found in #123: Satori, which `next/og` bundles, positions each word by its unkerned width but draws it with kerning, so the gap after a word grows by that word's own kerning, about 5–6 px after "Software" and after "Yogyakarta,". Checked on 2026-11-27: Next.js 16.4.6, the newest 16.x release, bundles `@vercel/og` 1.0.1 with Satori 0.29.0. Satori 0.46.0 (2026-10-09) added a `fontKerning` property, which might even out the gaps by turning kerning off; that is untested. No compatible Next.js release bundles it, and the standalone `@vercel/og` (1.0.3) uses Satori 0.33.5. Using a newer Satori would mean a new dependency and moving the cards off `next/og`, which DEC-078 rules out. Revisit when a Next.js release bundles Satori 0.46 or later |
-| Safe project visuals (OPEN-006), custom domain (OPEN-007) | **Decided** 2026-11-26. Original technical diagrams where they support a case study, each reviewed before publication (DEC-076, backlog item 11). The first two, one for each case study, were approved as proposals on 2026-11-28, and are **live** since the promotion of 2026-11-30 (#153); see that entry. The custom domain stays deferred (DEC-077), and on 2026-11-30 the naming migration and the custom domain were deferred until further notice (DEC-083) |
+| Safe project visuals (OPEN-006), custom domain (OPEN-007) | **Decided** 2026-11-26. Original technical diagrams where they support a case study, each reviewed before publication (DEC-076, backlog item 11). The first two, one for each case study, were approved as proposals on 2026-11-28, and are **live** since the promotion of 2026-11-30 (#153); see that entry. The Jenkins case study's, the third, is live with it since 2026-12-21 (#212). The custom domain stays deferred (DEC-077), and on 2026-11-30 the naming migration and the custom domain were deferred until further notice (DEC-083) |
 | The v2 résumé lists Backend Developer as current | By Randi's decision (D6), revised on 2026-11-26 and 2026-11-27 (DEC-073): two variants, from PDFs he will supply, with the current PDF staying until then (backlog item 12). Since 2026-11-30 the approved backend résumé replaces it as soon as it is ready, without waiting for the infrastructure one (DEC-084). Both PDFs follow DEC-090: accurate dates, the approved project titles, and the portfolio's wording. Since 2026-12-01, neither blocks other approved improvements |
 
 Randi decided these items on 2026-11-26, together with a few new ones. The decisions, and the work
@@ -3538,4 +3538,113 @@ tests, `audit`, and `e2e` with 395 passed and 4 skipped. No test needed a retry.
   merge.
 - The build Vercel made, file by file. The builds were compared on this machine, and production
   by what it serves.
+- LinkedIn and the email action, which need a human. Nothing about them changed.
+
+## 2026-12-21 — promotion: the Jenkins case study
+
+| | |
+|---|---|
+| Promoted | `staging` (`ca43d57`) to `production` as `f7e9ce3`, through #212 |
+| Merged | By Claude on 2026-12-21 at 23:11 (UTC+7), after Randi's Staging Preview review. Asked whether he had reviewed the staging Preview and whether the release should go live, he chose "Reviewed, release it" |
+| Tree | `9a30db4`, the same as `staging`'s and as the tree the release gate ran on |
+| Content state | Changed: the Jenkins CI/CD case study is Published with its diagram, and its overview is archived (DEC-091, DEC-093). On `/`, `/infrastructure` and `/projects` the project's row carries the case study's summary and links to it, and the jury case study links to it as the next project. No other text, claim, or résumé changes |
+| Purpose | Take the first infrastructure case study live (backlog items 10 and 11). Two updates to the testing libraries went with it, and so did the record of #208, which waited on `staging` for a real change (the backlog, section 1.4) |
+
+### What went out
+
+| PR | What it does | Commit on `staging` |
+|---|---|---|
+| #210 | The Jenkins case study in place of its overview. Its diagram is a new shape, before and after. A validation rule refuses the same project listed as both a case study and an overview, and the live smoke check allows a title that a Published record carries | `737b896` |
+| #211 | `@testing-library/jest-dom` 8.0.0 and `@testing-library/user-event` 14.6.15, as Dependabot proposed in #196 and #197. Only the unit tests use them | `ca43d57` |
+| #209 | Records: the promotion #208, and the decision that a promotion's record waits on `staging` for the next real change | `75d5f3c` |
+
+### How the case study was approved
+
+DEC-091 asks for three approvals, in order. Randi gave all three on 2026-12-21:
+
+- **The text and the diagram, and publication on `staging`.** He was shown the finished page
+  before anything was public: it was built in a private copy outside this repository, served on
+  his computer only. He chose "Approved, put it on staging".
+- **The promotion,** after his Staging Preview review, as quoted above.
+
+The text is the one he received for his final review on 2026-12-01, word for word. A script
+compared the record with it in both directions before the first push, and caught a word changed
+on purpose.
+
+### How it was gated
+
+- **The release gate.** `SITE_URL=https://randi-fajar-wicaksono.vercel.app npm run
+  release:check`, its steps run one at a time, passed on the promoted tree. It ran while #211
+  was still open, on `staging` with #211's change, which is the tree #211's merge produced:
+  - `check`: as one command, from a clean `.next`. Prettier, lint, the type check and content
+    validation passed, 40 test files with 587 tests passed, 25 more than before, and the build
+    succeeded with 19 pages, two more than before;
+  - release validation passed;
+  - no public link was broken (LinkedIn and the email link need a human);
+  - the end-to-end suite, each engine in two halves with one worker: 425 passed and 4 skipped,
+    with no test failed or run again. Before and after each half, the server on port 3000 was
+    checked to serve this build;
+  - `audit:prod`: 0 vulnerabilities.
+- **A clean install.** From a fresh `npm ci` of the promoted lockfile, every unit test passed
+  again, and the build was the same as the gated one, all 214 files.
+- **CI.** On `staging` at `ca43d57` (run 50784384941), on #212 (run 50784458747) and on
+  `f7e9ce3` (run 50842837429), `quality`, `audit` and `e2e` passed, with 587 tests, and 425
+  passed and 4 skipped, and no test needed a retry. On `staging`, the browser install worked on
+  its third attempt, after the slow download had run out of time twice. In all three, `audit`
+  found 0 vulnerabilities. CodeQL passed on #212 and on `f7e9ce3`.
+- **A confidentiality scan.** It covered the 1,094 lines the promotion added and its commit
+  messages: the design reference's names, the products and services DEC-064 keeps out of public
+  text, internal codes, private details, phone numbers, email addresses other than the public
+  one, and, in the case study, addresses, host names and account numbers. It found none, and it
+  found every example planted to test it.
+- **Every new guard was broken on purpose, and complained:** the overview Published again beside
+  its case study; the smoke check without its new allowance; an address, and a claim that the
+  unit tests passed, added to the case study; a diagram whose two sides do not line up; and the
+  accent on the wrong part of it. Each file was restored and compared by hash.
+
+### Production verification
+
+The Production deployment succeeded 27 seconds after the merge, and `/` served the new build 11
+seconds later. The checks ran from 23:11 to 23:18 (UTC+7):
+
+| Check | Result |
+|---|---|
+| `npm run smoke:live`: each Published page answers at the canonical address and declares it, and so do the sitemap and `robots.txt`; the résumé is a PDF; an unknown route is a 404; no Draft title shows | 33 of 33, four of them the new page's |
+| Production against the gated build, twice: every route's status, title, canonical address, social tags and card, its text and accessibility tree at 1280 and 360 px, the header's pixels on every route and the Explore further section's on `/`, `robots.txt` and the sitemap | The second reading matched in all 92 places. The first matched in 90, and the other two were the header on `/` drawn in its other known way, at each width |
+| Production before the merge against production after it: only what this release changes may differ | Both readings: exactly the intended places differ, 28 of the 92 |
+| The comparison's break test, one character changed in the home page's text | It failed on exactly that text, and on nothing else |
+| The Smoke Check workflow, after the Production deployment (run 50842926099) | Passed |
+| The new page as served, at 1280 and 390 px, with its diagram and its social card, against the pictures Randi was shown | Identical, pixel for pixel |
+| The new page's accessibility: every axe-core rule, at 1280 and 390 px, in Chromium, Firefox and WebKit. The end-to-end suite scans only the first case study | No problem found. axe left one element to a person, the arrow of the back link, because it cannot judge a symbol. Its contrast is 9.1:1, and the jury case study has the same one |
+| The new page's loading on an emulated slow phone, from this computer: slow 4G and a processor four times slower, five times, alternating with the jury case study | Largest contentful paint 2.0 s at the median and 2.1 s at worst, like the jury case study's, and nothing moves while it loads |
+
+**What the comparison had to explain.** Comparing the tested build with production before the
+merge showed three differences that were not on the list. Each was looked into:
+
+- **The Explore further section on `/`, at both widths.** The case study's summary is longer than
+  the overview's, so its row is taller, and the section below moves down by 51 px at 1280 px and
+  by 103 px at 360 px. It then starts at another fraction of a pixel, which changes how its edges
+  are drawn. With everything else on the page hidden, so that it starts at the same place on both
+  sites, its pixels are identical.
+- **The header on `/` at 360 px.** It is drawn in one of two ways at random, 31 pixels at the edge
+  of the mode switch, by at most 2 of 255 levels. In eight fresh browsers each, production before
+  the merge showed the rarer one once, and the tested build twice.
+
+### Since the merge
+
+- **`staging` was synced** with `production` as `9f67afc`, a merge commit with no file changes on
+  the gated tree (`git-workflow.md` §10). CI on the push (run 50842927119) passed: 587 tests,
+  425 passed and 4 skipped, no retry, and 0 vulnerabilities.
+- **Dependabot's two pull requests.** #196 closed in the same second as the merge, and not by
+  Dependabot. #212's text said that Dependabot "should close #196 and #197", and GitHub acts on
+  "close #196" in a pull request that merges into the default branch, whatever the sentence
+  means. #197, which the word did not reach, stayed open until Dependabot closed it two minutes
+  later: "Looks like @testing-library/user-event is up-to-date now, so this is no longer needed."
+  A pull request's text should not put that word before another one's number.
+
+### Not checked by Claude
+
+- The staging Preview, which sits behind the Vercel login. Randi reviewed it.
+- Lighthouse and PageSpeed on the new page. The loading times above come from this computer, not
+  from their scoring. No script or image changed on any other page.
 - LinkedIn and the email action, which need a human. Nothing about them changed.

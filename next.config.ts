@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import { LEGACY_RESUME_PATH, RESUME_PATHS } from "./src/lib/constants";
 
 /**
  * Baseline security headers for a static professional website.
@@ -29,6 +30,12 @@ const nextConfig: NextConfig = {
         headers: securityHeaders,
       },
     ];
+  },
+  // The v1 and v2 résumé path, kept for links already on CVs and applications
+  // (V3 plan 3.1, DEC-073). It redirects rather than serving a second copy of
+  // the backend PDF, so each résumé has exactly one canonical file.
+  async redirects() {
+    return [{ source: LEGACY_RESUME_PATH, destination: RESUME_PATHS.backend, permanent: true }];
   },
 };
 

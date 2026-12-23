@@ -9,7 +9,7 @@ import { engineeringPractices } from "@/content/practices";
 import { profile } from "@/content/profile";
 import { projectOverviews } from "@/content/project-overviews";
 import { projects } from "@/content/projects";
-import { resume } from "@/content/resume";
+import { resumes } from "@/content/resume";
 import { skills } from "@/content/skills";
 import { toolkitGroups } from "@/content/toolkits";
 import type { ContentSet } from "@/domain/content/validation";
@@ -29,7 +29,7 @@ export const contentSet: ContentSet = {
   experience,
   projects,
   skills,
-  resumes: [resume],
+  resumes,
   contactChannels,
   externalProfiles,
   mediaAssets,

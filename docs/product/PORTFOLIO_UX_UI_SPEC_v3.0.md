@@ -192,17 +192,19 @@ There is no identity lockup, no menu and no burger. This differs from the requir
 ### 6.3 Résumé menu
 
 - **Mechanism.**
-  - A button opens a popover listing the published résumés (DEC-059): the backend one alone
-    since D6 (2026-11-21).
+  - A button opens a popover listing the published résumés (DEC-059): the backend and the
+    infrastructure résumé since 2026-12-22 (DEC-094), at `/resume/backend.pdf` and
+    `/resume/infrastructure.pdf`.
   - It is built on the native Popover API. Opening, closing on Escape and closing on an
     outside click therefore work without JavaScript.
   - The client component adds arrow-key movement between the items.
   - Focus returns to the button on close.
-- **Current page.** The résumé matching the current mode is marked "· this page".
+- **Current page.** The résumé matching the current mode is marked "· this page", and focus
+  moves to it when the menu opens. Overall marks neither.
 - **Only published résumés.** A variant without a published PDF is not listed. Its item read
   "PDF available after approval" until Randi decided on 2026-11-21 that the v2 PDF is the only
-  résumé (D6); since then the menu lists the backend résumé alone. Only published variants are
-  ever offered as downloads (FAC-RESUME-003).
+  résumé (D6); the menu then listed the backend résumé alone until both were published on
+  2026-12-22. Only published variants are ever offered as downloads (FAC-RESUME-003).
 
 ### 6.4 Reaching Projects and Contact
 

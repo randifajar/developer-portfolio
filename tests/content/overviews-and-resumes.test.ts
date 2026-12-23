@@ -151,12 +151,12 @@ describe("case-study disciplines (UX3 7.4)", () => {
 });
 
 describe("résumé variants (DEC-059)", () => {
-  it("offers the backend résumé and no infrastructure résumé (D6)", () => {
-    expect(getPublishedResumeFor("backend")?.variant).toBe("backend");
-    expect(getPublishedResumeFor("infrastructure")).toBeNull();
+  it("offers a backend and an infrastructure résumé, each its own file (DEC-073)", () => {
+    expect(getPublishedResumeFor("backend")?.publicPath).toBe("/resume/backend.pdf");
+    expect(getPublishedResumeFor("infrastructure")?.publicPath).toBe("/resume/infrastructure.pdf");
   });
 
   it("lists only the variants with a Published résumé, which the copy is derived from (DEC-074)", () => {
-    expect(getPublishedResumeVariants()).toEqual(["backend"]);
+    expect(getPublishedResumeVariants()).toEqual(["backend", "infrastructure"]);
   });
 });

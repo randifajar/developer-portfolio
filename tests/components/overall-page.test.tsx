@@ -212,8 +212,10 @@ describe("Overall content (UX3 7.1)", () => {
       explore.getByRole("link", { name: /^All projects \w+ pieces? of work, by discipline\.$/ }),
     ).toHaveAttribute("href", "/projects");
 
-    // Only the backend résumé is published, so the row names that one (DEC-074).
-    const resumes = explore.getByRole("button", { name: "Résumé Backend engineering résumé." });
+    // Both résumés are published, so the row names both (DEC-074).
+    const resumes = explore.getByRole("button", {
+      name: "Résumés Backend and infrastructure versions.",
+    });
     expect(resumes).toHaveAttribute("popovertarget", "resume-menu");
   });
 

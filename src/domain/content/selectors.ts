@@ -9,7 +9,7 @@ import { engineeringPractices } from "@/content/practices";
 import { profile } from "@/content/profile";
 import { projectOverviews } from "@/content/project-overviews";
 import { projects } from "@/content/projects";
-import { resume } from "@/content/resume";
+import { resumes } from "@/content/resume";
 import { siteConfig } from "@/content/site";
 import { skills } from "@/content/skills";
 import { toolkitGroups } from "@/content/toolkits";
@@ -216,13 +216,15 @@ export function getPublishedSkillGroups(): readonly SkillGroupView[] {
 }
 
 /**
- * The active public Resume, or null when none is available.
+ * The résumé a page offers when it offers one: the backend résumé, the one the
+ * legacy `/resume.pdf` redirects to (DEC-073), or the other variant if only
+ * that one is Published. Null when neither is.
  *
  * Null is a supported state, not an error: FAC-RESUME-003 requires the site to
  * present a truthful unavailable state rather than claim a download succeeded.
  */
-export function getActiveResume(): Resume | null {
-  return resume.isActive && isPubliclyEligible(resume) ? resume : null;
+export function getDefaultResume(): Resume | null {
+  return getPublishedResumes()[0] ?? null;
 }
 
 /** Published contact channels (FAC-CONTACT-001). */
@@ -354,14 +356,23 @@ export function getPublishedProjectOverviews(discipline?: Discipline): readonly 
 }
 
 /**
- * The Published résumé of one variant, or null (DEC-059).
+ * The active Published résumé of one variant, or null (DEC-059).
  *
- * Null is a normal state: the V3 Résumé menu leaves that variant out (D6,
- * 2026-11-21). The v2 `getActiveResume` above still returns the backend
- * résumé, which is the only one.
+ * Null is a normal state: the Résumé menu and the footer leave that variant
+ * out (DEC-074). Cross-record rule 6 allows at most one per variant.
  */
 export function getPublishedResumeFor(variant: Discipline): Resume | null {
-  return resume.variant === variant ? getActiveResume() : null;
+  return (
+    resumes.find(
+      (candidate) =>
+        candidate.variant === variant && candidate.isActive && isPubliclyEligible(candidate),
+    ) ?? null
+  );
+}
+
+/** The active Published résumés, one per variant at most, in discipline order. */
+export function getPublishedResumes(): readonly Resume[] {
+  return DISCIPLINES.flatMap((variant) => getPublishedResumeFor(variant) ?? []);
 }
 
 /**

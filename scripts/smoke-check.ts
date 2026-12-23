@@ -10,14 +10,16 @@
  * and once a day, and turns a failure into an issue.
  */
 import {
+  LEGACY_RESUME_CHECK_PATH,
   MISSING_PATH,
-  RESUME_CHECK_PATH,
+  checkLegacyResume,
   checkMissing,
   checkPage,
   checkResume,
   checkRobots,
   checkSitemap,
   expectedPages,
+  resumePaths,
   type SmokeResult,
 } from "@/domain/deployment/smoke-check";
 
@@ -47,8 +49,14 @@ async function main(): Promise<void> {
   results.push(checkSitemap((await get("/sitemap.xml")).body, origin));
   results.push(checkRobots((await get("/robots.txt")).body, origin));
 
-  const resume = await fetch(new URL(RESUME_CHECK_PATH, origin), { redirect: "manual" });
-  results.push(checkResume(resume.status, new Uint8Array(await resume.arrayBuffer()).slice(0, 5)));
+  for (const path of resumePaths()) {
+    const resume = await fetch(new URL(path, origin), { redirect: "manual" });
+    const firstBytes = new Uint8Array(await resume.arrayBuffer()).slice(0, 5);
+    results.push(checkResume(path, resume.status, firstBytes));
+  }
+
+  const legacy = await fetch(new URL(LEGACY_RESUME_CHECK_PATH, origin), { redirect: "manual" });
+  results.push(checkLegacyResume(legacy.status, legacy.headers.get("location"), origin));
 
   results.push(checkMissing((await get(MISSING_PATH)).status));
 

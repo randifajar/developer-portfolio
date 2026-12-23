@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { getPublishedProjects } from "@/domain/content/selectors";
 import {
+  checkLegacyResume,
   checkMissing,
   checkPage,
   checkResume,
@@ -8,6 +9,7 @@ import {
   checkSitemap,
   draftTitles,
   expectedPages,
+  resumePaths,
 } from "@/domain/deployment/smoke-check";
 
 /**
@@ -136,12 +138,32 @@ describe("robots.txt, the résumé, and a missing page", () => {
     ).toBe(false);
   });
 
-  it("wants the résumé to answer with a PDF", () => {
+  it("wants each résumé to answer with a PDF", () => {
     const encode = (text: string) => new TextEncoder().encode(text);
+    const path = "/resume/backend.pdf";
 
-    expect(checkResume(200, encode("%PDF-1.7")).ok).toBe(true);
-    expect(checkResume(200, encode("<!DOC")).ok).toBe(false);
-    expect(checkResume(404, encode("%PDF-")).ok).toBe(false);
+    expect(checkResume(path, 200, encode("%PDF-1.7")).ok).toBe(true);
+    expect(checkResume(path, 200, encode("<!DOC")).ok).toBe(false);
+    expect(checkResume(path, 404, encode("%PDF-")).ok).toBe(false);
+  });
+
+  it("checks every Published résumé, one per variant (DEC-073)", () => {
+    expect(resumePaths()).toEqual(["/resume/backend.pdf", "/resume/infrastructure.pdf"]);
+  });
+
+  it("wants the legacy /resume.pdf to redirect permanently to the backend résumé", () => {
+    const backend = `${ORIGIN}/resume/backend.pdf`;
+
+    expect(checkLegacyResume(308, "/resume/backend.pdf", ORIGIN).ok).toBe(true);
+    expect(checkLegacyResume(308, backend, ORIGIN).ok).toBe(true);
+    expect(checkLegacyResume(301, backend, ORIGIN).ok).toBe(true);
+    // A temporary redirect, the wrong résumé, another site, or no redirect.
+    expect(checkLegacyResume(307, backend, ORIGIN).ok).toBe(false);
+    expect(checkLegacyResume(308, "/resume/infrastructure.pdf", ORIGIN).ok).toBe(false);
+    expect(checkLegacyResume(308, "https://elsewhere.test/resume/backend.pdf", ORIGIN).ok).toBe(
+      false,
+    );
+    expect(checkLegacyResume(200, null, ORIGIN).ok).toBe(false);
   });
 
   it("wants an unknown route to answer 404, not a page", () => {

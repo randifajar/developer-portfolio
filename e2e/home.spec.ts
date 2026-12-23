@@ -160,7 +160,7 @@ test.describe("responsive behaviour (NFAC-RESP-001)", () => {
  * browser owns opening, Escape, outside click, and returning focus.
  */
 test.describe("Résumé menu (UX3 6.3)", () => {
-  test("opens, offers the published résumé, and closes with Escape back on its button", async ({
+  test("opens, offers both published résumés, and closes with Escape back on its button", async ({
     page,
   }) => {
     const button = page.getByRole("banner").getByRole("button", { name: /résumé/i });
@@ -171,15 +171,43 @@ test.describe("Résumé menu (UX3 6.3)", () => {
     await expect(menu).toBeVisible();
     await expect(menu.getByRole("link", { name: /backend résumé/i })).toHaveAttribute(
       "href",
-      "/resume.pdf",
+      "/resume/backend.pdf",
     );
-    // The only résumé (D6): no entry for a variant without a PDF.
-    await expect(menu.getByRole("link")).toHaveCount(1);
+    await expect(menu.getByRole("link", { name: /infrastructure résumé/i })).toHaveAttribute(
+      "href",
+      "/resume/infrastructure.pdf",
+    );
+    // One entry per published variant, and nothing else (DEC-073, DEC-074).
+    await expect(menu.getByRole("link")).toHaveCount(2);
 
     await page.keyboard.press("Escape");
     await expect(menu).toBeHidden();
     await expect(button).toBeFocused();
   });
+
+  /*
+   * The menu follows the mode (backlog item 12): on a mode's page it marks that
+   * mode's résumé and puts focus on it when it opens, so the recommended one is
+   * the first a keyboard or screen reader user reaches.
+   */
+  for (const [path, variant] of [
+    ["/backend", "backend"],
+    ["/infrastructure", "infrastructure"],
+  ] as const) {
+    test(`recommends the ${variant} résumé on ${path}`, async ({ page }) => {
+      await page.goto(path);
+      await page
+        .getByRole("banner")
+        .getByRole("button", { name: /résumé/i })
+        .click();
+      const menu = page.locator("#resume-menu");
+      const recommended = menu.getByRole("link", { name: new RegExp(`${variant} résumé`, "i") });
+
+      await expect(recommended).toContainText("this page");
+      await expect(recommended).toBeFocused();
+      await expect(menu.getByText("this page")).toHaveCount(1);
+    });
+  }
 
   test("closes on a click outside it", async ({ page }) => {
     await page

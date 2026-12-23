@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
-  getActiveResume,
   getAdjacentPublishedProjects,
+  getDefaultResume,
   getFeaturedProjects,
   getMostRecentExperience,
   getPublishedContactChannels,
@@ -11,6 +11,7 @@ import {
   getPublishedProfile,
   getPublishedProjectBySlug,
   getPublishedProjects,
+  getPublishedResumeFor,
   getPublishedSkillGroups,
   isPubliclyLaunchReady,
 } from "@/domain/content/selectors";
@@ -218,10 +219,13 @@ describe("employment history and resume are public", () => {
     }
   });
 
-  it("exposes exactly one active resume, at the stable public path", () => {
-    // FAC-RESUME-004. Every Resume action across the site points at this one
-    // path, so a second active record would make which file loads ambiguous.
-    expect(getActiveResume()?.publicPath).toBe("/resume.pdf");
+  it("exposes one active résumé per variant, each at its stable public path", () => {
+    // FAC-RESUME-004, amended (DEC-073): one file per variant, so which file a
+    // link loads is never ambiguous. The default is the backend résumé, which
+    // the legacy /resume.pdf also redirects to.
+    expect(getPublishedResumeFor("backend")?.publicPath).toBe("/resume/backend.pdf");
+    expect(getPublishedResumeFor("infrastructure")?.publicPath).toBe("/resume/infrastructure.pdf");
+    expect(getDefaultResume()?.variant).toBe("backend");
   });
 });
 
