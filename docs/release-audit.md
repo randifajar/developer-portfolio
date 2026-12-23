@@ -1435,7 +1435,7 @@ pages on mobile. Its cause was not investigated.
 | Card headlines not bold | **Fixed** 2026-11-27 (DEC-078, backlog item 5), and live since the promotion of 2026-11-28 (#144). Finding, in #123: no card headline rendered bold. Cause: `next/og` (`@vercel/og` 1.0.1 in Next.js 16.4.6) bundles only Geist Regular and registers it for weight 700 as well, so `fontWeight: 700` drew the regular face. Fix: the cards pass the renderer Geist Regular and Bold from the official release (`vercel/geist-font` v1.9.2, unmodified, SIL Open Font License, in `src/assets/fonts/geist`), read at build time. Both weights are needed, because giving the renderer any font replaces its built-in one. Verification: the files match the release tag's git blobs; their own tables say Geist Regular 400 and Geist Bold 700 with embedding permitted; a test reads those tables and failed when the Bold entry was pointed at the Regular file. All six cards were rendered and compared with production's. Each changed only in its headline band (0.9 to 4.1 % of pixels), the regular text did not change, and every card stayed 1200×630 |
 | Uneven word spacing on the cards | **Deferred** 2026-11-27 (DEC-078, backlog item 6). The cause was found in #123: Satori, which `next/og` bundles, positions each word by its unkerned width but draws it with kerning, so the gap after a word grows by that word's own kerning, about 5–6 px after "Software" and after "Yogyakarta,". Checked on 2026-11-27: Next.js 16.4.6, the newest 16.x release, bundles `@vercel/og` 1.0.1 with Satori 0.29.0. Satori 0.46.0 (2026-10-09) added a `fontKerning` property, which might even out the gaps by turning kerning off; that is untested. No compatible Next.js release bundles it, and the standalone `@vercel/og` (1.0.3) uses Satori 0.33.5. Using a newer Satori would mean a new dependency and moving the cards off `next/og`, which DEC-078 rules out. Revisit when a Next.js release bundles Satori 0.46 or later |
 | Safe project visuals (OPEN-006), custom domain (OPEN-007) | **Decided** 2026-11-26. Original technical diagrams where they support a case study, each reviewed before publication (DEC-076, backlog item 11). The first two, one for each case study, were approved as proposals on 2026-11-28, and are **live** since the promotion of 2026-11-30 (#153); see that entry. The Jenkins case study's, the third, is live with it since 2026-12-21 (#212). The custom domain stays deferred (DEC-077), and on 2026-11-30 the naming migration and the custom domain were deferred until further notice (DEC-083) |
-| The v2 résumé lists Backend Developer as current | By Randi's decision (D6), revised on 2026-11-26 and 2026-11-27 (DEC-073): two variants, from PDFs he will supply, with the current PDF staying until then (backlog item 12). Since 2026-11-30 the approved backend résumé replaces it as soon as it is ready, without waiting for the infrastructure one (DEC-084). Both PDFs follow DEC-090: accurate dates, the approved project titles, and the portfolio's wording. Since 2026-12-01, neither blocks other approved improvements |
+| The v2 résumé lists Backend Developer as current | **Closed** in production by #216 (`6e6d82c`) on 2026-12-23; see that entry. By Randi's decision (D6), revised on 2026-11-26 and 2026-11-27 (DEC-073): two variants, from PDFs he supplies, with the v2 PDF staying until then (backlog item 12). Since 2026-11-30 the approved backend résumé could replace it as soon as it was ready (DEC-084), and both PDFs follow DEC-090: accurate dates, the approved project titles, and the portfolio's wording. On 2026-12-22 Randi revised both and confirmed the exact files (DEC-094). #215 published them on `staging`, and #216 took them live after his Staging Preview review. `/resume.pdf` now redirects permanently to the backend résumé |
 
 Randi decided these items on 2026-11-26, together with a few new ones. The decisions, and the work
 they lead to in priority order, are in `docs/plans/2026-11-26-v3-improvement-backlog.md`. Each
@@ -3648,3 +3648,112 @@ merge showed three differences that were not on the list. Each was looked into:
 - Lighthouse and PageSpeed on the new page. The loading times above come from this computer, not
   from their scoring. No script or image changed on any other page.
 - LinkedIn and the email action, which need a human. Nothing about them changed.
+
+## 2026-12-23 — promotion: the backend and infrastructure résumés
+
+| | |
+|---|---|
+| Promoted | `staging` (`f68af5c`) to `production` as `6e6d82c`, through #216 |
+| Merged | By Claude on 2026-12-23 at 09:15 (UTC+7), after Randi's Staging Preview review. He wrote "reviewed, merge #216 and sync staging" |
+| Tree | `619c36c`, the same as `staging`'s and as the tree the release gate ran on |
+| Content state | Changed: both résumés are Published, one record and one file each, at `/resume/backend.pdf` and `/resume/infrastructure.pdf`, and `/resume.pdf` redirects permanently (308) to the backend one (DEC-094). The Résumé menu and the footer of every page list both, and the home page's Explore further row reads "Résumés — Backend and infrastructure versions." No other text or claim on the site changes |
+| Purpose | Replace the v2 résumé, which still listed the backend role as current, with the two résumés Randi confirmed on 2026-12-22 (backlog item 12). The accessibility scan of every case study and the record of #212 went with them, after waiting on `staging` for a real change (the backlog, section 1.4) |
+
+### What went out
+
+| PR | What it does | Commit on `staging` |
+|---|---|---|
+| #215 | The two résumés, one record each, and `/resume.pdf` as a permanent redirect to the backend one. The Résumé menu and the footer list both, and on a mode's page the menu marks that mode's résumé. Release validation requires exactly one active Published résumé of each variant, and the live smoke check fetches both and follows the redirect | `f68af5c` |
+| #214 | The accessibility scan covers every published case study, at desktop and at phone width (DEC-076) | `403617d` |
+| #213 | Records: the promotion #212 | `be876ee` |
+
+### How the résumés were approved
+
+- **The content.** On 2026-12-22 Randi revised both résumés with Claude, from his own Word file,
+  and confirmed the exact files for the site (DEC-094). Before they were committed, both were
+  checked against the published records: the text, dates and project titles, the file
+  properties, every embedded stream, and the links. Neither carries a street address, a date of
+  birth, or an identity number, and the phone number is the one the v2 résumé already published
+  (D6).
+- **Publication on `staging`.** He asked for the site change, and approved merging #215 once its
+  checks passed.
+- **The release,** after his Staging Preview review, as quoted above.
+
+The files in the repository are byte for byte the ones he confirmed: SHA-256 `7e8f4b16…` for the
+backend résumé and `b3c35c7e…` for the infrastructure one. Each is one page, holds no image, and
+has six links: email, LinkedIn, GitHub, the site, and two of its case studies. The site's links
+and GitHub answered 200, and LinkedIn refuses automated requests.
+
+### How it was gated
+
+- **The release gate.** `SITE_URL=https://randi-fajar-wicaksono.vercel.app npm run
+  release:check`, its steps run one at a time, passed on the promoted tree:
+  - `check`: as one command, from a clean `.next`. Prettier, lint, the type check and content
+    validation passed, 41 test files with 591 tests passed, and the build succeeded with 19
+    pages;
+  - release validation passed;
+  - no public link was broken, and both PDFs were served (LinkedIn and the email link need a
+    human);
+  - the end-to-end suite, each engine in two halves with one worker: 451 passed, 1 failed and 4
+    skipped. Before and after each half, the server on port 3000 was checked to serve this build;
+  - `audit:prod`: 0 vulnerabilities.
+- **The one failure.** `e2e/mode-change.spec.ts:48`, on a phone in Chromium: after a mode change
+  from the bottom of `/`, the page had scrolled to the top of `/backend`, but focus had not
+  reached its heading within 5 seconds. The release changes none of the code involved: the mode
+  switch, `mode-hero.tsx`, and the Résumé menu. Repeated on the same build with
+  `--repeat-each=5`, the desktop and phone versions passed 10 times out of 10. CI ran the suite on
+  this tree four times, in #215, on `staging`, in #216 and on `production`, and never retried a
+  test. Its cause is not established.
+- **The installed packages** matched `package-lock.json`, all 562 entries, and the lockfile was
+  the same as production's.
+- **CI.** On `staging` at `f68af5c` (run 51026115325), on #216 (run 51038829188) and on
+  `6e6d82c` (run 51226201181), `quality`, `audit` and `e2e` passed, with 591 tests, and 452
+  passed and 4 skipped, and no test needed a retry. In all three, `audit` found 0
+  vulnerabilities. CodeQL passed on #216 and on `6e6d82c`.
+- **A confidentiality scan.** It covered the 637 lines the promotion added, its commit messages
+  and #216's text: the design reference's names, the products and services DEC-064 keeps out of
+  public text, internal codes, private details, phone numbers, and email addresses other than
+  the public one. It found none, and it found every example planted to test it.
+- **Every new guard was broken on purpose in #215, and complained:** the redirect pointed at the
+  infrastructure résumé; the release rule reduced to forbidding duplicates, which a missing
+  infrastructure résumé then passed; and the smoke check accepting any redirect. Each file was
+  restored byte for byte.
+
+### Production verification
+
+The Production deployment succeeded 26 seconds after the merge, and `/` served the new build at
+the first reading, 44 seconds after it. The checks ran from 09:15 to 09:19 (UTC+7):
+
+| Check | Result |
+|---|---|
+| `npm run smoke:live`: each Published page answers at the canonical address and declares it, and so do the sitemap and `robots.txt`; both résumés are PDFs, and `/resume.pdf` redirects permanently to the backend one; an unknown route is a 404; no Draft title shows | 35 of 35, three of them new. Run from the promoted tree against production before the merge, it had passed 32, failing exactly those three |
+| The résumés as served | Both byte for byte the committed files, and `/resume.pdf` answers 308 to `/resume/backend.pdf` |
+| Production against the gated build, twice: every route's status, title, canonical address, social tags and card, its text and accessibility tree at 1280 and 360 px, the header's pixels on every route and the Explore further section's on `/`, `robots.txt` and the sitemap | The second reading matched in 91 of the 92 places, the first in 90. The others were the header on `/` drawn in its other known way: at 360 px in both readings, and at 1280 px in the first |
+| Production before the merge against production after it: only what this release changes may differ | Both readings: exactly the intended places differ, 34 of the 92 |
+| The comparison's break test, one character changed in the home page's text | It failed on exactly that text, and otherwise only on the known header variation |
+| Every page's text, line by line, and its links to a résumé, against the tested build | The same on all eight routes |
+| The Smoke Check workflow, after the Production deployment (run 51226274960) | Passed |
+
+**What the comparison had to explain.** Before the merge, the tested build differed from
+production in 34 places, all intended: the text and accessibility tree of every route, for the
+footer's two résumé links and the links to the backend résumé's new address, and the Explore
+further section on `/`, for its Résumé row. A line-by-line comparison of every page then had to
+account for each changed line. Its first run flagged one line that was not about a résumé by its
+wording: "PDF (opens in a new tab)", the file-type line under each item of the Résumé menu, which
+appears once more because the menu has a second item. The header on `/` at 360 px showed its
+known drawing variation, 31 pixels at the edge of the mode switch, by at most 2 of 255 levels.
+
+### Since the merge
+
+- **`staging` was synced** with `production` as `020a569`, a merge commit with no file changes on
+  the gated tree (`git-workflow.md` §10).
+
+### Not checked by Claude
+
+- The staging Preview, which sits behind the Vercel login. Randi reviewed it.
+- Whether each PDF opens inline or downloads in every browser (NFAC-COMPAT-003). The end-to-end
+  suite checks that each résumé link answers with a PDF, in three engines.
+- Lighthouse and PageSpeed. The release adds two links to the footer and an item to a closed
+  menu, and no image, font or page.
+- LinkedIn and the email action, which need a human. The résumés carry the same addresses as the
+  site.
