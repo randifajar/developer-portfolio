@@ -3746,7 +3746,8 @@ known drawing variation, 31 pixels at the edge of the mode switch, by at most 2 
 ### Since the merge
 
 - **`staging` was synced** with `production` as `020a569`, a merge commit with no file changes on
-  the gated tree (`git-workflow.md` §10).
+  the gated tree (`git-workflow.md` §10). CI on the push (run 51226947458) passed: 591 tests,
+  452 passed and 4 skipped, no retry, and 0 vulnerabilities.
 
 ### Not checked by Claude
 
