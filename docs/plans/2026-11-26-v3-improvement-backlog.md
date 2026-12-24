@@ -158,7 +158,8 @@ item and are recorded there. Two concern the whole backlog:
 - **The two résumés are ready (DEC-094).** Randi revised both PDFs from his own Word file and
   confirmed the exact files for the site (item 12). Beyond DEC-090, the skills sections name
   only the services DEC-090 allows there, and the AI-assisted project stays off both résumés,
-  as it stays a Draft on the site. He will also use both PDFs for his applications.
+  as it stays a Draft on the site. He will also use both PDFs for his applications. He reviewed
+  them on the staging Preview, and the promotion #216 took them live on 2026-12-23.
 
 ---
 
@@ -179,7 +180,7 @@ item and are recorded there. Two concern the whole backlog:
 | 9 | Home page mobile performance investigation | 10 | **Done:** closed 2026-11-30 with no page change. The remaining swing is PageSpeed's own late first paint (DEC-082) |
 | 10 | Jenkins CI/CD case study | 3 | **Done**, live since #212, 2026-12-21 (DEC-093) |
 | 11 | Case-study diagrams | 4 | **Done** for all three case studies: two live since #153, the Jenkins one since #212 |
-| 12 | Two résumé variants and a contextual Résumé menu | 2, D | **Done** on `staging` in #215 (DEC-094). Live with the next promotion |
+| 12 | Two résumé variants and a contextual Résumé menu | 2, D | **Done**, live since #216, 2026-12-23 (DEC-094) |
 | 13 | The next promotion | 8, 9 | **Done:** #144, 2026-11-28 |
 
 **Why this order:**
@@ -543,12 +544,13 @@ item and are recorded there. Two concern the whole backlog:
   Randi supplies both PDFs. Claude generates, modifies, or publishes none without his approval.
 - **Decision, 2026-12-01.** Randi provides both PDFs when they are ready. Neither blocks the
   Jenkins case study or any other approved improvement.
-- **Done on `staging`, 2026-12-22 (DEC-094), in #215.** Both PDFs, approved by Randi, are at
-  `/resume/backend.pdf` and `/resume/infrastructure.pdf`, and `/resume.pdf` redirects
-  permanently to the backend one, so there is one copy of each file. The Résumé menu and the footer
-  list both, and on a mode's page the menu marks that mode's résumé and focuses it when it opens.
-  Release validation requires exactly one active Published résumé of each variant, and the live
-  smoke check fetches both and follows the redirect. They go live with the next promotion.
+- **Done, 2026-12-22 (DEC-094), in #215, and live since #216, 2026-12-23.** Both PDFs, approved
+  by Randi, are at `/resume/backend.pdf` and `/resume/infrastructure.pdf`, and `/resume.pdf`
+  redirects permanently to the backend one, so there is one copy of each file. The Résumé menu
+  and the footer list both, and on a mode's page the menu marks that mode's résumé and focuses it
+  when it opens. Release validation requires exactly one active Published résumé of each variant,
+  and the live smoke check fetches both and follows the redirect. After his Staging Preview
+  review, the promotion #216 took them live on 2026-12-23.
 
 ### Item 13 — The next promotion
 
@@ -691,4 +693,9 @@ item and are recorded there. Two concern the whole backlog:
   overview (DEC-093). Live since #212, after Randi's Staging Preview review.
 - **#212.** The promotion of 2026-12-21 took the Jenkins case study live (items 10 and 11), with
   the testing-library updates of #211 and the record of #208. The release audit records how it was
+  gated and verified. Its own record stays on `staging` until the next real change (section 1.4).
+- **Item 12.** Both résumés are Published, one file per variant, and `/resume.pdf` redirects
+  permanently to the backend one (DEC-094). Live since #216, after Randi's Staging Preview review.
+- **#216.** The promotion of 2026-12-23 took both résumés live (item 12), with the accessibility
+  scan of every case study (#214) and the record of #212. The release audit records how it was
   gated and verified. Its own record stays on `staging` until the next real change (section 1.4).
