@@ -269,10 +269,10 @@ Each hero names the engineer, the focus and the next action (V3-CONT-003). Wordi
 | # | Section | Surface | Content |
 |---|---|---|---|
 | 1 | Hero | dark | The positioning as the eyebrow ("Software Engineer · Backend & Infrastructure", SUP-010). The name as the `h1`, over two lines. An action into the profile. The photograph, from §7.6 |
-| 2 | Profile | light | A short profile statement (**proposed**). A fact list: location, current role, employer, years in software delivery, education |
+| 2 | Profile | light | A short profile statement (DEC-097). A fact list: location, the most recent role and employer, years in software delivery, education |
 | 3 | Engineering focus | navy | Two columns, Backend and Infrastructure: what each covers, in a sentence or two each |
-| 4 | Career | white | Three chapters: 2024, the foundation; 2025, building systems; 2026, the move to the infrastructure team. Each chapter points at real experience records and never restates their dates (§8.4) |
-| 5 | Selected work | light | Backend and infrastructure side by side. The case study links to its route; overviews are not links (DEC-060) |
+| 4 | Selected work | light | Backend and infrastructure side by side. The case studies link to their routes; overviews are not links (DEC-060). Before the career since 2026-12-26 (DEC-099) |
+| 5 | Career | white | Three chapters: 2024, the foundation; 2025, building systems; 2026, the move to the infrastructure team. Each chapter points at real experience records and never restates their dates (§8.4) |
 | 6 | How I approach engineering | blue | Six practices, each traceable to a résumé line (**proposed** headline) |
 | 7 | Education & credentials | white | Degree, programme, certification, course, languages |
 | 8 | Explore further | dark | Backend, Infrastructure, All projects, Résumés |
@@ -284,18 +284,17 @@ Each hero names the engineer, the focus and the next action (V3-CONT-003). Wordi
   page and the mode page describe a discipline in the same words. The mockup's infrastructure
   column named the employer's reverse proxy, which DEC-064 keeps off the site, and the backend
   column follows the same rule so the two stay parallel.
-- **Profile.** The statement is the approved two paragraphs (OPEN-009). The mockup's third
-  paragraph, on AI tools, is not repeated here: AI-assisted practice is stated in the
-  engineering approach (SUP-014).
+- **Profile.** The statement is the three paragraphs Randi approved on 2026-12-26 (DEC-097).
+  The mockup's paragraph on AI tools is not repeated here: AI-assisted practice is stated in
+  the engineering approach (SUP-014).
 - **Career.** Each chapter lists its roles and nothing else, in the stacked layout and the
   pinned one alike (P8 kept the two to the same content, so nothing exists only when
   pinned). The mockup's desktop panel added "Not an SRE title · A delivery and
-  infrastructure role"; that line is not shown, and the Infrastructure page's Scope fact
-  says the same (§7.3). Nothing on the site calls the role SRE. Decided 2026-11-22: it stays
-  that way (DEC-066).
-- **Selected work.** The section lists the case study with a discipline, then the first three
-  Published overviews: the mockup's four rows. Five overviews have been Published since 2026-11-26
-  (OPEN-011). With fewer, the section shows fewer rows; nothing is added to fill it.
+  infrastructure role"; that line is not shown. Nothing on the site calls the role SRE
+  (DEC-098, which replaced DEC-066).
+- **Selected work.** The section lists the case studies with a discipline, then Published
+  overviews, up to the mockup's four rows. With fewer, it shows fewer rows; nothing is added
+  to fill it.
 - **Explore further.** "Seven pieces of work, by discipline" was a count typed into the copy.
   The count is now taken from what is published. "By discipline" returned in P7 with the
   projects filter.
@@ -305,7 +304,7 @@ Each hero names the engineer, the focus and the next action (V3-CONT-003). Wordi
 | # | Section | Surface | Content |
 |---|---|---|---|
 | 1 | Hero | dark | Eyebrow "Randi Fajar Wicaksono · Backend", headline "Behind the Application.", a description, an action into the work. No photograph, so it takes about three quarters of the first screen and the next section shows below it (DEC-095) |
-| 2 | Backend | light | An introduction, then four blocks: APIs & business workflows; data within applications; asynchronous integrations; debugging & release verification |
+| 2 | Backend | light | An introduction, then four blocks: API & business logic; application data; asynchronous systems; debugging & release verification. Each is a kind of work; the projects below it are the examples (DEC-099) |
 | 3 | Selected work | white | The backend case study and overviews |
 | 4 | Experience | light | The backend roles, with highlights tagged backend |
 | 5 | Toolkit | navy | Grouped tools: runtime and APIs, data, background work, and what is used alongside |
@@ -315,9 +314,9 @@ Each hero names the engineer, the focus and the next action (V3-CONT-003). Wordi
 | # | Section | Surface | Content |
 |---|---|---|---|
 | 1 | Hero | dark | Eyebrow "Randi Fajar Wicaksono · Infrastructure", headline "Beyond Deployment.", a description, an action into the work. No photograph, and as high as the Backend hero (DEC-095) |
-| 2 | The transition | light | From backend developer to the infrastructure team (the bridge sentence is **proposed**). Now, Before and Scope facts |
-| 3 | Infrastructure work | white | Four blocks: Jenkins; CI/CD quality, security and access; Linux & containers; AWS email-event delivery |
-| 4 | Selected work | light | The infrastructure overviews |
+| 2 | The transition | light | From backend developer to the infrastructure team. The most recent role, the one before it, and what the work covered (DEC-098) |
+| 3 | Infrastructure work | white | Four blocks: cloud & build agents; CI/CD pipelines; Linux & containers; operational troubleshooting |
+| 4 | Selected work | light | The infrastructure case study, then the infrastructure overviews |
 | 5 | Tools & practices | navy | Grouped: cloud, Linux & containers, automation, backend foundation |
 
 The role is a delivery and infrastructure role. **It is never presented as SRE**, in any
@@ -335,15 +334,13 @@ differences:
   in front of hosted services and the AWS services of the email-event chain. They read as
   the infrastructure experience record does: "reverse proxies" and "AWS email-event
   delivery". A test holds the text to an approved list.
-- **Tense.** The infrastructure role is current, so its ongoing work is in the present
-  tense, as its experience record has it. The mockup used the past tense. Kept by decision on
-  2026-11-22 (DEC-069).
+- **Tense.** Every role has ended, so all of it reads in the past tense, as the mockup had it
+  (DEC-072, DEC-099).
 - **Backend experience.** The mockup listed each role on one line. Each role now shows
-  its summary, its responsibilities and contributions as two lists, and its technologies,
-  which is what FAC-EXP-001 asks of an entry.
-- **Infrastructure selected work** holds the infrastructure overviews, Published since 2026-11-26
-  (OPEN-011), because no infrastructure case study exists yet. It would be omitted if nothing in
-  it were published.
+  its summary, its responsibilities, its contributions as a second list where they add
+  something, and its technologies, which is what FAC-EXP-001 asks of an entry.
+- **Infrastructure selected work** holds the Jenkins case study (DEC-091), then the infrastructure
+  overviews. It would be omitted if nothing in it were published.
 - **Content source.** The pages' opening paragraphs and work areas are content, in
   `src/content/discipline-pages.ts`, and each work area cites the roles it restates.
   Section headings stay in the components, as elsewhere.
@@ -354,7 +351,8 @@ differences:
 - **Filter.** All, Backend or Infrastructure, each with its count. The state lives in
   `?discipline=`, so it survives Back and a reload. An unknown value falls back to All.
   Without JavaScript, every project shows.
-- **Rows.** Each row shows the title, type, disciplines and a one-line summary.
+- **Rows.** Each row shows the title, type, disciplines and a short text: a case study's
+  summary, or what Randi did on an overview's project (DEC-099).
 - **Links.**
   - A case study links to its route; an overview is not a link.
   - A project with no discipline appears only under All. The personal portfolio project is

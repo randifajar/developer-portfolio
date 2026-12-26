@@ -9,6 +9,9 @@ import { DISCIPLINE_LABELS, ROUTES } from "@/lib/constants";
  * Case studies first, then overviews. A case study without a discipline, like
  * the portfolio itself, is labelled by its type instead, so its row never
  * reads as unlabelled.
+ *
+ * An overview's row shows its `contribution`, what Randi did, since it has no
+ * page of its own to say it on (DEC-099).
  */
 const TECHNOLOGY_LIMIT = 3;
 
@@ -44,7 +47,7 @@ export function toProjectRows(
       label: overview.disciplines.map((discipline) => DISCIPLINE_LABELS[discipline]).join(" · "),
       kind: "Overview",
       title: overview.title,
-      summary: overview.summary,
+      summary: overview.contribution,
       technologies: overview.technologies ?? [],
       disciplines: overview.disciplines,
     })),

@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { contentSet } from "@/content/content-set";
 import { disciplineIntros, workAreas } from "@/content/discipline-pages";
 import { experience } from "@/content/experience";
+import { projectOverviews } from "@/content/project-overviews";
 import { validateRelease } from "@/domain/content/release-validation";
 import { workAreaSchema } from "@/domain/content/schemas";
 import { validateContentSet } from "@/domain/content/validation";
@@ -99,7 +100,7 @@ describe("the infrastructure work areas stay at the approved detail level (DEC-0
 
     expect(infrastructure).toEqual([
       {
-        label: "Jenkins",
+        label: "Cloud & build agents",
         title: "Build agent modernization",
         // DEC-087: "Investigated and helped resolve", and no proxy technology.
         body:
@@ -110,7 +111,7 @@ describe("the infrastructure work areas stay at the approved detail level (DEC-0
         context: "Part of a wider Jenkins modernization I contributed to",
       },
       {
-        label: "CI/CD",
+        label: "CI/CD pipelines",
         title: "Quality, security and access",
         body:
           "Maintained and standardized Jenkins CI/CD pipelines across multiple repositories, with " +
@@ -128,7 +129,7 @@ describe("the infrastructure work areas stay at the approved detail level (DEC-0
         context: undefined,
       },
       {
-        label: "AWS",
+        label: "Operational troubleshooting",
         title: "Email-event delivery",
         body:
           "Troubleshot AWS email-event delivery, dead-letter routing, cloud-region mismatches " +
@@ -138,7 +139,7 @@ describe("the infrastructure work areas stay at the approved detail level (DEC-0
     ]);
   });
 
-  it("keep the infrastructure lead and scope as approved (OPEN-009, UX3 7.3)", () => {
+  it("keep the infrastructure lead and scope as approved (OPEN-009, DEC-098)", () => {
     const infrastructure = disciplineIntros.find((intro) => intro.discipline === "infrastructure");
 
     // The approved wording, in the past tense since the role ended on
@@ -148,7 +149,10 @@ describe("the infrastructure work areas stay at the approved detail level (DEC-0
         "August 2026. The backend foundation stayed: most delivery problems I traced there " +
         "started or ended in application code.",
     );
-    expect(infrastructure?.scope).toBe("A delivery and infrastructure role, not an SRE title");
+    expect(infrastructure?.scope).toBe(
+      "CI/CD engineering, cloud infrastructure, deployment automation, and operational " +
+        "troubleshooting",
+    );
   });
 });
 
@@ -174,6 +178,25 @@ describe("the Jenkins troubleshooting line reads the same everywhere (DEC-087)",
   });
 });
 
+/**
+ * DEC-100: Randi built the queries and pipelines behind the configurable
+ * tables. His role and his résumé said so while the work area and the overview
+ * said "Contributed to", and no two of them may drift apart again.
+ */
+describe("the data-table work reads as built everywhere (DEC-100)", () => {
+  it("is one sentence in the role and the overview, and as strong in the work area", () => {
+    const role = experience.find((entry) => entry.id === "experience-zettabyte-backend-developer");
+    const overview = projectOverviews.find(
+      (entry) => entry.id === "overview-configurable-data-tables",
+    );
+    const area = workAreas.find((entry) => entry.id === "work-area-backend-data");
+
+    expect(overview?.contribution).toMatch(/^Built GraphQL queries and reusable MongoDB /);
+    expect(role?.contributions).toContain(overview?.contribution);
+    expect(area?.body).toMatch(/^Built the MongoDB aggregation pipelines and GraphQL queries /);
+  });
+});
+
 describe("the backend work areas", () => {
   it("are the four approved areas, in order", () => {
     expect(
@@ -181,10 +204,18 @@ describe("the backend work areas", () => {
         .filter((area) => area.discipline === "backend")
         .map((area) => `${area.label} — ${area.title}`),
     ).toEqual([
-      "APIs & business workflows — Logic that matches the real process",
-      "Data within applications — Configurable Data Tables and Export Workflows",
-      "Asynchronous integrations — Notification and Document Service Integrations",
+      "API & business logic — Logic that matches the real process",
+      "Application data — Data that can be filtered, sorted and exported",
+      "Asynchronous systems — Audit logging and background jobs",
       "Debugging & release verification — Following failures across environments",
     ]);
+  });
+
+  // They say what kind of work it was, and the overviews below say which
+  // project (DEC-099). The two shared their titles until then.
+  it("take no title from a project overview", () => {
+    const projectTitles = new Set(projectOverviews.map((overview) => overview.title));
+
+    expect(workAreas.filter((area) => projectTitles.has(area.title))).toEqual([]);
   });
 });

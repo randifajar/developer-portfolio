@@ -63,8 +63,8 @@ describe("Backend (UX3 7.2)", () => {
 
     expect(work.getAllByRole("heading", { level: 3 }).map((h) => h.textContent)).toEqual([
       "Logic that matches the real process",
-      "Configurable Data Tables and Export Workflows",
-      "Notification and Document Service Integrations",
+      "Data that can be filtered, sorted and exported",
+      "Audit logging and background jobs",
       "Following failures across environments",
     ]);
   });
@@ -89,6 +89,34 @@ describe("Backend (UX3 7.2)", () => {
     expect(fullTime.getByRole("heading", { level: 4, name: "Contributions" })).toBeVisible();
     expect(fullTime.getByText(/audit-log service using Redis and BullMQ/)).toBeVisible();
     expect(roles[0]).toHaveTextContent("Node.js");
+  });
+
+  // An ended role reads as completed work, and makes each point once (DEC-099).
+  it("words the ended roles in the past tense, with contributions only where they add something", () => {
+    renderMode("/backend", BackendPage);
+    const experience = screen.getByRole("region", { name: "Backend roles at Zettabyte Pte Ltd." });
+    const listsOf = (role: HTMLElement) =>
+      within(role)
+        .getAllByRole("heading", { level: 4 })
+        .map((heading) => {
+          const items = heading.parentElement!.querySelectorAll("li");
+          return [
+            heading.textContent,
+            Array.from(items, (item) => item.textContent ?? ""),
+          ] as const;
+        });
+    const lists = within(experience).getAllByRole("article").map(listsOf);
+
+    expect(
+      lists.map((role) => role.map(([heading, items]) => `${heading}: ${items.length}`)),
+    ).toEqual([
+      ["Responsibilities: 3", "Contributions: 3"],
+      ["Responsibilities: 4"],
+      ["Responsibilities: 4"],
+    ]);
+    for (const item of lists.flat().flatMap(([, items]) => items)) {
+      expect(item).toMatch(/^(Built|[A-Z][a-z]+ed) /);
+    }
   });
 
   it("says where the latest role was, as completed work, and links to it", () => {
@@ -131,8 +159,12 @@ describe("Backend (UX3 7.2)", () => {
       "Notification and Document Service Integrations",
       "Evaluation and Certification Platform",
     ]);
-    // An overview has no page of its own, so only the case study links (DEC-060).
+    // An overview has no page of its own, so only the case study links (DEC-060),
+    // and its row says what Randi did (DEC-099).
     expect(work.getAllByRole("link", { name: /^Read the case study/ })).toHaveLength(1);
+    expect(
+      work.getByText(/^Developed and maintained GraphQL and MongoDB-backed evaluation workflows/),
+    ).toBeVisible();
   });
 });
 
@@ -195,7 +227,9 @@ describe("Infrastructure (UX3 7.3)", () => {
     ).toBeVisible();
     expect(transition.getByText("Backend Developer · Apr 2025 – Jul 2026")).toBeVisible();
     expect(
-      transition.getByText("A delivery and infrastructure role, not an SRE title"),
+      transition.getByText(
+        "CI/CD engineering, cloud infrastructure, deployment automation, and operational troubleshooting",
+      ),
     ).toBeVisible();
   });
 

@@ -31,20 +31,20 @@ import {
  */
 describe("the case studies are public", () => {
   it("exposes them in the approved order", () => {
-    // featuredPriority decides: the portfolio is 1, the jury integration 2, the
-    // Jenkins migration 3 (FAC-PROJECTS-003, DEC-091).
+    // featuredPriority decides: the jury integration is 1, the Jenkins migration
+    // 2, the portfolio 3 (FAC-PROJECTS-003, DEC-099).
     expect(getPublishedProjects().map((project) => project.slug)).toEqual([
-      "personal-developer-portfolio",
       "jury-process-management-integration",
       "jenkins-ci-cd-migration-and-agent-modernization",
+      "personal-developer-portfolio",
     ]);
   });
 
   it("features all three, so each can take its row on Overall (FAC-HOME-004)", () => {
     expect(getFeaturedProjects().map((project) => project.slug)).toEqual([
-      "personal-developer-portfolio",
       "jury-process-management-integration",
       "jenkins-ci-cd-migration-and-agent-modernization",
+      "personal-developer-portfolio",
     ]);
   });
 
@@ -61,17 +61,17 @@ describe("the case studies are public", () => {
   });
 
   it("links each case study to its neighbours in that order, and nowhere else", () => {
-    const first = getAdjacentPublishedProjects("personal-developer-portfolio");
-    const second = getAdjacentPublishedProjects("jury-process-management-integration");
-    const third = getAdjacentPublishedProjects("jenkins-ci-cd-migration-and-agent-modernization");
+    const first = getAdjacentPublishedProjects("jury-process-management-integration");
+    const second = getAdjacentPublishedProjects("jenkins-ci-cd-migration-and-agent-modernization");
+    const third = getAdjacentPublishedProjects("personal-developer-portfolio");
 
     expect(first.previous).toBeNull();
-    expect(first.next?.slug).toBe("jury-process-management-integration");
+    expect(first.next?.slug).toBe("jenkins-ci-cd-migration-and-agent-modernization");
 
-    expect(second.previous?.slug).toBe("personal-developer-portfolio");
-    expect(second.next?.slug).toBe("jenkins-ci-cd-migration-and-agent-modernization");
+    expect(second.previous?.slug).toBe("jury-process-management-integration");
+    expect(second.next?.slug).toBe("personal-developer-portfolio");
 
-    expect(third.previous?.slug).toBe("jury-process-management-integration");
+    expect(third.previous?.slug).toBe("jenkins-ci-cd-migration-and-agent-modernization");
     expect(third.next).toBeNull();
   });
 
