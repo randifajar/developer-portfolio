@@ -368,7 +368,12 @@ differences:
   - A dark page hero carries the type and disciplines as an eyebrow and the title as the
     `h1`.
   - The body is on white and light surfaces.
-  - The back link returns to the projects index with its filter intact.
+  - "← Projects" at the top and "Back to Projects" at the bottom lead to the same place
+    (DEC-096). They keep the filter the visitor last used while the case study belongs to it.
+    Previous and next can lead out of the filter, and both links then lead to every project.
+- **Résumé.** The link at the bottom follows the case study's discipline and is named after it,
+  "Backend résumé" or "Infrastructure résumé". A personal or mixed case study offers "Choose a
+  résumé", which opens the header's menu (§6.3, DEC-096).
 - **Not found.** An overview slug and an unknown slug return the same not-found result
   (DEC-047). The page keeps its v2 layout for the V3 release (DEC-070).
 
@@ -385,7 +390,8 @@ differences:
   readers.
 - **The way back.** The index links "← Overall" to the selected work, as the mockup does,
   and the persistent hero now leaves a link to an anchor to the router (§6.5). The case
-  study's "← Projects" returns to the filtered view the visitor came from.
+  study's "← Projects" returns to the filtered view the visitor came from (since DEC-096,
+  while the case study belongs to that filter).
 - **Case-study sections** keep their names as headings, set as labels beside the text. The
   mockup gave each section a new headline ("Two applications, one workflow."), which the
   content does not have; writing them would be new claims. Decided 2026-11-22: the plain

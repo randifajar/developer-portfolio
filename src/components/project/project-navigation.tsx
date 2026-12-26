@@ -1,12 +1,18 @@
 import Link from "next/link";
-import { ButtonLink } from "@/components/ui/button-link";
-import type { ProjectCaseStudy } from "@/domain/content/schemas";
-import { ROUTES, SECTION_IDS } from "@/lib/constants";
+import { ResumeMenuTrigger } from "@/components/layout/resume-menu";
+import { ProjectsBackLink } from "@/components/project/project-filter";
+import { ButtonLink, buttonClassName } from "@/components/ui/button-link";
+import type { ProjectCaseStudy, Resume } from "@/domain/content/schemas";
+import type { Discipline } from "@/domain/content/types";
+import { RESUME_LABELS, ROUTES, SECTION_IDS } from "@/lib/constants";
 
 interface ProjectNavigationProps {
   readonly previous: ProjectCaseStudy | null;
   readonly next: ProjectCaseStudy | null;
-  readonly resumeHref: string | null;
+  /** The case study's own disciplines, for the way back to the index. */
+  readonly disciplines: readonly Discipline[];
+  /** From getResumeForProject: one résumé, the visitor's choice, or none. */
+  readonly resume: Pick<Resume, "variant" | "publicPath"> | "any" | null;
   readonly contactHref: string | null;
 }
 
@@ -16,11 +22,17 @@ interface ProjectNavigationProps {
  * Previous and next appear only when they exist. The selector supplies them
  * from the already-filtered public list, so an unpublished neighbour can never
  * surface here.
+ *
+ * The résumé follows the case study's discipline and is named after it
+ * (DEC-096). Until then every case study offered the backend one, the
+ * infrastructure work included. Where the page cannot know which one a visitor
+ * wants, the button opens the header's Résumé menu.
  */
 export function ProjectNavigation({
   previous,
   next,
-  resumeHref,
+  disciplines,
+  resume,
   contactHref,
 }: ProjectNavigationProps) {
   return (
@@ -55,13 +67,17 @@ export function ProjectNavigation({
       ) : null}
 
       <div className="flex flex-wrap gap-3">
-        <ButtonLink href={ROUTES.projects} variant="secondary">
+        <ProjectsBackLink disciplines={disciplines} className={buttonClassName("secondary")}>
           Back to Projects
-        </ButtonLink>
+        </ProjectsBackLink>
 
-        {resumeHref ? (
-          <ButtonLink href={resumeHref} variant="secondary" external>
-            View Resume
+        {resume === "any" ? (
+          <ResumeMenuTrigger className={buttonClassName("secondary")}>
+            Choose a résumé
+          </ResumeMenuTrigger>
+        ) : resume ? (
+          <ButtonLink href={resume.publicPath} variant="secondary" external>
+            {RESUME_LABELS[resume.variant]}
           </ButtonLink>
         ) : null}
 

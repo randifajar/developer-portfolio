@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useSyncExternalStore } from "react";
+import { useEffect, useSyncExternalStore, type ReactNode } from "react";
 import { ProjectRowList, type ProjectRowData } from "@/components/shared/project-row-list";
 import { DISCIPLINES, type Discipline } from "@/domain/content/types";
 import { DISCIPLINE_LABELS, ROUTES } from "@/lib/constants";
@@ -43,18 +43,18 @@ function subscribe(onChange: () => void) {
 }
 
 /*
- * The index address the visitor last saw, filter included, for the case
- * study's back link. Module state, so it lasts across client navigations and
- * is gone after a reload, when the plain index is the right destination.
+ * The filter the visitor last saw on the index, for a case study's links back
+ * to it. Module state, so it lasts across client navigations and is gone after
+ * a reload, when the plain index is the right destination.
  */
-let lastIndexHref: string | null = null;
+let lastFilter: Filter = "all";
 const subscribeToNothing = () => () => {};
 
 export function ProjectFilter({ rows }: { readonly rows: readonly ProjectRowData[] }) {
   const filter = useSyncExternalStore<Filter>(subscribe, readFilter, () => "all");
 
   useEffect(() => {
-    lastIndexHref = `${window.location.pathname}${window.location.search}`;
+    lastFilter = filter;
   }, [filter]);
 
   function choose(next: Filter) {
@@ -120,21 +120,37 @@ export function ProjectFilter({ rows }: { readonly rows: readonly ProjectRowData
   );
 }
 
+interface ProjectsBackLinkProps {
+  /** The case study's own disciplines. */
+  readonly disciplines: readonly Discipline[];
+  readonly className?: string;
+  readonly children: ReactNode;
+}
+
 /**
- * The case study's way back to the index (UX3 7.5): to the filtered view the
- * visitor came from, or the plain index when they arrived another way. It is
- * an ordinary link, so it works without JavaScript too.
+ * A case study's way back to the index (UX3 7.5, DEC-096): to the filter the
+ * visitor last used while the case study belongs to it, and to every project
+ * when it does not, or when they arrived another way. Previous and next can
+ * lead out of the filter, and a link that kept it would then return to a list
+ * without the project the visitor is reading.
+ *
+ * Both links on the page are this one, so they cannot disagree. An ordinary
+ * link, so it works without JavaScript too.
  */
-export function ProjectsBackLink({ className }: { readonly className?: string }) {
-  const href = useSyncExternalStore(
+export function ProjectsBackLink({ disciplines, className, children }: ProjectsBackLinkProps) {
+  const filter = useSyncExternalStore<Filter>(
     subscribeToNothing,
-    () => lastIndexHref ?? ROUTES.projects,
-    () => ROUTES.projects,
+    () => lastFilter,
+    () => "all",
   );
+  const keepsFilter = filter !== "all" && disciplines.includes(filter);
 
   return (
-    <Link href={href} className={className}>
-      <span aria-hidden="true">←</span> Projects
+    <Link
+      href={keepsFilter ? `${ROUTES.projects}?discipline=${filter}` : ROUTES.projects}
+      className={className}
+    >
+      {children}
     </Link>
   );
 }

@@ -154,6 +154,7 @@ const {
   getPublishedResumeFor,
   getPublishedResumes,
   getPublishedSkillGroups,
+  getResumeForProject,
 } = await import("@/domain/content/selectors");
 
 beforeEach(() => {
@@ -311,5 +312,29 @@ describe("profile and resume", () => {
     expect(getPublishedResumeFor("infrastructure")?.id).toBe("resume-infra");
     expect(getPublishedResumes().map((resume) => resume.id)).toEqual(["resume-a", "resume-infra"]);
     expect(getDefaultResume()?.id).toBe("resume-a");
+  });
+});
+
+describe("the résumé a case study offers (DEC-096)", () => {
+  it("is its discipline's own when it has exactly one", () => {
+    expect(getResumeForProject({ disciplines: ["backend"] })).toMatchObject({ id: "resume-a" });
+    expect(getResumeForProject({ disciplines: ["infrastructure"] })).toMatchObject({
+      id: "resume-infra",
+    });
+  });
+
+  it("is the visitor's choice when the case study is personal or mixed", () => {
+    expect(getResumeForProject({})).toBe("any");
+    expect(getResumeForProject({ disciplines: [] })).toBe("any");
+    expect(getResumeForProject({ disciplines: ["backend", "infrastructure"] })).toBe("any");
+  });
+
+  it("is nothing when no résumé is Published (FAC-RESUME-003)", async () => {
+    vi.resetModules();
+    vi.doMock("@/content/resume", () => ({ resumes: [] }));
+    const selectors = await import("@/domain/content/selectors");
+
+    expect(selectors.getResumeForProject({ disciplines: ["backend"] })).toBeNull();
+    expect(selectors.getResumeForProject({})).toBeNull();
   });
 });

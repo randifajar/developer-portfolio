@@ -48,9 +48,9 @@ pull request 1:
 
 | Order | Contents | State |
 |---|---|---|
-| 1 | Hero layout, header alignment, Résumé menu position | In review |
-| 2 | Résumé and back links on case studies | Next |
-| 3 | Text of the Overall, Backend, Infrastructure and Projects pages | Planned |
+| 1 | Hero layout, header alignment, Résumé menu position | Merged into `staging` on 2026-12-26 (#218), with a second correction to the hero's text the same day (#219) |
+| 2 | Résumé and back links on case studies | In review |
+| 3 | Text of the Overall, Backend, Infrastructure and Projects pages | Next |
 | 4 | The portfolio's own case study | Planned |
 
 ---
