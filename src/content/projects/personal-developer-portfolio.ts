@@ -268,10 +268,10 @@ export const personalDeveloperPortfolio = defineProject({
   confidentialityClass: "public",
 
   // Published and featured together: Technical Design 9.4 requires every
-  // featured project to be Published, because featuring one puts it on the
-  // homepage. featuredPriority 1 places it first in the approved ordering.
+  // featured project to be Published. featuredPriority 3 places it after the
+  // professional case studies (DEC-099); it was first until 2026-12-26.
   featured: true,
-  featuredPriority: 1,
+  featuredPriority: 3,
   publicationStatus: "published",
   updatedAt: "2026-08-10",
 });

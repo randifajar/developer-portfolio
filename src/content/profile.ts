@@ -86,19 +86,19 @@ export const profile = defineProfile({
     "validation, technical decisions, code review, regression checking, security " +
     "considerations, and final verification.",
 
-  // The V3 Overall profile statement (UX3 7.1). The first paragraph is the
-  // wording proposed in the V3.1 mockup and approved by Randi on 2026-11-19
-  // (OPEN-009). The second restates facts the experience records hold: one
-  // employer, the sector, and the dates of the first and latest roles. Since
-  // 2026-11-27 the latest role has an end, so its dates read "from August to
-  // November 2026" (DEC-072). "Has been" stays true of the career so far.
+  // The V3 Overall profile statement (UX3 7.1), in the wording Randi approved on
+  // 2026-12-26 (DEC-097). The last paragraph restates facts the experience
+  // records hold: the employer, the first role's start, and the latest role's
+  // dates. It ends where the record ends and says nothing about the present
+  // (DEC-072).
   statement:
-    "I began my engineering career building backend services and data workflows. Over time, " +
-    "the problems expanded beyond application code into deployment pipelines, infrastructure " +
-    "configuration, and the operational systems behind reliable releases.\n\n" +
-    "All of it has been at Zettabyte Pte Ltd, on software for higher-education platforms: " +
-    "from an internship in July 2024, through contract and full-time backend roles, to the " +
-    "infrastructure team from August to November 2026.",
+    "I'm a software engineer with a backend foundation and hands-on experience in " +
+    "infrastructure and software delivery.\n\n" +
+    "My work spans application development, data processing, system integrations, CI/CD " +
+    "automation, cloud environments, and operational troubleshooting.\n\n" +
+    "I started as a backend intern at Zettabyte Pte Ltd in July 2024, moved through contract " +
+    "and full-time backend roles, and worked on the infrastructure team from August to " +
+    "November 2026.",
 
   // SUP-015, 2026-11-19: as in the experience records and on both résumés.
   // DEC-013 had "Yogyakarta, Indonesia".
@@ -121,5 +121,5 @@ export const profile = defineProfile({
   heroPhotoAssetId: "media-hero-photograph",
 
   publicationStatus: "published",
-  updatedAt: "2026-12-01",
+  updatedAt: "2026-12-26",
 });

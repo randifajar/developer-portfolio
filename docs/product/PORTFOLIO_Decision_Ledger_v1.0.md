@@ -157,8 +157,9 @@ row cites it. The overview titles are recorded under OPEN-011 below.
 ### V3 refinement decisions
 
 Decided by Randi on 2026-12-26, after a review of the live site had been checked against the
-repository. The work is in `docs/plans/2026-12-26-v3-refinement-plan.md`, and the pull request
-that implements a row cites it.
+repository, and DEC-100 the day after. The work is in
+`docs/plans/2026-12-26-v3-refinement-plan.md`, and the pull request that implements a row
+cites it.
 
 | ID | Topic | Decision | Status | Source |
 |---|---|---|---|---|
@@ -167,6 +168,7 @@ that implements a row cites it.
 | DEC-097 | Profile statement | **The Overall profile takes the wording Randi approved on 2026-12-26.** It gives the path from the internship through the contract and full-time backend roles to the infrastructure team, with dates. It says nothing about the present (DEC-072). Replaces the statement approved under OPEN-009 | Confirmed | Randi, 2026-12-26 |
 | DEC-098 | Infrastructure scope | **The Infrastructure page's Scope fact says what the work covered:** "CI/CD engineering, cloud infrastructure, deployment automation, and operational troubleshooting". It replaces DEC-066's "A delivery and infrastructure role, not an SRE title". The role is still never called SRE | Confirmed | Randi, 2026-12-26 |
 | DEC-099 | Other page text | **The remaining text changes are prepared for `staging` as proposed, and Randi reviews the text before each merge.** They cover the order of the Overall page, the profile facts, the work areas, the wording of the ended roles, what a project overview shows, the order of the case studies, and the portfolio's own case study. No change adds a professional claim, and the Jenkins case study keeps the text he approved (DEC-093) | Confirmed | Randi, 2026-12-26 |
+| DEC-100 | Data-table work | **Randi built the GraphQL queries and MongoDB aggregation pipelines behind the configurable tables, and the whole site says so.** His role and his backend résumé already read "Built". The work area and the project overview read "Contributed to", as an earlier résumé did, and now read "Built" as well | Confirmed | Randi, 2026-12-27 |
 
 ---
 

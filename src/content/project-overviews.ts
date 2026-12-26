@@ -14,13 +14,19 @@ import { defineProjectOverview } from "@/domain/content/define";
  * publication. The sixth stays Draft by his decision; its record says why. A
  * test holds each record to its approved status.
  *
+ * The rows on the pages show `contribution` since 2026-12-26 (DEC-099). They
+ * showed `summary` before that, and nothing renders it now.
+ *
  * Sources, line by line:
  *
- * - Each `contribution` is the project line from his résumés. Jenkins, the
- *   evaluation platform, and the three-application work come from the
- *   infrastructure résumé; data tables and the notification/document
- *   integrations from the backend résumé. The résumé titles of three projects
- *   carry internal application names. They never appear here: the general
+ * - Each `contribution` is the project line from his résumés as they were when
+ *   the record was written. Jenkins, the evaluation platform, and the
+ *   three-application work come from the infrastructure résumé; data tables and
+ *   the notification/document integrations from the backend résumé. The
+ *   notification hub's and the evaluation platform's lines are on the current
+ *   résumés (DEC-094) word for word, and since DEC-100 so is the data tables'
+ *   line: Randi built them. The earlier résumé titles of three projects
+ *   carried internal application names. They never appear here: the general
  *   titles replace them (DEC-060), and "three applications" replaces the
  *   internal list.
  * - The notification hub's contribution is generalized to the detail level of
@@ -73,9 +79,9 @@ export const projectOverviews = [
       "Reusable MongoDB aggregation pipelines for dynamic fields, filtering, sorting, pagination " +
       "and Excel export.",
     contribution:
-      "Contributed to GraphQL queries and reusable MongoDB aggregation pipelines for dynamic " +
-      "fields, filtering, sorting, pagination, and Excel export while reducing duplicated " +
-      "retrieval logic.",
+      "Built GraphQL queries and reusable MongoDB aggregation pipelines for dynamic fields, " +
+      "filtering, sorting, pagination, and Excel export while reducing duplicated retrieval " +
+      "logic.",
     technologies: ["GraphQL", "MongoDB"],
     disciplines: ["backend"],
     confidentialityClass: "sanitized",
