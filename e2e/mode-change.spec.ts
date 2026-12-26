@@ -151,14 +151,18 @@ test("Back moves no focus for a visitor who landed on a projects page", async ({
 test("a visitor who changes their mind at once still sees the hero's text", async ({ page }) => {
   await gotoHydrated(page, "/");
 
-  // The second click lands while the text is still leaving, which takes about
-  // 300 ms. Clicked from inside the page, so that the gap does not depend on
-  // how fast this test runs.
+  // The second click comes as soon as the page has changed, when the text has
+  // only begun to leave, which takes about 300 ms. Any earlier and the visitor
+  // would still be on Overall, with nothing to come back from; much later and
+  // the text would be gone. Clicked from inside the page, so that the gap does
+  // not depend on how fast this test runs.
   await page.evaluate(async () => {
     const mode = (path: string) =>
       document.querySelector<HTMLElement>(`header nav a[href="${path}"]`)!;
     mode("/backend").click();
-    await new Promise((resolve) => setTimeout(resolve, 120));
+    while (mode("/backend").getAttribute("aria-current") !== "page") {
+      await new Promise((resolve) => setTimeout(resolve, 5));
+    }
     mode("/").click();
   });
 
@@ -166,13 +170,24 @@ test("a visitor who changes their mind at once still sees the hero's text", asyn
   const heading = page.getByRole("heading", { level: 1 });
   await expect(heading).toHaveText(/Randi Fajar Wicaksono/);
   await expect(heading).toBeFocused();
+
+  // Looked at once nothing moves any more: text that is about to disappear is
+  // still visible at first.
   await expect
     .poll(() =>
-      page
-        .locator("[data-hero-line] > span, [data-hero-rest]")
-        .evaluateAll((parts) => parts.map((part) => getComputedStyle(part).opacity)),
+      page.evaluate(
+        () =>
+          document
+            .getAnimations()
+            .filter(({ id, playState }) => id === "mode-hero" && playState === "running").length,
+      ),
     )
-    .toEqual(["1", "1", "1", "1"]);
+    .toBe(0);
+  expect(
+    await page
+      .locator("[data-hero-line] > span, [data-hero-rest]")
+      .evaluateAll((parts) => parts.map((part) => getComputedStyle(part).opacity)),
+  ).toEqual(["1", "1", "1", "1"]);
 });
 
 test("five rapid mode changes settle on the last, consistently", async ({ page }) => {
