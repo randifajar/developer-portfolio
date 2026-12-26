@@ -465,6 +465,7 @@ The mode change uses the Web Animations API in `ModeHero`:
 - **Interruptions.** A token cancels an earlier sequence, so five rapid clicks settle on
   the last choice and leave nothing half-animated (V3-NAV-006).
   A visitor who returns to a mode before its copy has left gets that copy back at once.
+  Whenever a swap comes, it shows the copy of the page the visitor is on by then.
 - **Navigation is never delayed.** The route changes at once.
 - **Nothing jumps when the height changes (DEC-095).** The page below changes at the click and
   takes its final place then, whichever hero is still on show.

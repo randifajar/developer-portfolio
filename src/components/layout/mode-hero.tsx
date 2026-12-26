@@ -4,6 +4,7 @@ import Image from "next/image";
 import { usePathname } from "next/navigation";
 import {
   useLayoutEffect,
+  useReducer,
   useRef,
   useState,
   useSyncExternalStore,
@@ -96,8 +97,14 @@ export function ModeHero({ intros, actionModes, photo = null, children }: ModeHe
   /*
    * The mode whose copy the hero shows. It trails the route by the length of
    * the exit animation, then catches up; without motion it never trails.
+   *
+   * `showRouteCopy` does not say which mode, because React may apply it late:
+   * asked for while React renders a navigation, it waits until that is done. A
+   * visitor who came straight back would then get the copy of the mode they
+   * had left, for good. The reducer runs in the render that applies the
+   * request, so the copy is always the one that belongs to the route.
    */
-  const [shownMode, setShownMode] = useState(mode);
+  const [shownMode, showRouteCopy] = useReducer(() => mode, mode);
 
   /*
    * On Back and Forward the copy changes in the same render as the page. The
@@ -110,7 +117,7 @@ export function ModeHero({ intros, actionModes, photo = null, children }: ModeHe
   const [renderedMode, setRenderedMode] = useState(mode);
   if (mode !== renderedMode) {
     setRenderedMode(mode);
-    if (isHistoryTraversal()) setShownMode(mode);
+    if (isHistoryTraversal()) showRouteCopy();
   }
 
   const intro = intros.find((candidate) => candidate.mode === shownMode);
@@ -161,11 +168,11 @@ export function ModeHero({ intros, actionModes, photo = null, children }: ModeHe
       focusOnSwap.current = false;
 
       if (!band || !motionAllowed()) {
-        setShownMode(mode);
+        showRouteCopy();
       } else if (!copyIsCurrent) {
         void exitHero(band).then(() => {
           if (ticket === transition.current) {
-            setShownMode(mode);
+            showRouteCopy();
           }
         });
       }
