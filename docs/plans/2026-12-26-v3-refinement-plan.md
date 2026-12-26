@@ -36,7 +36,9 @@ pull request 1:
   360 px at 1920 px, and on top of it at 360 px, where the header wraps to two rows.
 - **The hero's text could stay invisible.** A visitor who pressed another mode and returned
   within about a third of a second, while the text was still leaving, was left with an empty
-  hero until the next mode change.
+  hero until the next mode change. The first correction (#218) missed one moment: a visitor
+  who returned just as the text had left got the text of the mode they had come back from. A
+  second correction followed on the same day.
 - **Back between modes could be taken for a click.** It was, for a visitor whose first page
   was a projects page: focus moved to the heading, which Back should leave alone.
 

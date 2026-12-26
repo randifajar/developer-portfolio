@@ -1,5 +1,6 @@
 import { act, render, screen } from "@testing-library/react";
-import { useLayoutEffect } from "react";
+import { startTransition, useLayoutEffect } from "react";
+import { createRoot } from "react-dom/client";
 import { renderToString } from "react-dom/server";
 import {
   afterEach,
@@ -322,7 +323,7 @@ describe("ModeHero mode change with motion (UX3 8.2)", () => {
     ).toBe(true);
   });
 
-  it("settles on the last of several quick changes, even if an older exit ends last", async () => {
+  it("settles on the last of several quick changes, once its own exit has ended", async () => {
     const { rerender } = hydrateHero();
 
     navigation.pathname = "/backend";
@@ -332,12 +333,14 @@ describe("ModeHero mode change with motion (UX3 8.2)", () => {
     rerender(hero());
     const newerExit = created.filter((animation) => !olderExit.includes(animation));
 
-    // The newer change's exit ends first, the older one's after it. Only the
-    // ticket stops the older change from swapping its copy back in.
-    await act(async () => newerExit.forEach((animation) => animation.finish()));
+    // Only the ticket stops the older change from swapping the copy while the
+    // newer change's exit is still playing.
+    const heading = () => screen.getByRole("heading", { level: 1 });
     await act(async () => olderExit.forEach((animation) => animation.finish()));
+    expect(heading()).toHaveAccessibleName("Randi Fajar Wicaksono");
 
-    expect(screen.getByRole("heading", { level: 1 })).toHaveAccessibleName("Beyond Deployment.");
+    await act(async () => newerExit.forEach((animation) => animation.finish()));
+    expect(heading()).toHaveAccessibleName("Beyond Deployment.");
   });
 
   it("brings the copy back when the visitor returns before it has left", () => {
@@ -358,6 +361,61 @@ describe("ModeHero mode change with motion (UX3 8.2)", () => {
     const heading = screen.getByRole("heading", { level: 1 });
     expect(heading).toHaveAccessibleName("Randi Fajar Wicaksono");
     expect(heading).toHaveFocus();
+  });
+
+  it("keeps the page's copy when the old one has left just as the visitor comes back", async () => {
+    // React renders a navigation in slices, and finishes it before it applies
+    // an update made in between. Here that update is the swap to the mode the
+    // visitor has just left, so it lands on the page they are back on.
+    const order: string[] = [];
+    const duringRender = { run: () => {} };
+    function PageBelow({ path }: { readonly path: string }) {
+      duringRender.run();
+      useLayoutEffect(() => {
+        order.push(`the page is ${path}`);
+      }, [path]);
+      return null;
+    }
+    const root = createRoot(document.body.appendChild(document.createElement("div")));
+    const show = (path: string) => {
+      navigation.pathname = path;
+      root.render(
+        <ModeHero intros={INTROS} actionModes={[]}>
+          <PageBelow path={path} />
+          <p>The rest of the page</p>
+        </ModeHero>,
+      );
+    };
+    act(() => show("/"));
+    act(() => show("/backend"));
+    void Promise.all(created.map((animation) => animation.finished)).then(() => {
+      order.push("the old copy has left");
+    });
+
+    duringRender.run = () => {
+      duringRender.run = () => {};
+      for (const animation of created) animation.finish();
+      // Longer than a slice, so React pauses here and the swap is asked for.
+      const end = performance.now() + 60;
+      while (performance.now() < end);
+    };
+    // act() renders without slices, so this change goes to React's scheduler.
+    vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", false);
+    startTransition(() => show("/"));
+    await vi.waitFor(() => expect(order).toHaveLength(4));
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    vi.unstubAllGlobals();
+
+    expect(order).toEqual([
+      "the page is /",
+      "the page is /backend",
+      "the old copy has left",
+      "the page is /",
+    ]);
+    const heading = screen.getByRole("heading", { level: 1 });
+    expect(heading).toHaveAccessibleName("Randi Fajar Wicaksono");
+    expect(heading).toHaveFocus();
+    act(() => root.unmount());
   });
 
   it("changes the copy in the same commit as the page on Back or Forward", () => {
