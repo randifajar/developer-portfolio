@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { CopyEmail } from "@/components/layout/copy-email";
 import { Footer } from "@/components/layout/footer";
 import { Header } from "@/components/layout/header";
+import { isHistoryTraversal } from "@/components/layout/history-traversal";
 import { ModeSwitch } from "@/components/layout/mode-switch";
 import { ResumeMenu, type ResumeMenuItem } from "@/components/layout/resume-menu";
 
@@ -93,6 +94,18 @@ describe("ModeSwitch (UX3 6.2)", () => {
     expect(modeLink("/infrastructure").className).toContain("rounded-full");
     expect(modeLink("/infrastructure").className).toContain("bg-accent");
     expect(screen.getByRole("link", { name: "Overall" }).className).not.toContain("bg-accent");
+  });
+});
+
+describe("history tracking for the hero (UX3 6.5)", () => {
+  it("is installed by the header, and tells Back and Forward from a click", () => {
+    render(<Header />);
+
+    window.dispatchEvent(new PopStateEvent("popstate"));
+    expect(isHistoryTraversal()).toBe(true);
+
+    document.body.click();
+    expect(isHistoryTraversal()).toBe(false);
   });
 });
 

@@ -86,6 +86,95 @@ test("a page load moves neither focus nor scroll", async ({ page }) => {
   expect(await page.evaluate(() => document.activeElement === document.body)).toBe(true);
 });
 
+/*
+ * The heroes differ in height (DEC-095). Back restores a scroll position
+ * measured under the hero the visitor left, so that hero has to be there again
+ * by then: one that came a moment later would push the page away from the place
+ * it had just returned to. On a phone held sideways the heights depend on how
+ * much text each hero has, so that is tested too.
+ */
+for (const viewport of [
+  { width: 1280, height: 720 },
+  { width: 844, height: 390 },
+]) {
+  for (const { path, away, section } of [
+    { path: "/", away: "Backend", section: /two disciplines/i },
+    { path: "/backend", away: "Overall", section: /backend roles/i },
+  ]) {
+    test(`Back from ${away} returns to the place the visitor left, at ${viewport.width} px`, async ({
+      page,
+    }) => {
+      await page.setViewportSize(viewport);
+      await gotoHydrated(page, path);
+      const region = page.getByRole("region", { name: section });
+      const place = () => region.evaluate((element) => element.getBoundingClientRect().top);
+      await region.evaluate((element) => element.scrollIntoView({ block: "center" }));
+      await expect.poll(() => scrollY(page)).toBeGreaterThan(200);
+      const before = await place();
+      const heading = await page.getByRole("heading", { level: 1 }).textContent();
+
+      // With the mouse, as a visitor does. Playwright's own click scrolls the
+      // page first, even for a link in the sticky header, and the browser would
+      // then return to that place: 368 px away in Chromium.
+      const link = (await modes(page).getByRole("link", { name: away }).boundingBox())!;
+      await page.mouse.click(link.x + link.width / 2, link.y + link.height / 2);
+      await expect(page.getByRole("heading", { level: 1 })).not.toHaveText(heading!);
+      await expect.poll(() => scrollY(page)).toBe(0);
+
+      await page.goBack();
+      await expect(page.getByRole("heading", { level: 1 })).toHaveText(heading!);
+      await expect.poll(async () => Math.abs((await place()) - before)).toBeLessThan(2);
+    });
+  }
+}
+
+/*
+ * A visitor who lands on a projects page meets the hero only later. Back has to
+ * be told from a click for them too: a click moves focus to the new heading,
+ * and Back does not (UX3 6.5).
+ */
+test("Back moves no focus for a visitor who landed on a projects page", async ({ page }) => {
+  await gotoHydrated(page, "/projects");
+  const heading = page.getByRole("heading", { level: 1 });
+
+  await modes(page).getByRole("link", { name: "Overall" }).click();
+  await expect(heading).toHaveText(/Randi Fajar Wicaksono/);
+  await modes(page).getByRole("link", { name: "Backend" }).click();
+  await expect(heading).toHaveText(/Behind the Application\./i);
+  await expect(heading).toBeFocused();
+
+  await page.goBack();
+  await expect(heading).toHaveText(/Randi Fajar Wicaksono/);
+  await expect(heading).not.toBeFocused();
+});
+
+test("a visitor who changes their mind at once still sees the hero's text", async ({ page }) => {
+  await gotoHydrated(page, "/");
+
+  // The second click lands while the text is still leaving, which takes about
+  // 300 ms. Clicked from inside the page, so that the gap does not depend on
+  // how fast this test runs.
+  await page.evaluate(async () => {
+    const mode = (path: string) =>
+      document.querySelector<HTMLElement>(`header nav a[href="${path}"]`)!;
+    mode("/backend").click();
+    await new Promise((resolve) => setTimeout(resolve, 120));
+    mode("/").click();
+  });
+
+  await expect(page).toHaveURL(/\/$/);
+  const heading = page.getByRole("heading", { level: 1 });
+  await expect(heading).toHaveText(/Randi Fajar Wicaksono/);
+  await expect(heading).toBeFocused();
+  await expect
+    .poll(() =>
+      page
+        .locator("[data-hero-line] > span, [data-hero-rest]")
+        .evaluateAll((parts) => parts.map((part) => getComputedStyle(part).opacity)),
+    )
+    .toEqual(["1", "1", "1", "1"]);
+});
+
 test("five rapid mode changes settle on the last, consistently", async ({ page }) => {
   await gotoHydrated(page, "/");
 

@@ -75,6 +75,68 @@ test.describe("with motion allowed", () => {
     expect(await heroAnimations(page)).toBeGreaterThan(0);
   });
 
+  /*
+   * The Overall hero is taller than the other two (DEC-095), and the page below
+   * changes at the click, before the old text has left. In between, the old
+   * text must not jump, and the new page must neither show under the hero nor
+   * move once the hero takes its own height.
+   */
+  for (const { from, to, section } of [
+    { from: "/", to: "/backend", section: "backend-work" },
+    { from: "/backend", to: "/", section: "profile" },
+  ]) {
+    test(`from ${from} to ${to} nothing jumps while the hero changes height`, async ({ page }) => {
+      await page.goto(from);
+      await page.waitForLoadState("networkidle");
+
+      const { textBefore, frames } = await page.evaluate(
+        async ({ to, section }) => {
+          const heading = () => document.querySelector("h1")!;
+          const hero = heading().closest("section")!;
+          const oldText = heading().textContent;
+          const textBefore = heading().getBoundingClientRect().top;
+          const frames = [];
+
+          document.querySelector<HTMLElement>(`header nav a[href="${to}"]`)!.click();
+          // Until half a second after the new text has replaced the old.
+          let end = performance.now() + 5000;
+          let swapped = false;
+          while (performance.now() < end) {
+            await new Promise(requestAnimationFrame);
+            if (!swapped && heading().textContent !== oldText) {
+              swapped = true;
+              end = performance.now() + 500;
+            }
+            const next = document.getElementById(section);
+            if (!next) continue;
+            const atBottom = document.elementFromPoint(
+              window.innerWidth / 2,
+              window.innerHeight - 10,
+            );
+            frames.push({
+              leaving: !swapped,
+              textTop: heading().getBoundingClientRect().top,
+              nextTop: next.getBoundingClientRect().top,
+              heroCoversBottom: hero.contains(atBottom),
+            });
+          }
+          return { textBefore, frames };
+        },
+        { to, section },
+      );
+
+      const leaving = frames.filter((frame) => frame.leaving);
+      expect(leaving.length, "no frame was seen while the text was leaving").toBeGreaterThan(0);
+      expect(frames.length, "the new text never arrived").toBeGreaterThan(leaving.length);
+      for (const frame of leaving) {
+        expect(frame.heroCoversBottom, "the next page shows under the hero").toBe(true);
+        expect(Math.abs(frame.textTop - textBefore), "the leaving text jumps").toBeLessThan(1);
+      }
+      const places = frames.map((frame) => frame.nextTop);
+      expect(Math.max(...places) - Math.min(...places), "the next page moves").toBeLessThan(1);
+    });
+  }
+
   test("the pointer light follows a mouse over the hero", async ({ page }, testInfo) => {
     test.skip(testInfo.project.name !== "chromium", "Hover emulation is checked in one engine.");
     await page.goto("/");

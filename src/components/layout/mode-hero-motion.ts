@@ -37,9 +37,12 @@ function start(element: HTMLElement, keyframes: Keyframe[], options: KeyframeAni
   return animation;
 }
 
-/** Stops whatever this module was doing to the hero, so the next change starts from rest. */
+/**
+ * Stops whatever this module was doing to the hero, so the next change starts
+ * from rest. Every change calls it, so it has to work without the API too.
+ */
 export function cancelHeroMotion(root: HTMLElement) {
-  for (const animation of root.getAnimations({ subtree: true })) {
+  for (const animation of root.getAnimations?.({ subtree: true }) ?? []) {
     if (animation.id === MOTION_ID) {
       animation.cancel();
     }
