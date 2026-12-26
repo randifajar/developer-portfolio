@@ -3,7 +3,6 @@
 import Image from "next/image";
 import { usePathname } from "next/navigation";
 import {
-  useEffect,
   useLayoutEffect,
   useRef,
   useState,
@@ -11,6 +10,7 @@ import {
   type ReactNode,
   type Ref,
 } from "react";
+import { consumeHistoryTraversal, isHistoryTraversal } from "@/components/layout/history-traversal";
 import {
   cancelHeroMotion,
   enterHero,
@@ -31,7 +31,7 @@ import { ROUTES } from "@/lib/constants";
  * one mode to the next (UX3 8.2): the current copy leaves, the new copy
  * renders, and it enters. The route itself changes at once; only the hero's
  * copy takes its time. Under reduced motion, or without the Web Animations
- * API, the copy swaps at once.
+ * API, the copy swaps at once. On Back and Forward it arrives with the page.
  *
  * It also owns scroll and focus when the mode changes (UX3 6.5). The installed
  * Next.js (16.4.6) handles neither the way this layout needs. After a
@@ -73,45 +73,6 @@ const MODE_FOR_PATH: Record<string, Mode> = {
 
 export const MODE_HERO_HEADING_ID = "mode-hero-heading";
 
-/*
- * Whether the navigation now rendering came from Back or Forward.
- *
- * Module state rather than component state, because the hero is not mounted
- * when Back returns to a mode route from the projects pages. The listeners are
- * installed by the first hero to mount; any later traversal to a mode route
- * can only reach an entry this document created, which means a hero has
- * mounted before it.
- *
- * Every other way into a mode route begins with a click on a link (Enter on a
- * focused link fires one too). The click clears the flag, so a traversal that
- * never reached a hero, such as Back to an in-page anchor, cannot leave it set
- * for a later click.
- */
-let historyTraversal = false;
-let trackingInstalled = false;
-
-function installTraversalTracking() {
-  if (trackingInstalled) return;
-  trackingInstalled = true;
-
-  window.addEventListener("popstate", () => {
-    historyTraversal = true;
-  });
-  document.addEventListener(
-    "click",
-    () => {
-      historyTraversal = false;
-    },
-    { capture: true },
-  );
-}
-
-function consumeHistoryTraversal(): boolean {
-  const traversal = historyTraversal;
-  historyTraversal = false;
-  return traversal;
-}
-
 const subscribeToNothing = () => () => {};
 
 interface ModeHeroProps {
@@ -137,6 +98,21 @@ export function ModeHero({ intros, actionModes, photo = null, children }: ModeHe
    * the exit animation, then catches up; without motion it never trails.
    */
   const [shownMode, setShownMode] = useState(mode);
+
+  /*
+   * On Back and Forward the copy changes in the same render as the page. The
+   * browser returns to a scroll position it measured under this mode's own
+   * hero. With the copy even one commit later, the hero has another height in
+   * between, and Firefox, which keeps what is on screen in place when something
+   * above it changes height, moves the page by the difference: 154 px on a
+   * phone held sideways.
+   */
+  const [renderedMode, setRenderedMode] = useState(mode);
+  if (mode !== renderedMode) {
+    setRenderedMode(mode);
+    if (isHistoryTraversal()) setShownMode(mode);
+  }
+
   const intro = intros.find((candidate) => candidate.mode === shownMode);
 
   const bandRef = useRef<HTMLElement>(null);
@@ -163,23 +139,30 @@ export function ModeHero({ intros, actionModes, photo = null, children }: ModeHe
   /** The first-load entrance belongs to CSS, until the first mode change. */
   const [entrance, setEntrance] = useState(true);
 
-  useEffect(installTraversalTracking, []);
-
   useLayoutEffect(() => {
     const firstRun = renderedPath.current === null;
     const pathChanged = renderedPath.current !== pathname;
     renderedPath.current = pathname;
 
+    if (firstRun ? !createdByNavigation.current : !pathChanged) return;
+    const traversal = consumeHistoryTraversal();
+    // The copy on show is already this route's: the first run, Back and
+    // Forward, or a visitor who came back before the copy they left had gone.
+    const copyIsCurrent = mode === shownMode;
+
     // The copy follows the route: at once, or after the current copy leaves.
-    if (!firstRun && pathChanged) {
+    if (!firstRun) {
       const ticket = ++transition.current;
       const band = bandRef.current;
       setEntrance(false);
+      // An exit holds its last frame, which is invisible, so it is always
+      // cancelled, even when no new copy is coming to replace it.
+      if (band) cancelHeroMotion(band);
+      focusOnSwap.current = false;
 
       if (!band || !motionAllowed()) {
         setShownMode(mode);
-      } else {
-        cancelHeroMotion(band);
+      } else if (!copyIsCurrent) {
         void exitHero(band).then(() => {
           if (ticket === transition.current) {
             setShownMode(mode);
@@ -188,8 +171,7 @@ export function ModeHero({ intros, actionModes, photo = null, children }: ModeHe
       }
     }
 
-    if (firstRun ? !createdByNavigation.current : !pathChanged) return;
-    if (consumeHistoryTraversal()) return;
+    if (traversal) return;
     // A link to a place on the page, such as the projects page's "← Overall"
     // to the selected work, is the router's to scroll to; going to the top
     // would undo it.
@@ -197,13 +179,13 @@ export function ModeHero({ intros, actionModes, photo = null, children }: ModeHe
 
     window.scrollTo({ top: 0, behavior: "instant" });
 
-    if (firstRun) {
+    if (copyIsCurrent) {
       headingRef.current?.focus({ preventScroll: true });
     } else {
       // Focus follows the new copy, so the old heading is never announced.
       focusOnSwap.current = true;
     }
-  }, [pathname, mode]);
+  }, [pathname, mode, shownMode]);
 
   // After the copy swaps: the new copy enters, and focus follows it.
   const swapped = useRef(false);
@@ -233,6 +215,7 @@ export function ModeHero({ intros, actionModes, photo = null, children }: ModeHe
           intro={intro}
           showAction={actionModes.includes(shownMode)}
           showPhotograph={shownMode === "overall"}
+          height={heroHeight(mode, shownMode)}
           photo={photo}
           entrance={entrance}
           bandRef={bandRef}
@@ -245,10 +228,46 @@ export function ModeHero({ intros, actionModes, photo = null, children }: ModeHe
   );
 }
 
+/**
+ * How much of the first screen the hero takes (UX3 7, DEC-095).
+ *
+ * At rest there are two heights. Overall fills the screen (`screen`), for the
+ * photograph. Backend and Infrastructure are text only and leave about a
+ * quarter of it to the section below (`short`).
+ *
+ * The other two last while the old copy leaves. The page below changes at the
+ * click, and from then on it is laid out for the new hero, so that it does not
+ * move when the copy swaps. On a slow phone the swap comes long enough after
+ * the click for such a move to count as a layout shift.
+ *
+ * - `toScreen`, on the way to Overall: full height already. The copy that is
+ *   leaving keeps its place, 26svh above where the bottom has gone.
+ * - `toShort`, on the way from Overall: the old hero keeps its full height, but
+ *   its last 26svh cover the page below instead of pushing it down.
+ */
+type HeroHeight = "screen" | "short" | "toScreen" | "toShort";
+
+function heroHeight(mode: Mode, shownMode: Mode): HeroHeight {
+  if (mode === "overall") return shownMode === "overall" ? "screen" : "toScreen";
+  return shownMode === "overall" ? "toShort" : "short";
+}
+
+const FULL_SCREEN = "min-h-[calc(100svh-var(--spacing-header))]";
+const SPACE_BELOW_COPY = "pb-[clamp(2.5rem,8vh,5.25rem)]";
+
+// 26svh is the difference between the two heights.
+const HERO_HEIGHTS: Record<HeroHeight, { readonly band: string; readonly copy: string }> = {
+  screen: { band: FULL_SCREEN, copy: SPACE_BELOW_COPY },
+  short: { band: "min-h-[calc(74svh-var(--spacing-header))]", copy: SPACE_BELOW_COPY },
+  toScreen: { band: FULL_SCREEN, copy: "pb-[calc(26svh+clamp(2.5rem,8vh,5.25rem))]" },
+  toShort: { band: `${FULL_SCREEN} z-10 -mb-[26svh]`, copy: SPACE_BELOW_COPY },
+};
+
 interface HeroBandProps {
   readonly intro: ModeHeroIntro;
   readonly showAction: boolean;
   readonly showPhotograph: boolean;
+  readonly height: HeroHeight;
   readonly photo: HeroPhotograph | null;
   readonly entrance: boolean;
   readonly bandRef: Ref<HTMLElement>;
@@ -267,6 +286,7 @@ function HeroBand({
   intro,
   showAction,
   showPhotograph,
+  height,
   photo,
   entrance,
   bandRef,
@@ -276,14 +296,18 @@ function HeroBand({
   const [first, second] = intro.headingLines;
 
   /*
-   * The composition is the approved mockup's (UX3 7.6). The photograph is a
-   * layer behind the text, not a column beside it: on wide screens it fills
-   * the right 46% of the hero with its left edge masked into the dark, and the
-   * heading runs across that edge. A side-by-side column was tried first and
-   * left the name too little width — "WICAKSONO" broke at 1440 px.
+   * The photograph is a layer behind the text, not a column beside it (UX3
+   * 7.6): on wide screens it fills the right 46% of the hero, its left edge
+   * masked into the dark. A side-by-side column was tried first and left the
+   * name too little width — "WICAKSONO" broke at 1440 px.
    *
-   * The hero fills the first screen below the header, with the text at the
-   * bottom, on all three modes.
+   * The approved mockup ran the heading across that edge. On a wide screen a
+   * fifth of the surname then lay on the sky with almost no contrast, so since
+   * DEC-095 the name ends before the photograph begins: the hero is wider than
+   * the page's content, which moves the text left, and from 860 px the second
+   * line is a little smaller. e2e/hero-layout.spec.ts measures it.
+   *
+   * The text sits at the bottom of the hero on all three modes.
    */
   return (
     <section
@@ -291,7 +315,7 @@ function HeroBand({
       aria-labelledby={MODE_HERO_HEADING_ID}
       data-surface="dark"
       data-hero-entrance={entrance ? "" : undefined}
-      className="relative isolate flex min-h-[calc(100svh-var(--spacing-header))] items-end overflow-hidden bg-background text-text-primary"
+      className={`relative isolate flex items-end overflow-hidden bg-background text-text-primary ${HERO_HEIGHTS[height].band}`}
     >
       {/* The pointer light (UX3 8.3). Decoration, driven from mode-hero-motion.ts. */}
       <div
@@ -306,9 +330,20 @@ function HeroBand({
 
       {showPhotograph ? photo ? <Photograph photo={photo} /> : <PhotographPlaceholder /> : null}
 
-      <div className="relative mx-auto w-full max-w-(--spacing-content) px-5 pt-10 pb-[clamp(2.5rem,8vh,5.25rem)] sm:px-8 lg:px-12">
+      {/*
+       * Keyed by mode, so the new copy is a new element in its own place. The
+       * old one, moved there, would count as a layout shift.
+       */}
+      <div
+        key={intro.mode}
+        className={`relative mx-auto w-full max-w-(--spacing-hero) px-5 pt-10 sm:px-8 lg:px-12 ${HERO_HEIGHTS[height].copy}`}
+      >
         <div className="flex flex-col gap-5">
-          <p data-hero-rest="" className="text-kicker font-semibold text-text-secondary uppercase">
+          {/* 54% is what the photograph leaves: enlarged browser text wraps before it. */}
+          <p
+            data-hero-rest=""
+            className="text-kicker font-semibold text-text-secondary uppercase min-[860px]:max-w-[54%]"
+          >
             {intro.eyebrow}
           </p>
           {/*
@@ -334,7 +369,9 @@ function HeroBand({
               <span className="block text-display-hero-line-1 font-medium">{first}</span>
             </span>{" "}
             <span data-hero-line="" className={LINE_BOX}>
-              <span className="block text-display-hero-line-2 font-bold text-accent">{second}</span>
+              <span className="block text-display-hero-line-2 font-bold text-accent min-[860px]:text-display-hero-line-2-beside">
+                {second}
+              </span>
             </span>
           </h1>
           {intro.description ? (

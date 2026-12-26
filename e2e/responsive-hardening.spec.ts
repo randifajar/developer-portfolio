@@ -19,10 +19,11 @@ import { expect, test } from "@playwright/test";
  */
 
 /**
- * PRD 64's six widths, plus 320 — the narrowest the project supports — and
- * 360, where the V3 header wraps to two rows (UX3 5).
+ * PRD 64's six widths, plus 320 — the narrowest the project supports — 360,
+ * where the V3 header wraps to two rows (UX3 5), and 1920, where the header and
+ * the hero are wider than the content below them (DEC-095).
  */
-const WIDTHS = [320, 360, 375, 390, 768, 1024, 1280, 1440] as const;
+const WIDTHS = [320, 360, 375, 390, 768, 1024, 1280, 1440, 1920] as const;
 
 const ROUTES = [
   { name: "Home", path: "/" },

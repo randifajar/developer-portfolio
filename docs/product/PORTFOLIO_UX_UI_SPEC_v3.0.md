@@ -115,7 +115,7 @@ utilities stay banned (DEC-051).
 | Role | Size | Weight and treatment |
 |---|---|---|
 | Hero line 1 | `clamp(1.9rem, 1rem + 2.8vw, 3.8rem)` | 500, uppercase, tracking −0.012em |
-| Hero line 2 | `clamp(2.6rem, 0.8rem + 7vw, 8.6rem)` | 700, uppercase, `sky` on dark |
+| Hero line 2 | `clamp(2.6rem, 0.8rem + 7vw, 8.6rem)`; from 860 px `clamp(2.6rem, 0.4rem + 6.9vw, 8.6rem)` (§7.6, DEC-095) | 700, uppercase, `sky` on dark |
 | Eyebrow | `0.74rem` (hero `0.78rem`) | 600, uppercase, tracking 0.2em, preceded by a 20 × 2 px accent bar |
 | Lead | `clamp(1.05rem, 1rem + 0.35vw, 1.22rem)` | Line height 1.65, at most 54 characters wide |
 | Mode label | `0.74rem` (`0.7rem` below 640 px) | 600 |
@@ -130,6 +130,12 @@ measures them against the contrast and zoom tests.
 - **Gutter:** `max(20px, 4vw, env(safe-area-inset-left))`.
 - **Header height:** measured at runtime and exposed as `--hdr`. Anchored scrolling and
   the hero's top spacing use it, because the header's height changes when it wraps.
+- **Header and hero width (DEC-095):** `max(75rem, 86.25% + 6rem)`, centred.
+  - Up to 1280 px that is the width of the content column, so the header's controls, the
+    hero's text and the text of the sections below share one left edge.
+  - On wider screens the header and the hero grow with the page and leave 6.875% of it on
+    each side: 94 px at 1366, 132 px at 1920. The sections keep their 1200 px column.
+  - The header has this width on every route.
 - **Breakpoints:**
 
 | Width | What changes |
@@ -143,7 +149,7 @@ measures them against the contrast and zoom tests.
 | 390 px | The header is still one row |
 | 360 px | The header wraps to two rows. This is the minimum width the layout is designed for |
 
-There is no horizontal page scroll at 320, 360, 390, 768, 1024 or 1440 px, on any route.
+There is no horizontal page scroll at 320, 360, 390, 768, 1024, 1440 or 1920 px, on any route.
 
 ---
 
@@ -168,6 +174,7 @@ There is no identity lockup, no menu and no burger. This differs from the requir
     gate can measure, the class of pairing that hid one of v1's contrast failures (UX2
     records why the v2 header is opaque). Over the dark hero, where the mockup showed
     transparency, the difference is hard to see.
+- **Width.** The hero's (§5), so its controls stand on the hero text's margins (DEC-095).
 - **Skip link.** A skip link is first in the tab order.
 - **Narrow screens.** The header wraps to two rows below about 375 px rather than overflowing
   or hiding the switch (§5, V3-NAV-010).
@@ -199,6 +206,10 @@ There is no identity lockup, no menu and no burger. This differs from the requir
     outside click therefore work without JavaScript.
   - The client component adds arrow-key movement between the items.
   - Focus returns to the button on close.
+- **Position.** It opens below the header, with its right edge in line with the button's
+  (DEC-095). It used to be placed from the edge of the window and the header's one-row
+  height: on wide screens it opened to the right of the button, by 40 px at 1280 and 360 px
+  at 1920, and at 360 px, where the header wraps, on top of it.
 - **Current page.** The résumé matching the current mode is marked "· this page", and focus
   moves to it when the menu opens. Overall marks neither.
 - **Only published résumés.** A variant without a published PDF is not listed. Its item read
@@ -293,7 +304,7 @@ Each hero names the engineer, the focus and the next action (V3-CONT-003). Wordi
 
 | # | Section | Surface | Content |
 |---|---|---|---|
-| 1 | Hero | dark | Eyebrow "Randi Fajar Wicaksono · Backend", headline "Behind the Application.", a description, an action into the work. No photograph |
+| 1 | Hero | dark | Eyebrow "Randi Fajar Wicaksono · Backend", headline "Behind the Application.", a description, an action into the work. No photograph, so it takes about three quarters of the first screen and the next section shows below it (DEC-095) |
 | 2 | Backend | light | An introduction, then four blocks: APIs & business workflows; data within applications; asynchronous integrations; debugging & release verification |
 | 3 | Selected work | white | The backend case study and overviews |
 | 4 | Experience | light | The backend roles, with highlights tagged backend |
@@ -303,7 +314,7 @@ Each hero names the engineer, the focus and the next action (V3-CONT-003). Wordi
 
 | # | Section | Surface | Content |
 |---|---|---|---|
-| 1 | Hero | dark | Eyebrow "Randi Fajar Wicaksono · Infrastructure", headline "Beyond Deployment.", a description, an action into the work. No photograph |
+| 1 | Hero | dark | Eyebrow "Randi Fajar Wicaksono · Infrastructure", headline "Beyond Deployment.", a description, an action into the work. No photograph, and as high as the Backend hero (DEC-095) |
 | 2 | The transition | light | From backend developer to the infrastructure team (the bridge sentence is **proposed**). Now, Before and Scope facts |
 | 3 | Infrastructure work | white | Four blocks: Jenkins; CI/CD quality, security and access; Linux & containers; AWS email-event delivery |
 | 4 | Selected work | light | The infrastructure overviews |
@@ -395,6 +406,12 @@ There is one photograph, on the Overall hero only.
 
 - **Desktop:** it occupies the right 46% of the hero, full height, with its left edge
   masked into the background.
+- **The name stays clear of it (amended by DEC-095).** The approved mockup ran the surname
+  across that edge. On a wide screen a fifth of the surname then lay on the sky with almost
+  no contrast. Wherever the two sit side by side, the name now ends before the photograph
+  begins: the hero's text starts further left (§5), and the second line is a little smaller
+  from 860 px (§4). The line above the name keeps to the 54% beside the photograph, so with
+  enlarged browser text it wraps instead of crossing the edge. End-to-end tests measure this.
 - **Phones:** it runs full width at the top of the hero, masked downward into the dark.
 - **Loading:** it loads eagerly through `next/image` with `preload`, explicit `sizes` and
   a fixed aspect ratio, so it never shifts the layout.
@@ -440,14 +457,24 @@ The mode change uses the Web Animations API in `ModeHero`:
 | Phase | Timing |
 |---|---|
 | Exit | The current heading lines and text leave in about 220 ms, staggered by about 25 ms |
-| Swap | The new hero copy renders; the content below is the new route's server output |
+| Swap | The new hero copy renders, and the hero takes that mode's height (§7.2); the content below is the new route's server output |
 | Enter | Heading lines rise over 440–460 ms, staggered by 55–60 ms |
 | Rest | The description and action follow over 340 ms, after a 90–100 ms delay plus 35–40 ms per item |
 | Settled | About **0.75 s after the click**, within the requirements' 500–800 ms target |
 
 - **Interruptions.** A token cancels an earlier sequence, so five rapid clicks settle on
   the last choice and leave nothing half-animated (V3-NAV-006).
+  A visitor who returns to a mode before its copy has left gets that copy back at once.
 - **Navigation is never delayed.** The route changes at once.
+- **Nothing jumps when the height changes (DEC-095).** The page below changes at the click and
+  takes its final place then, whichever hero is still on show.
+  - On the way to Overall the hero is full height from the click, so the new page does not
+    show under it for a moment. The text that is leaving keeps its place.
+  - On the way from Overall the old hero keeps its full height while its text leaves, and
+    covers the top of the new page.
+- **Back and Forward** bring the new copy together with the page, without the exit. The
+  browser returns to a scroll position it measured under that mode's own hero, so that hero
+  has to be there from the first moment (DEC-095).
 
 ### 8.3 Pointer light
 

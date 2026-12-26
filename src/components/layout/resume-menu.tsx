@@ -109,7 +109,7 @@ export function ResumeMenu({ items }: { readonly items: readonly ResumeMenuItem[
         aria-label="Résumés"
         onToggle={onToggle}
         onKeyDown={onKeyDown}
-        className="fixed inset-auto top-[calc(var(--spacing-header)+0.5rem)] right-5 m-0 w-72 max-w-[calc(100vw-2.5rem)] rounded-2xl border border-border bg-surface p-3 text-text-primary sm:right-8 lg:right-12"
+        className="fixed inset-auto top-[calc(var(--hdr,var(--spacing-header))+0.5rem)] right-[calc(1.25rem+var(--spacing-hero-side))] m-0 w-72 max-w-[calc(100vw-2.5rem)] rounded-2xl border border-border bg-surface p-3 text-text-primary sm:right-[calc(2rem+var(--spacing-hero-side))] lg:right-[calc(3rem+var(--spacing-hero-side))]"
       >
         <p className="px-2 pb-2 text-meta text-text-muted">Choose a résumé</p>
         <ul className="flex flex-col gap-1">

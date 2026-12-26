@@ -160,12 +160,31 @@
   --text-display-hero-line-2--line-height: 0.94;
   --text-display-hero-line-2--letter-spacing: -0.012em;
 
+  /*
+   * The same line from 860 px, where the photograph sits beside it: a little
+   * smaller, so the name ends before the photograph begins (DEC-095). Size
+   * only; the line height and tracking stay those above.
+   */
+  --text-display-hero-line-2-beside: clamp(2.6rem, 0.4rem + 6.9vw, 8.6rem);
+
   --text-kicker: 0.74rem;
   --text-kicker--line-height: 1.4;
   --text-kicker--letter-spacing: 0.2em;
 
   /* Layout — UX 5.1 */
   --spacing-content: 75rem; /* 1200px main layout width */
+
+  /*
+   * The width of the header and the hero (UX3 5, DEC-095). Up to 1280 px it is
+   * the content's, so their text starts where the sections' text starts. Past
+   * that it grows with the page and leaves 6.875% on each side: 94 px at 1366,
+   * 132 px at 1920. In percent of the page rather than vw, which would count
+   * the scrollbar.
+   */
+  --spacing-hero: max(75rem, 86.25% + 6rem);
+  /* What is left beside it, for anything placed from the edge of the page. */
+  --spacing-hero-side: max(0px, (100% - var(--spacing-hero)) / 2);
+
   --spacing-prose: 48rem; /* 768px long-form reading width */
   --spacing-header: 4rem; /* sticky header height */
 

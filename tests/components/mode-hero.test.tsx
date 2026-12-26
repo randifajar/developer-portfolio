@@ -1,6 +1,17 @@
 import { act, render, screen } from "@testing-library/react";
+import { useLayoutEffect } from "react";
 import { renderToString } from "react-dom/server";
-import { afterEach, beforeEach, describe, expect, it, vi, type MockInstance } from "vitest";
+import {
+  afterEach,
+  beforeAll,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  vi,
+  type MockInstance,
+} from "vitest";
+import { trackHistoryTraversal } from "@/components/layout/history-traversal";
 import { ModeHero, type ModeHeroIntro } from "@/components/layout/mode-hero";
 import type { Mode } from "@/domain/content/types";
 
@@ -58,6 +69,9 @@ function hydrateHero() {
 }
 
 let scrollTo: MockInstance<typeof window.scrollTo>;
+
+// The header does this in the app.
+beforeAll(trackHistoryTraversal);
 
 beforeEach(() => {
   // jsdom does not implement scrolling.
@@ -257,7 +271,7 @@ describe("ModeHero mode change with motion (UX3 8.2)", () => {
       const finished = new Promise<void>((resolve) => {
         finish = resolve;
       });
-      const animation = { id: "", element: this, keyframes, finished, finish, cancel: () => {} };
+      const animation = { id: "", element: this, keyframes, finished, finish, cancel: vi.fn() };
       created.push(animation);
       return animation as unknown as Animation;
     } as typeof Element.prototype.animate;
@@ -324,6 +338,52 @@ describe("ModeHero mode change with motion (UX3 8.2)", () => {
     await act(async () => olderExit.forEach((animation) => animation.finish()));
 
     expect(screen.getByRole("heading", { level: 1 })).toHaveAccessibleName("Beyond Deployment.");
+  });
+
+  it("brings the copy back when the visitor returns before it has left", () => {
+    const { rerender } = hydrateHero();
+
+    navigation.pathname = "/backend";
+    rerender(hero());
+    const exit = [...created];
+    navigation.pathname = "/";
+    rerender(hero());
+
+    // The exit holds its last frame, which is invisible, and no new copy is
+    // coming to replace it: a second exit here would leave the hero empty.
+    expect(exit.length).toBeGreaterThan(0);
+    for (const animation of exit) expect(animation.cancel).toHaveBeenCalled();
+    expect(created).toHaveLength(exit.length);
+
+    const heading = screen.getByRole("heading", { level: 1 });
+    expect(heading).toHaveAccessibleName("Randi Fajar Wicaksono");
+    expect(heading).toHaveFocus();
+  });
+
+  it("changes the copy in the same commit as the page on Back or Forward", () => {
+    // The page below records what the heading says at the commit that brings
+    // the page in. A copy that came one commit later would change the hero's
+    // height after the browser had returned to the visitor's place.
+    const headings: string[] = [];
+    function PageBelow({ path }: { readonly path: string }) {
+      useLayoutEffect(() => {
+        headings.push(`${path}: ${document.querySelector("h1")?.textContent}`);
+      }, [path]);
+      return null;
+    }
+    const heroWithPage = () => (
+      <ModeHero intros={INTROS} actionModes={[]}>
+        <PageBelow path={navigation.pathname} />
+      </ModeHero>
+    );
+    const { rerender } = render(heroWithPage());
+
+    window.dispatchEvent(new PopStateEvent("popstate"));
+    navigation.pathname = "/backend";
+    rerender(heroWithPage());
+
+    expect(headings).toEqual(["/: Randi Fajar Wicaksono", "/backend: Behind the Application."]);
+    expect(screen.getByRole("heading", { level: 1 })).not.toHaveFocus();
   });
 
   it("swaps at once, with no animation, under reduced motion (UX3 8.6)", () => {
