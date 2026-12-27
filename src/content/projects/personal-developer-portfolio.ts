@@ -14,6 +14,10 @@ import { defineProject } from "@/domain/content/define";
  * developer" role wording — the work was AI-accelerated under his direction,
  * and `aiUsage` discloses that explicitly rather than leaving it implied.
  *
+ * Brought up to Version 3 on 2026-12-27, in the wording Randi approved
+ * (DEC-099, DEC-101). It says what the checks enforce, and what still depends
+ * on a person's review.
+ *
  * deliveryStatus moved from "in-development" to "production" on 2026-08-10.
  * The previous comment here said to revisit this at launch and not before, and
  * this is that revisit.
@@ -42,7 +46,7 @@ export const personalDeveloperPortfolio = defineProject({
   title: "Personal Developer Portfolio",
   summary:
     "A statically generated portfolio built with typed local content, build-time validation, and " +
-    "a publishing workflow that cannot ship unpublished or confidential material.",
+    "a publishing workflow that keeps records marked as draft, private or restricted off the site.",
 
   projectType: "personal",
   role: "Sole developer — requirements, architecture, implementation, testing, and delivery",
@@ -64,7 +68,7 @@ export const personalDeveloperPortfolio = defineProject({
   personalResponsibilities: [
     "Defined the product requirements, acceptance criteria, and technical design before writing code.",
     "Designed the content model so publication status, delivery status, and confidentiality are three independent axes.",
-    "Implemented build-time validation that blocks unpublished or unsafe content from rendering.",
+    "Implemented build-time validation that keeps records marked as draft, private or restricted from rendering.",
     "Built the static site with Next.js App Router using Server Components by default.",
     "Set up the automated quality gate and the branch-and-pull-request publishing workflow.",
   ],
@@ -134,10 +138,10 @@ export const personalDeveloperPortfolio = defineProject({
     {
       title: "Building against content that does not exist yet",
       description:
-        "Waiting for final copy would have blocked all implementation. Instead the site is built " +
-        "against structurally valid Draft placeholders, and a separate release validation refuses " +
-        "to launch while any placeholder remains. Development is never blocked, and placeholders " +
-        "cannot reach production.",
+        "Waiting for final copy would have blocked all implementation. Instead the first version " +
+        "was built against structurally valid Draft placeholders, and a separate release " +
+        "validation, run before every release, fails while any placeholder remains. Development " +
+        "was never blocked.",
     },
   ],
 
@@ -150,16 +154,17 @@ export const personalDeveloperPortfolio = defineProject({
         "surface for no benefit at this scale.",
       tradeoff:
         "Content changes require a repository change and a pull request rather than a browser " +
-        "editor. Accepted for Version 1, and the selector boundary keeps a later migration open.",
+        "editor. Accepted since Version 1, and the selector boundary keeps a later migration open.",
     },
     {
-      decision: "Server Components by default, with one interactive client boundary",
+      decision: "Server Components by default, with a few small interactive parts",
       rationale:
         "The site is almost entirely static content. Shipping React state to the browser for " +
         "content that never changes would cost load time for nothing.",
       tradeoff:
-        "Interactive behaviour must be deliberately isolated. Only the mobile navigation menu is " +
-        "a Client Component.",
+        "Interactive behaviour must be deliberately isolated. In Version 1 only the mobile " +
+        "navigation menu was a Client Component. Version 3 has six: the mode switch, the animated " +
+        "hero, the résumé menu, the career sequence, the project filter, and the copy-email button.",
     },
     {
       decision: "Two validation modes rather than one",
@@ -174,16 +179,20 @@ export const personalDeveloperPortfolio = defineProject({
   ],
 
   implementationSummary:
-    "Version 1 is a statically generated Next.js App Router site with no database, no runtime " +
+    "The site is a statically generated Next.js App Router site with no database, no runtime " +
     "API, and no CMS. Content lives in typed TypeScript modules parsed by Zod at import, so a " +
-    "malformed record fails the build rather than reaching a page. Fifteen cross-record rules " +
-    "cover what no single schema can see — unique slugs, valid references, exactly one active " +
-    "resume, no published private content. A selector layer is the only path from content to " +
+    "malformed record fails the build rather than reaching a page. Cross-record rules cover what " +
+    "no single schema can see — unique slugs, valid references, at most one active résumé per " +
+    "discipline, no published private content. A selector layer is the only path from content to " +
     "pages, enforced by a lint rule rather than by convention.\n\n" +
     "Everything else is deliberately absent: no authentication, admin dashboard, CMS, database, " +
     "backend API, contact form, state-management library, UI component library, or analytics. " +
     "Each was excluded by an explicit decision rather than left undone. Docker was scoped as a " +
-    "post-launch enhancement so it could not delay the launch.",
+    "post-launch enhancement so it could not delay the launch.\n\n" +
+    "Its project name is Randi W01, a personal engineering portfolio. Version 2 redesigned the " +
+    "interface without changing any claim. Version 3 reorganized the site into three modes, " +
+    "Overall, Backend, and Infrastructure, with a résumé for each discipline. Since then, changes " +
+    "are assembled on a staging branch, reviewed on a preview deployment, and released together.",
 
   testingAndVerification:
     "Domain logic is test-driven: schema rules, publication and confidentiality filtering, " +
@@ -193,14 +202,18 @@ export const personalDeveloperPortfolio = defineProject({
     "serious findings fail the run.",
 
   outcome:
-    "The site is deployed and running on managed hosting, with the automated quality gate green " +
-    "on every merge: formatting, linting, strict type checking, content validation, unit and " +
-    "component tests, a production build, and end-to-end plus accessibility tests across three " +
-    "browser engines.\n\n" +
+    "The site is deployed and running on managed hosting. A pull request cannot merge into " +
+    "production until the automated quality gate passes: formatting, linting, strict type " +
+    "checking, content validation, unit and component tests, a production build, and end-to-end " +
+    "plus accessibility tests across three browser engines.\n\n" +
     "The confidentiality behaviour is verified against the live deployment rather than assumed. " +
-    "An unknown project URL and an unpublished one return byte-identical responses, so the site " +
-    "cannot reveal that unpublished work exists. Unpublished projects are absent from the sitemap " +
-    "and carry no metadata, because their routes are never generated in the first place.\n\n" +
+    "An unknown project URL and an unpublished one return byte-identical responses, so the " +
+    "website itself does not show that unpublished work exists. Unpublished projects are absent " +
+    "from the sitemap and carry no metadata, because their routes are never generated in the " +
+    "first place. The publishing pipeline enforces declared content eligibility and " +
+    "confidentiality classifications, while human review remains responsible for accurate " +
+    "classification and for preventing sensitive information from entering the public " +
+    "repository.\n\n" +
     "Several defects were caught by the checks rather than by review: a colour pairing that " +
     "failed the WCAG AA contrast threshold, two routes that shipped with no primary heading, and " +
     "a build that passed locally but failed in CI because line endings differed between the two " +
@@ -216,8 +229,8 @@ export const personalDeveloperPortfolio = defineProject({
   lessonsLearned:
     "**Encoding a rule beats remembering it.** The confidentiality requirements could have been a " +
     "checklist. Making them validation failures meant that publishing restricted content, or " +
-    "labelling work as production without verified deployment, became impossible rather than " +
-    "merely discouraged.\n\n" +
+    "labelling work as production without verified deployment, now fails validation instead of " +
+    "depending on memory.\n\n" +
     "**Verifying each part is not the same as verifying the whole.** Two branches each passed " +
     "their own checks and broke CI the moment they merged, because neither contained both the " +
     "linter configuration and the file it needed to cover. The lesson was not to test more, but " +
@@ -273,5 +286,5 @@ export const personalDeveloperPortfolio = defineProject({
   featured: true,
   featuredPriority: 3,
   publicationStatus: "published",
-  updatedAt: "2026-08-10",
+  updatedAt: "2026-12-27",
 });
