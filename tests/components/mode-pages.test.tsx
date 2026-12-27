@@ -219,13 +219,16 @@ describe("Infrastructure (UX3 7.3)", () => {
       screen.getByRole("region", { name: "From backend developer to the infrastructure team." }),
     );
 
+    // The value beside a term. Its dates are an element of their own, so no single one holds it.
+    const fact = (term: string) => transition.getByText(term).nextElementSibling;
+
     // Ended on 27 November 2026: "Most recent role", never "Now" (DEC-072).
     expect(transition.getByText("Most recent role")).toBeVisible();
     expect(transition.queryByText("Now")).toBeNull();
-    expect(
-      transition.getByText("AI Delivery Engineer, Infrastructure Team · Aug 2026 – Nov 2026"),
-    ).toBeVisible();
-    expect(transition.getByText("Backend Developer · Apr 2025 – Jul 2026")).toBeVisible();
+    expect(fact("Most recent role")).toHaveTextContent(
+      /^AI Delivery Engineer, Infrastructure Team · Aug 2026 – Nov 2026$/,
+    );
+    expect(fact("Before")).toHaveTextContent(/^Backend Developer · Apr 2025 – Jul 2026$/);
     expect(
       transition.getByText(
         "CI/CD engineering, cloud infrastructure, deployment automation, and operational troubleshooting",

@@ -201,10 +201,11 @@ describe("Overall content (UX3 7.1)", () => {
     renderOverall();
     const education = within(screen.getByRole("region", { name: "Education & credentials" }));
 
-    expect(education.getByText("Universitas Teknologi Yogyakarta")).toBeVisible();
-    expect(
-      education.getByText("Bachelor of Informatics · GPA 3.82/4.00 · Sep 2018 – May 2023"),
-    ).toBeVisible();
+    const university = education.getByText("Universitas Teknologi Yogyakarta");
+    expect(university).toBeVisible();
+    expect(university.nextElementSibling).toHaveTextContent(
+      /^Bachelor of Informatics · GPA 3\.82\/4\.00 · Sep 2018 – May 2023$/,
+    );
     expect(education.getByText("Microsoft Certified: Azure AI Fundamentals")).toBeVisible();
     expect(education.getByText("Professional working proficiency")).toBeVisible();
   });
