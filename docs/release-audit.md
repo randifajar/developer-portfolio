@@ -1233,7 +1233,7 @@ this crash appear. Re-run alone: 211 passed, zero crash markers.
 | Item | State |
 |---|---|
 | Audit failures reach a person | **Closed** by #97 (`5c31170`). A failing scheduled audit now opens an issue assigned to the owner and the first passing run closes it. Proven on GitHub, not only locally: a drill run opened #96 and the next normal run closed it. Re-prove at any time by dispatching the workflow with `drill` checked |
-| Site answers at its declared `SITE_URL` | **Open.** The check that would have caught the URL incident |
+| Site answers at its declared `SITE_URL` | **Closed** by #142 (`2f0f6b3`), live since #144. The check that would have caught the URL incident now runs after each Production deployment and once a day, and a failure opens an issue (DEC-077) |
 | #94, typescript-eslint 8.73.0 | **Closed** — merged as `c77fdf6`. Full audit, dev included, reports zero |
 | CV, LinkedIn, applications | Outside the repository. Any copy of the old URL now opens someone else's portfolio |
 | `eslint-config-next` 16.3.0 alongside `next` 16.4.6 | No advisory; noted so the mismatch reads as known |
@@ -3758,3 +3758,145 @@ known drawing variation, 31 pixels at the edge of the mode switch, by at most 2 
   menu, and no image, font or page.
 - LinkedIn and the email action, which need a human. The résumés carry the same addresses as the
   site.
+
+## 2026-12-27 — promotion: the V3 refinement
+
+| | |
+|---|---|
+| Promoted | `staging` (`fc7258a`) to `production` as `ed546de`, through #226 |
+| Merged | By Claude on 2026-12-27 at 21:21 (UTC+7), after Randi's Staging Preview review. He wrote "reviewed, merge #226 and sync staging" |
+| Tree | `c967cbe`, the same as `staging`'s and as the tree the release gate ran on |
+| Content state | Changed, by Randi's decisions DEC-095 to DEC-102: the text of the Overall, Backend, Infrastructure and Projects pages, the portfolio's own case study, and one sentence in each résumé. No new employer, date, metric or project is claimed. The Jenkins case study's own text is unchanged, word for word |
+| Purpose | Take the V3 refinement live: the corrections and the text that came out of the review of 2026-12-26 (`docs/plans/2026-12-26-v3-refinement-plan.md`). The design, the three modes, the routes and the résumé addresses stay as they are. The record of #216 went with it, after waiting on `staging` for a real change (the backlog, section 1.4) |
+
+### What went out
+
+| PR | What it does | Commit on `staging` |
+|---|---|---|
+| #225 | Each date stays on one line: the role facts on `/infrastructure` and the education list on `/` | `fc7258a` |
+| #224 | Both résumés say of this site only what its checks guarantee (DEC-102) | `c62febd` |
+| #223 | The portfolio's own case study describes Version 3, and promises no more than the checks enforce (DEC-101) | `c0f5dc3` |
+| #222 | More specific text on the Overall, Backend, Infrastructure and Projects pages, with the selected work before the career (DEC-097 to DEC-100) | `ab7ce7d` |
+| #221 | A steadier browser test | `ee62cc3` |
+| #220 | Each case study links to its own discipline's résumé, and its two links back to the projects agree (DEC-096) | `9153b2b` |
+| #219 | A mode change always ends on the page's own text | `fb70d7b` |
+| #218 | The hero's text stays clear of the photograph, the Backend and Infrastructure heroes are shorter, and the Résumé menu opens under its button (DEC-095) | `b678e47` |
+| #217 | Records: the promotion #216 | `81c76ce` |
+
+### How the text and the résumés were approved
+
+- **The decisions.** Randi made DEC-095 to DEC-099 on 2026-12-26 and DEC-100 to DEC-102 on the
+  next day, while the text was being prepared.
+- **One of them changes what the site says he did.** The work area and the project overview on
+  the configurable tables now say that he built the GraphQL queries and the aggregation
+  pipelines, as his role and his backend résumé already said. He confirmed it on 2026-12-27
+  (DEC-100).
+- **The résumés.** He approved the wording and the two exact files on 2026-12-27 (DEC-102). The
+  files in the repository are byte for byte those: SHA-256 `b228bc78…` for the backend résumé
+  and `bcfd555c…` for the infrastructure one. Each differs from the file it replaces by one
+  sentence, is still one page, and has the same six links.
+- **The merges.** Each pull request reached `staging` with his approval, and the release had its
+  own, after his Staging Preview review, as quoted above.
+
+### How it was gated
+
+- **The release gate.** `SITE_URL=https://randi-fajar-wicaksono.vercel.app npm run
+  release:check`, its steps run one at a time, passed on the promoted tree. It ran before #224
+  and #225 were merged, on the two together, and merging them produced exactly that tree:
+  - `check`: as one command, from a clean `.next`. Prettier, lint, the type check and content
+    validation passed, 43 test files with 608 tests passed, and the build succeeded with 19
+    pages;
+  - release validation passed;
+  - no public link was broken, and both PDFs were served (LinkedIn and the email link need a
+    human);
+  - the end-to-end suite, each engine in two halves with one worker: 512 passed, 4 skipped, and
+    none failed. Before and after each half, the server on port 3000 was checked to serve this
+    build;
+  - `audit:prod`: 0 vulnerabilities.
+- **The package files** are the same as production's.
+- **CI.** On `staging` at `fc7258a` (run 52119310340), on #226 (run 52119504052) and on
+  `ed546de` (run 52122043146), `quality`, `audit` and `e2e` passed, with 608 tests, and 512
+  passed and 4 skipped, and no test needed a retry. In all three, `audit` found 0
+  vulnerabilities. CodeQL passed on #226 and on `ed546de`.
+- **A confidentiality scan.** It covered the 1,736 lines the promotion added, the commit messages
+  since the last one and #226's text: the design reference's names, the products and services
+  DEC-064 keeps out of public text, internal codes, private details, phone numbers, and email
+  addresses other than the public one. Its only hit was a made-up address in a test. It found
+  every example planted to test it.
+- **Every new test was seen to fail without the change it guards** (#218, #219, #220, #222 and
+  #225).
+- **Speed, compared before the merge.** PageSpeed cannot open the Preview, so Lighthouse ran on
+  one computer, against the tested build and against the version then live, both served locally.
+  That computer scores the phone profile well below PageSpeed, so only the comparison counts, and
+  it showed no slowdown. Overall, 20 runs each: a median score of 84 live and 83 new, and an LCP
+  of 2.75 s live and 2.67 s new. Six other pages, five runs each: medians within 3 points either
+  way.
+
+### Production verification
+
+The Production deployment succeeded 37 seconds after the merge, and `/` served the new build at
+21:22:38, 50 seconds after it. The checks ran from 21:22 to 21:36 (UTC+7):
+
+| Check | Result |
+|---|---|
+| `npm run smoke:live`: each Published page answers at the canonical address and declares it, and so do the sitemap and `robots.txt`; both résumés are PDFs, and `/resume.pdf` redirects permanently to the backend one; an unknown route is a 404; no Draft title shows | 35 of 35 |
+| The résumés as served | Both byte for byte the committed files, and `/resume.pdf` answers 308 to `/resume/backend.pdf` |
+| Production against the gated build, twice: every route's status, title, canonical address, social tags and card, its text and accessibility tree at 1280 and 360 px, the header's pixels on every route and the Explore further section's on `/`, `robots.txt` and the sitemap | Both readings matched in all 92 places |
+| Production before the merge against production after it: only what this release changes may differ | Both readings: exactly the intended places differ, 33 of the 92 |
+| The comparison's break test, one character changed in the home page's text | It failed on exactly that text |
+| Four files of the end-to-end suite against the live site, in Chromium: the hero's layout, changing modes, the projects, and narrow and zoomed screens | 47 of 47 |
+| The Smoke Check workflow, after the Production deployment (run 52122117863) | Passed |
+
+**What the comparison had to explain.** Before the merge, the tested build differed from
+production in 33 places, all intended:
+
+- 28 are the text and the accessibility tree of seven pages, at both widths. A line-by-line
+  comparison listed every line that changed, and each belongs to one of the pull requests above.
+- 2 are the description and the card of the portfolio's case study, whose summary changed.
+- 2 are the pixels of the Explore further section on `/`, at both widths. Its text, sizes,
+  positions and colours are the same. It starts at another fraction of a pixel, because the page
+  above it changed: with both versions moved to a whole pixel, the pictures are identical.
+- 1 is the sitemap: the same seven addresses, in the new order of the case studies, with a new
+  date for the portfolio's.
+
+### Mobile speed on the live site
+
+PageSpeed Insights, mobile (Lighthouse 13.9.0 in Chrome 159, emulated Moto G Power, Slow 4G),
+against production, between 21:39 and 21:43 (UTC+7). Five runs per page, one after another and
+each a separate analysis, read by their median (DEC-082):
+
+| Page | Performance | LCP: median, highest | TBT: median, highest | Speed Index: median, highest | CLS |
+|---|---|---|---|---|---|
+| `/` | 95, 100, 100, 100, 100 | 1.1 s, 1.6 s | 0 ms, 235 ms | 0.9 s, 2.1 s | 0 |
+| `/backend` | 100 in all five | 0.9 s, 0.9 s | 0 ms, 64 ms | 0.9 s, 0.9 s | 0 |
+| `/infrastructure` | 100 in all five | 0.9 s, 0.9 s | 0 ms, 12 ms | 0.9 s, 0.9 s | 0 |
+| `/projects` | 100 in all five | 0.9 s, 1.1 s | 0 ms, 3 ms | 0.9 s, 1.1 s | 0 |
+| `/projects/personal-developer-portfolio` | 100 in all five | 0.9 s, 0.9 s | 0 ms, 67 ms | 0.9 s, 1.0 s | 0 |
+
+- **Every run is within the limits:** an LCP of at most 2.5 s and a CLS of at most 0.1
+  (NFAC-PERF-001), and a Performance score of at least 90 (NFAC-PERF-002). INP still waits for
+  real-user data: PageSpeed has none for this site.
+- **The desktop profile** scored 100 in all 25 runs. Accessibility, Best Practices and SEO were
+  100 in every run on both profiles.
+- **The one 95** is the first run of `/`. The page took 1.1 s to load in it, against 0.2 to 0.3 s
+  in the other four. The cause was not looked into.
+- **The faster home page is not credited to this release.** Its LCP was 2.0 s after the promotion
+  of 2026-11-30. The LCP element is still the photograph, at the same size, and this release
+  changes neither the file nor how it loads. PageSpeed itself moved from Lighthouse 13.6.0 to 13.9.0 and
+  from Chrome 157 to 159 in between, and the comparison before the merge found the two versions
+  equally fast.
+
+### Since the merge
+
+- **`staging` was synced** with `production` as `22525dd`, a merge commit with no file changes on
+  the gated tree (`git-workflow.md` §10). CI on the push (run 52122575880) passed: 608 tests,
+  512 passed and 4 skipped, no retry, and 0 vulnerabilities.
+
+### Not checked by Claude
+
+- The staging Preview, which sits behind the Vercel login. Randi reviewed it.
+- The live site in Firefox and Safari. The end-to-end suite ran in three engines on the tested
+  build, and against the live site in Chromium only.
+- Whether each PDF opens inline or downloads in every browser (NFAC-COMPAT-003). The end-to-end
+  suite checks that each résumé link answers with a PDF, in three engines.
+- LinkedIn and the email action, which need a human. Their addresses are unchanged.

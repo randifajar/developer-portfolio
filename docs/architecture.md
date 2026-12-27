@@ -128,8 +128,8 @@ The placeholder scan skips non-rendered keys such as ids, because an id like
 
 ## Client JavaScript
 
-V3 allows six Client Components (DEC-057, Technical Design 13.4). All six exist
-on `staging`:
+V3 allows six Client Components (DEC-057, Technical Design 13.4), and uses all
+six:
 
 | Component | Why it runs in the browser |
 |---|---|
