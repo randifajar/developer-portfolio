@@ -5,8 +5,8 @@ import { defineDisciplineIntro, defineWorkArea } from "@/domain/content/define";
  * PUBLISHED.
  *
  * The wording is the approved V3.1 mockup's (2026-11-18), checked line by line
- * against the experience records and Randi's résumés, with two kinds of
- * change, both recorded here:
+ * against the experience records and Randi's résumés, with three kinds of
+ * change, all recorded here:
  *
  * - **Infrastructure detail (DEC-064).** Tools are named; how the employer's
  *   systems are wired is not. The mockup's infrastructure blocks named the
@@ -18,6 +18,9 @@ import { defineDisciplineIntro, defineWorkArea } from "@/domain/content/define";
  *   was in the present tense (DEC-069). The role ended on 27 November 2026, so
  *   all of its work is completed work and reads in the past tense, as the
  *   mockup had it throughout (DEC-072).
+ * - **Kinds of work, not projects (DEC-099).** Since 2026-12-26 each area names a
+ *   kind of work. Two backend areas had the titles and nearly the words of the
+ *   project overviews below them, and three infrastructure labels were tools.
  *
  * Each work area cites the roles it restates. A cross-record rule checks that
  * they exist and belong to the area's discipline.
@@ -48,8 +51,10 @@ export const disciplineIntros = [
       "After two years of building backend services, I moved to the infrastructure team in " +
       "August 2026. The backend foundation stayed: most delivery problems I traced there started " +
       "or ended in application code.",
-    // The approved mockup's Scope fact (UX3 7.3).
-    scope: "A delivery and infrastructure role, not an SRE title",
+    // What the work covered, in Randi's words of 2026-12-26 (DEC-098).
+    scope:
+      "CI/CD engineering, cloud infrastructure, deployment automation, and operational " +
+      "troubleshooting",
     publicationStatus: "published",
   }),
 ];
@@ -58,12 +63,11 @@ export const workAreas = [
   defineWorkArea({
     id: "work-area-backend-apis",
     discipline: "backend",
-    label: "APIs & business workflows",
+    label: "API & business logic",
     title: "Logic that matches the real process",
     body:
-      "GraphQL and REST services, business rules and database queries; analyzing requirements " +
-      "and existing flows, coordinating changes across repositories and assessing regression " +
-      "risk.",
+      "GraphQL and REST services, business rules and database queries, starting from the " +
+      "requirements and the flows already in place.",
     experienceIds: [
       "experience-zettabyte-backend-developer",
       "experience-zettabyte-backend-developer-contract",
@@ -75,13 +79,11 @@ export const workAreas = [
   defineWorkArea({
     id: "work-area-backend-data",
     discipline: "backend",
-    label: "Data within applications",
-    // The backend résumé's own project title.
-    title: "Configurable Data Tables and Export Workflows",
+    label: "Application data",
+    title: "Data that can be filtered, sorted and exported",
     body:
-      "Contributed to GraphQL queries and reusable MongoDB aggregation pipelines for dynamic " +
-      "fields, filtering, sorting, pagination and Excel export, reducing duplicated retrieval " +
-      "logic.",
+      "Built the MongoDB aggregation pipelines and GraphQL queries behind configurable tables, " +
+      "pagination and Excel export, reducing duplicated retrieval logic.",
     experienceIds: ["experience-zettabyte-backend-developer"],
     publicationStatus: "published",
     sortOrder: 2,
@@ -90,14 +92,12 @@ export const workAreas = [
   defineWorkArea({
     id: "work-area-backend-integrations",
     discipline: "backend",
-    label: "Asynchronous integrations",
-    // The backend résumé's own project title.
-    title: "Notification and Document Service Integrations",
+    label: "Asynchronous systems",
+    title: "Audit logging and background jobs",
     body:
-      "Contributed to email, notification, Excel export, PDF generation and document-processing " +
-      "integrations, with Redis and BullMQ background jobs and cross-service troubleshooting. I " +
-      "also built a Node.js audit-log service on Redis and BullMQ that records actors, actions, " +
-      "affected entities, request context and failures.",
+      "Built a Node.js audit-log service on Redis and BullMQ that records actors, actions, " +
+      "affected entities, request context and failures. Contributed to email, notification, " +
+      "Excel, PDF and document-processing integrations, including background jobs.",
     experienceIds: ["experience-zettabyte-backend-developer"],
     publicationStatus: "published",
     sortOrder: 3,
@@ -123,7 +123,7 @@ export const workAreas = [
   defineWorkArea({
     id: "work-area-infrastructure-jenkins",
     discipline: "infrastructure",
-    label: "Jenkins",
+    label: "Cloud & build agents",
     title: "Build agent modernization",
     // The second sentence matches the experience record word for word (DEC-087).
     body:
@@ -139,7 +139,7 @@ export const workAreas = [
   defineWorkArea({
     id: "work-area-infrastructure-ci-cd",
     discipline: "infrastructure",
-    label: "CI/CD",
+    label: "CI/CD pipelines",
     title: "Quality, security and access",
     body:
       "Maintained and standardized Jenkins CI/CD pipelines across multiple repositories, with " +
@@ -167,7 +167,7 @@ export const workAreas = [
   defineWorkArea({
     id: "work-area-infrastructure-aws",
     discipline: "infrastructure",
-    label: "AWS",
+    label: "Operational troubleshooting",
     title: "Email-event delivery",
     body:
       "Troubleshot AWS email-event delivery, dead-letter routing, cloud-region mismatches and " +

@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { trackHistoryTraversal } from "@/components/layout/history-traversal";
 import { ROUTES } from "@/lib/constants";
 
 /**
@@ -32,7 +33,8 @@ import { ROUTES } from "@/lib/constants";
  *
  * It also measures the header it sits in and publishes the height as `--hdr`
  * (UX3 5): on the narrowest phones the header wraps to two rows (one row at
- * 390 px, two at 360 px), and anchored scrolling has to clear both.
+ * 390 px, two at 360 px), and anchored scrolling and the Résumé menu have to
+ * clear both.
  */
 const MODE_LINKS = [
   { href: ROUTES.home, label: "Overall", short: null },
@@ -71,7 +73,8 @@ export function ModeSwitch() {
     return () => observer.disconnect();
   }, [pathname]);
 
-  // The header's height, for anchored scrolling (globals.css reads --hdr).
+  // The header's height, for anchored scrolling (globals.css reads --hdr) and
+  // for the Résumé menu, which opens below it.
   useEffect(() => {
     const header = listRef.current?.closest("header");
 
@@ -87,6 +90,10 @@ export function ModeSwitch() {
     observer.observe(header);
     return () => observer.disconnect();
   }, []);
+
+  // For the hero, which has to tell Back and Forward from a click. It goes in
+  // here because the header is on every page from the first load.
+  useEffect(trackHistoryTraversal, []);
 
   return (
     <nav aria-label="Modes">

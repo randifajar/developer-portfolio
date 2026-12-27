@@ -115,7 +115,7 @@ utilities stay banned (DEC-051).
 | Role | Size | Weight and treatment |
 |---|---|---|
 | Hero line 1 | `clamp(1.9rem, 1rem + 2.8vw, 3.8rem)` | 500, uppercase, tracking −0.012em |
-| Hero line 2 | `clamp(2.6rem, 0.8rem + 7vw, 8.6rem)` | 700, uppercase, `sky` on dark |
+| Hero line 2 | `clamp(2.6rem, 0.8rem + 7vw, 8.6rem)`; from 860 px `clamp(2.6rem, 0.4rem + 6.9vw, 8.6rem)` (§7.6, DEC-095) | 700, uppercase, `sky` on dark |
 | Eyebrow | `0.74rem` (hero `0.78rem`) | 600, uppercase, tracking 0.2em, preceded by a 20 × 2 px accent bar |
 | Lead | `clamp(1.05rem, 1rem + 0.35vw, 1.22rem)` | Line height 1.65, at most 54 characters wide |
 | Mode label | `0.74rem` (`0.7rem` below 640 px) | 600 |
@@ -130,6 +130,12 @@ measures them against the contrast and zoom tests.
 - **Gutter:** `max(20px, 4vw, env(safe-area-inset-left))`.
 - **Header height:** measured at runtime and exposed as `--hdr`. Anchored scrolling and
   the hero's top spacing use it, because the header's height changes when it wraps.
+- **Header and hero width (DEC-095):** `max(75rem, 86.25% + 6rem)`, centred.
+  - Up to 1280 px that is the width of the content column, so the header's controls, the
+    hero's text and the text of the sections below share one left edge.
+  - On wider screens the header and the hero grow with the page and leave 6.875% of it on
+    each side: 94 px at 1366, 132 px at 1920. The sections keep their 1200 px column.
+  - The header has this width on every route.
 - **Breakpoints:**
 
 | Width | What changes |
@@ -143,7 +149,7 @@ measures them against the contrast and zoom tests.
 | 390 px | The header is still one row |
 | 360 px | The header wraps to two rows. This is the minimum width the layout is designed for |
 
-There is no horizontal page scroll at 320, 360, 390, 768, 1024 or 1440 px, on any route.
+There is no horizontal page scroll at 320, 360, 390, 768, 1024, 1440 or 1920 px, on any route.
 
 ---
 
@@ -168,6 +174,7 @@ There is no identity lockup, no menu and no burger. This differs from the requir
     gate can measure, the class of pairing that hid one of v1's contrast failures (UX2
     records why the v2 header is opaque). Over the dark hero, where the mockup showed
     transparency, the difference is hard to see.
+- **Width.** The hero's (§5), so its controls stand on the hero text's margins (DEC-095).
 - **Skip link.** A skip link is first in the tab order.
 - **Narrow screens.** The header wraps to two rows below about 375 px rather than overflowing
   or hiding the switch (§5, V3-NAV-010).
@@ -199,6 +206,10 @@ There is no identity lockup, no menu and no burger. This differs from the requir
     outside click therefore work without JavaScript.
   - The client component adds arrow-key movement between the items.
   - Focus returns to the button on close.
+- **Position.** It opens below the header, with its right edge in line with the button's
+  (DEC-095). It used to be placed from the edge of the window and the header's one-row
+  height: on wide screens it opened to the right of the button, by 40 px at 1280 and 360 px
+  at 1920, and at 360 px, where the header wraps, on top of it.
 - **Current page.** The résumé matching the current mode is marked "· this page", and focus
   moves to it when the menu opens. Overall marks neither.
 - **Only published résumés.** A variant without a published PDF is not listed. Its item read
@@ -258,10 +269,10 @@ Each hero names the engineer, the focus and the next action (V3-CONT-003). Wordi
 | # | Section | Surface | Content |
 |---|---|---|---|
 | 1 | Hero | dark | The positioning as the eyebrow ("Software Engineer · Backend & Infrastructure", SUP-010). The name as the `h1`, over two lines. An action into the profile. The photograph, from §7.6 |
-| 2 | Profile | light | A short profile statement (**proposed**). A fact list: location, current role, employer, years in software delivery, education |
+| 2 | Profile | light | A short profile statement (DEC-097). A fact list: location, the most recent role and employer, years in software delivery, education |
 | 3 | Engineering focus | navy | Two columns, Backend and Infrastructure: what each covers, in a sentence or two each |
-| 4 | Career | white | Three chapters: 2024, the foundation; 2025, building systems; 2026, the move to the infrastructure team. Each chapter points at real experience records and never restates their dates (§8.4) |
-| 5 | Selected work | light | Backend and infrastructure side by side. The case study links to its route; overviews are not links (DEC-060) |
+| 4 | Selected work | light | Backend and infrastructure side by side. The case studies link to their routes; overviews are not links (DEC-060). Before the career since 2026-12-26 (DEC-099) |
+| 5 | Career | white | Three chapters: 2024, the foundation; 2025, building systems; 2026, the move to the infrastructure team. Each chapter points at real experience records and never restates their dates (§8.4) |
 | 6 | How I approach engineering | blue | Six practices, each traceable to a résumé line (**proposed** headline) |
 | 7 | Education & credentials | white | Degree, programme, certification, course, languages |
 | 8 | Explore further | dark | Backend, Infrastructure, All projects, Résumés |
@@ -273,18 +284,17 @@ Each hero names the engineer, the focus and the next action (V3-CONT-003). Wordi
   page and the mode page describe a discipline in the same words. The mockup's infrastructure
   column named the employer's reverse proxy, which DEC-064 keeps off the site, and the backend
   column follows the same rule so the two stay parallel.
-- **Profile.** The statement is the approved two paragraphs (OPEN-009). The mockup's third
-  paragraph, on AI tools, is not repeated here: AI-assisted practice is stated in the
-  engineering approach (SUP-014).
+- **Profile.** The statement is the three paragraphs Randi approved on 2026-12-26 (DEC-097).
+  The mockup's paragraph on AI tools is not repeated here: AI-assisted practice is stated in
+  the engineering approach (SUP-014).
 - **Career.** Each chapter lists its roles and nothing else, in the stacked layout and the
   pinned one alike (P8 kept the two to the same content, so nothing exists only when
   pinned). The mockup's desktop panel added "Not an SRE title · A delivery and
-  infrastructure role"; that line is not shown, and the Infrastructure page's Scope fact
-  says the same (§7.3). Nothing on the site calls the role SRE. Decided 2026-11-22: it stays
-  that way (DEC-066).
-- **Selected work.** The section lists the case study with a discipline, then the first three
-  Published overviews: the mockup's four rows. Five overviews have been Published since 2026-11-26
-  (OPEN-011). With fewer, the section shows fewer rows; nothing is added to fill it.
+  infrastructure role"; that line is not shown. Nothing on the site calls the role SRE
+  (DEC-098, which replaced DEC-066).
+- **Selected work.** The section lists the case studies with a discipline, then Published
+  overviews, up to the mockup's four rows. With fewer, it shows fewer rows; nothing is added
+  to fill it.
 - **Explore further.** "Seven pieces of work, by discipline" was a count typed into the copy.
   The count is now taken from what is published. "By discipline" returned in P7 with the
   projects filter.
@@ -293,8 +303,8 @@ Each hero names the engineer, the focus and the next action (V3-CONT-003). Wordi
 
 | # | Section | Surface | Content |
 |---|---|---|---|
-| 1 | Hero | dark | Eyebrow "Randi Fajar Wicaksono · Backend", headline "Behind the Application.", a description, an action into the work. No photograph |
-| 2 | Backend | light | An introduction, then four blocks: APIs & business workflows; data within applications; asynchronous integrations; debugging & release verification |
+| 1 | Hero | dark | Eyebrow "Randi Fajar Wicaksono · Backend", headline "Behind the Application.", a description, an action into the work. No photograph, so it takes about three quarters of the first screen and the next section shows below it (DEC-095) |
+| 2 | Backend | light | An introduction, then four blocks: API & business logic; application data; asynchronous systems; debugging & release verification. Each is a kind of work; the projects below it are the examples (DEC-099) |
 | 3 | Selected work | white | The backend case study and overviews |
 | 4 | Experience | light | The backend roles, with highlights tagged backend |
 | 5 | Toolkit | navy | Grouped tools: runtime and APIs, data, background work, and what is used alongside |
@@ -303,10 +313,10 @@ Each hero names the engineer, the focus and the next action (V3-CONT-003). Wordi
 
 | # | Section | Surface | Content |
 |---|---|---|---|
-| 1 | Hero | dark | Eyebrow "Randi Fajar Wicaksono · Infrastructure", headline "Beyond Deployment.", a description, an action into the work. No photograph |
-| 2 | The transition | light | From backend developer to the infrastructure team (the bridge sentence is **proposed**). Now, Before and Scope facts |
-| 3 | Infrastructure work | white | Four blocks: Jenkins; CI/CD quality, security and access; Linux & containers; AWS email-event delivery |
-| 4 | Selected work | light | The infrastructure overviews |
+| 1 | Hero | dark | Eyebrow "Randi Fajar Wicaksono · Infrastructure", headline "Beyond Deployment.", a description, an action into the work. No photograph, and as high as the Backend hero (DEC-095) |
+| 2 | The transition | light | From backend developer to the infrastructure team. The most recent role, the one before it, and what the work covered (DEC-098) |
+| 3 | Infrastructure work | white | Four blocks: cloud & build agents; CI/CD pipelines; Linux & containers; operational troubleshooting |
+| 4 | Selected work | light | The infrastructure case study, then the infrastructure overviews |
 | 5 | Tools & practices | navy | Grouped: cloud, Linux & containers, automation, backend foundation |
 
 The role is a delivery and infrastructure role. **It is never presented as SRE**, in any
@@ -324,15 +334,13 @@ differences:
   in front of hosted services and the AWS services of the email-event chain. They read as
   the infrastructure experience record does: "reverse proxies" and "AWS email-event
   delivery". A test holds the text to an approved list.
-- **Tense.** The infrastructure role is current, so its ongoing work is in the present
-  tense, as its experience record has it. The mockup used the past tense. Kept by decision on
-  2026-11-22 (DEC-069).
+- **Tense.** Every role has ended, so all of it reads in the past tense, as the mockup had it
+  (DEC-072, DEC-099).
 - **Backend experience.** The mockup listed each role on one line. Each role now shows
-  its summary, its responsibilities and contributions as two lists, and its technologies,
-  which is what FAC-EXP-001 asks of an entry.
-- **Infrastructure selected work** holds the infrastructure overviews, Published since 2026-11-26
-  (OPEN-011), because no infrastructure case study exists yet. It would be omitted if nothing in
-  it were published.
+  its summary, its responsibilities, its contributions as a second list where they add
+  something, and its technologies, which is what FAC-EXP-001 asks of an entry.
+- **Infrastructure selected work** holds the Jenkins case study (DEC-091), then the infrastructure
+  overviews. It would be omitted if nothing in it were published.
 - **Content source.** The pages' opening paragraphs and work areas are content, in
   `src/content/discipline-pages.ts`, and each work area cites the roles it restates.
   Section headings stay in the components, as elsewhere.
@@ -343,7 +351,8 @@ differences:
 - **Filter.** All, Backend or Infrastructure, each with its count. The state lives in
   `?discipline=`, so it survives Back and a reload. An unknown value falls back to All.
   Without JavaScript, every project shows.
-- **Rows.** Each row shows the title, type, disciplines and a one-line summary.
+- **Rows.** Each row shows the title, type, disciplines and a short text: a case study's
+  summary, or what Randi did on an overview's project (DEC-099).
 - **Links.**
   - A case study links to its route; an overview is not a link.
   - A project with no discipline appears only under All. The personal portfolio project is
@@ -357,7 +366,12 @@ differences:
   - A dark page hero carries the type and disciplines as an eyebrow and the title as the
     `h1`.
   - The body is on white and light surfaces.
-  - The back link returns to the projects index with its filter intact.
+  - "← Projects" at the top and "Back to Projects" at the bottom lead to the same place
+    (DEC-096). They keep the filter the visitor last used while the case study belongs to it.
+    Previous and next can lead out of the filter, and both links then lead to every project.
+- **Résumé.** The link at the bottom follows the case study's discipline and is named after it,
+  "Backend résumé" or "Infrastructure résumé". A personal or mixed case study offers "Choose a
+  résumé", which opens the header's menu (§6.3, DEC-096).
 - **Not found.** An overview slug and an unknown slug return the same not-found result
   (DEC-047). The page keeps its v2 layout for the V3 release (DEC-070).
 
@@ -374,7 +388,8 @@ differences:
   readers.
 - **The way back.** The index links "← Overall" to the selected work, as the mockup does,
   and the persistent hero now leaves a link to an anchor to the router (§6.5). The case
-  study's "← Projects" returns to the filtered view the visitor came from.
+  study's "← Projects" returns to the filtered view the visitor came from (since DEC-096,
+  while the case study belongs to that filter).
 - **Case-study sections** keep their names as headings, set as labels beside the text. The
   mockup gave each section a new headline ("Two applications, one workflow."), which the
   content does not have; writing them would be new claims. Decided 2026-11-22: the plain
@@ -395,6 +410,12 @@ There is one photograph, on the Overall hero only.
 
 - **Desktop:** it occupies the right 46% of the hero, full height, with its left edge
   masked into the background.
+- **The name stays clear of it (amended by DEC-095).** The approved mockup ran the surname
+  across that edge. On a wide screen a fifth of the surname then lay on the sky with almost
+  no contrast. Wherever the two sit side by side, the name now ends before the photograph
+  begins: the hero's text starts further left (§5), and the second line is a little smaller
+  from 860 px (§4). The line above the name keeps to the 54% beside the photograph, so with
+  enlarged browser text it wraps instead of crossing the edge. End-to-end tests measure this.
 - **Phones:** it runs full width at the top of the hero, masked downward into the dark.
 - **Loading:** it loads eagerly through `next/image` with `preload`, explicit `sizes` and
   a fixed aspect ratio, so it never shifts the layout.
@@ -440,14 +461,25 @@ The mode change uses the Web Animations API in `ModeHero`:
 | Phase | Timing |
 |---|---|
 | Exit | The current heading lines and text leave in about 220 ms, staggered by about 25 ms |
-| Swap | The new hero copy renders; the content below is the new route's server output |
+| Swap | The new hero copy renders, and the hero takes that mode's height (§7.2); the content below is the new route's server output |
 | Enter | Heading lines rise over 440–460 ms, staggered by 55–60 ms |
 | Rest | The description and action follow over 340 ms, after a 90–100 ms delay plus 35–40 ms per item |
 | Settled | About **0.75 s after the click**, within the requirements' 500–800 ms target |
 
 - **Interruptions.** A token cancels an earlier sequence, so five rapid clicks settle on
   the last choice and leave nothing half-animated (V3-NAV-006).
+  A visitor who returns to a mode before its copy has left gets that copy back at once.
+  Whenever a swap comes, it shows the copy of the page the visitor is on by then.
 - **Navigation is never delayed.** The route changes at once.
+- **Nothing jumps when the height changes (DEC-095).** The page below changes at the click and
+  takes its final place then, whichever hero is still on show.
+  - On the way to Overall the hero is full height from the click, so the new page does not
+    show under it for a moment. The text that is leaving keeps its place.
+  - On the way from Overall the old hero keeps its full height while its text leaves, and
+    covers the top of the new page.
+- **Back and Forward** bring the new copy together with the page, without the exit. The
+  browser returns to a scroll position it measured under that mode's own hero, so that hero
+  has to be there from the first moment (DEC-095).
 
 ### 8.3 Pointer light
 
@@ -530,6 +562,9 @@ tabs for phones were not built; on a phone the stacked chapters are a short scro
 - The photograph sits at the top of the hero (§7.6).
 - The career is stacked.
 - Sections are a single column.
+
+At every width, a span of dates such as "Aug 2026 – Nov 2026" stays on one line wherever its
+column can hold it.
 
 ---
 

@@ -12,11 +12,11 @@ import { StatusBadge } from "@/components/ui/status-badge";
 import { TechnologyTag } from "@/components/ui/technology-tag";
 import {
   getAdjacentPublishedProjects,
-  getDefaultResume,
   getPublishedContactChannels,
   getPublishedMediaAsset,
   getPublishedProjectBySlug,
   getPublishedProjects,
+  getResumeForProject,
   getTechnologyNames,
 } from "@/domain/content/selectors";
 import { buildProjectMetadata } from "@/domain/metadata/build-metadata";
@@ -70,7 +70,7 @@ export default async function ProjectDetailPage({ params }: { params: Promise<{ 
 
   const technologies = getTechnologyNames(project.technologyIds);
   const { previous, next } = getAdjacentPublishedProjects(slug);
-  const resume = getDefaultResume();
+  const disciplines = project.disciplines ?? [];
   const [contact] = getPublishedContactChannels();
   const [firstMediaId] = project.mediaAssetIds ?? [];
   const visual = getPublishedMediaAsset(firstMediaId);
@@ -88,7 +88,8 @@ export default async function ProjectDetailPage({ params }: { params: Promise<{ 
        *
        * Dark, as every V3 page hero is (UX3 7.5): this is the page's opening
        * statement. The eyebrow carries the disciplines and the type, and the
-       * back link returns to the projects index with its filter intact.
+       * back link returns to the projects index, filtered as the visitor left
+       * it while this case study belongs to that filter (DEC-096).
        *
        * What is deliberately NOT here: the problem and the outcome. PRD 34 asks
        * for both "in one or two sentences", and no such field exists — the
@@ -104,13 +105,18 @@ export default async function ProjectDetailPage({ params }: { params: Promise<{ 
        */}
       <Section surface="dark" className="pb-12">
         <header className="flex flex-col gap-6">
-          <ProjectsBackLink className="w-fit text-meta font-semibold text-text-secondary hover:text-accent" />
+          <ProjectsBackLink
+            disciplines={disciplines}
+            className="w-fit text-meta font-semibold text-text-secondary hover:text-accent"
+          >
+            <span aria-hidden="true">←</span> Projects
+          </ProjectsBackLink>
 
           {/* UX 9.2: role and status appear near the top, not buried. */}
           <div className="flex flex-wrap items-center gap-3">
             <span className="text-kicker font-semibold text-text-secondary uppercase">
               {[
-                ...(project.disciplines ?? []).map((discipline) => DISCIPLINE_LABELS[discipline]),
+                ...disciplines.map((discipline) => DISCIPLINE_LABELS[discipline]),
                 PROJECT_TYPE_LABEL[project.projectType],
                 ...(project.period ? [project.period] : []),
               ].join(" · ")}
@@ -246,7 +252,8 @@ export default async function ProjectDetailPage({ params }: { params: Promise<{ 
           <ProjectNavigation
             previous={previous}
             next={next}
-            resumeHref={resume?.publicPath ?? null}
+            disciplines={disciplines}
+            resume={getResumeForProject(project)}
             contactHref={contact?.publicLink ?? null}
           />
         </div>

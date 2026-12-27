@@ -29,7 +29,7 @@ Two facts govern everything below.
 npm run validate:content
 ```
 
-Must exit 0. Enforces the fifteen cross-record rules: unique ids and slugs,
+Must exit 0. Enforces the cross-record rules: unique ids and slugs,
 valid references, at most one active Resume per variant, no Published private or restricted
 content, complete Published projects, featured projects Published, unique
 featured priorities, Production requiring confirmation, safe URLs, PDF resume

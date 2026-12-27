@@ -157,6 +157,59 @@ test.describe("Resume (FAC-RESUME-002)", () => {
 });
 
 /**
+ * The résumé at the foot of a case study (UX3 7.5, DEC-096). The infrastructure
+ * case study used to offer the backend résumé, as every case study did.
+ */
+test.describe("A case study's résumé (DEC-096)", () => {
+  const related = (page: import("@playwright/test").Page) =>
+    page.getByRole("navigation", { name: "Related project navigation" });
+
+  for (const { slug, label, path } of [
+    {
+      slug: "jury-process-management-integration",
+      label: "Backend résumé",
+      path: "/resume/backend.pdf",
+    },
+    {
+      slug: "jenkins-ci-cd-migration-and-agent-modernization",
+      label: "Infrastructure résumé",
+      path: "/resume/infrastructure.pdf",
+    },
+  ]) {
+    test(`${slug} offers the ${label}`, async ({ page, request }) => {
+      await page.goto(`/projects/${slug}`);
+      const link = related(page).getByRole("link", { name: /résumé/i });
+
+      await expect(link).toHaveText(`${label} (opens in a new tab)`);
+      await expect(link).toHaveAttribute("href", path);
+      await expect(link).toHaveAttribute("target", "_blank");
+
+      const response = await request.get(path);
+      expect(response.status()).toBe(200);
+      expect(response.headers()["content-type"]).toContain("pdf");
+    });
+  }
+
+  test("the personal one opens the header's menu, and Escape returns to its button", async ({
+    page,
+  }) => {
+    await page.goto("/projects/personal-developer-portfolio");
+    await page.waitForLoadState("networkidle");
+    const button = related(page).getByRole("button", { name: "Choose a résumé" });
+    const menu = page.locator("#resume-menu");
+
+    await button.click();
+    await expect(menu).toBeInViewport();
+    await expect(menu.getByRole("link")).toHaveCount(2);
+    await expect(menu.getByRole("link").first()).toBeFocused();
+
+    await page.keyboard.press("Escape");
+    await expect(menu).toBeHidden();
+    await expect(button).toBeFocused();
+  });
+});
+
+/**
  * The filter (UX3 7.4). Its state is the address, so it is checked where only
  * a browser can: across a reload, Back from a case study, the case study's own
  * back link, and with JavaScript off.
@@ -203,6 +256,30 @@ test.describe("Projects filter (UX3 7.4, 7.5)", () => {
     // The case study's own back link, in the page — not the footer's Projects.
     await page.getByRole("main").getByRole("link", { name: "Projects", exact: true }).click();
     await expect(page).toHaveURL(/\/projects\?discipline=backend$/);
+  });
+
+  test("a case study's two links back agree, and drop a filter it is outside (DEC-096)", async ({
+    page,
+  }) => {
+    const main = page.getByRole("main");
+    const top = main.getByRole("link", { name: "Projects", exact: true });
+    const bottom = main.getByRole("link", { name: "Back to Projects" });
+
+    await page.goto("/projects?discipline=infrastructure");
+    await page.waitForLoadState("networkidle");
+    await page.getByRole("link", { name: /^Read the case study: Jenkins/ }).click();
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(/^Jenkins/);
+    await expect(top).toHaveAttribute("href", "/projects?discipline=infrastructure");
+    await expect(bottom).toHaveAttribute("href", "/projects?discipline=infrastructure");
+
+    // Its neighbour is a backend case study, outside the filter.
+    await main.getByRole("link", { name: /Jury Process Management Integration/ }).click();
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(/^Jury/);
+    await expect(top).toHaveAttribute("href", "/projects");
+    await expect(bottom).toHaveAttribute("href", "/projects");
+
+    await bottom.click();
+    await expect(list(page).getByRole("heading", { level: 3 })).toHaveCount(allRowCount);
   });
 
   test("the index's way back lands on the selected work, not the top", async ({ page }) => {

@@ -48,8 +48,11 @@ export function Header() {
       {/*
        * Wraps to two rows below about 375 px instead of overflowing (UX3 5):
        * the mode switch is never hidden behind a menu (V3-NAV-010).
+       *
+       * As wide as the hero, so the controls stand on the hero text's margins
+       * (DEC-095). The Résumé menu is placed from the same width.
        */}
-      <div className="mx-auto flex min-h-(--spacing-header) max-w-(--spacing-content) flex-wrap items-center justify-between gap-x-4 gap-y-2 px-5 py-2 sm:px-8 lg:px-12">
+      <div className="mx-auto flex min-h-(--spacing-header) max-w-(--spacing-hero) flex-wrap items-center justify-between gap-x-4 gap-y-2 px-5 py-2 sm:px-8 lg:px-12">
         <ModeSwitch />
         <ResumeMenu items={resumes} />
       </div>

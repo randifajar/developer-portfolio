@@ -3,6 +3,8 @@ import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import ProjectsPage from "@/app/projects/page";
 import { ProjectsBackLink } from "@/components/project/project-filter";
+import { ProjectNavigation } from "@/components/project/project-navigation";
+import type { Discipline } from "@/domain/content/types";
 
 /**
  * The projects page and its filter (UX3 7.4, 7.5), against the real content.
@@ -47,10 +49,11 @@ describe("the projects page (UX3 7.4)", () => {
   it("lists the published case studies, linked, then the published overviews, and nothing Draft", () => {
     render(<ProjectsPage />);
 
+    // The professional case studies first, then the portfolio's own (DEC-099).
     expect(rowTitles()).toEqual([
-      "Personal Developer Portfolio",
       "Jury Process Management Integration",
       "Jenkins CI/CD Migration and Agent Modernization",
+      "Personal Developer Portfolio",
       "Notification Hub and AWS Email Events",
       "Configurable Data Tables and Export Workflows",
       "Notification and Document Service Integrations",
@@ -150,18 +153,46 @@ describe("the projects filter (UX3 7.4)", () => {
   });
 });
 
-describe("the case study's back link (UX3 7.5)", () => {
-  it("returns to the filtered view the visitor last saw", async () => {
+describe("a case study's links back to the index (UX3 7.5, DEC-096)", () => {
+  /** Where the two links lead on a case study, for a visitor who last filtered the index. */
+  async function linksAfterFiltering(filter: RegExp, disciplines: readonly Discipline[]) {
     const user = userEvent.setup();
     const { unmount } = render(<ProjectsPage />);
-
-    await user.click(screen.getByRole("button", { name: /^Backend/ }));
+    await user.click(screen.getByRole("button", { name: filter }));
     unmount();
-    render(<ProjectsBackLink />);
 
-    expect(screen.getByRole("link", { name: /projects/i })).toHaveAttribute(
-      "href",
-      "/projects?discipline=backend",
+    render(
+      <>
+        <ProjectsBackLink disciplines={disciplines}>Projects</ProjectsBackLink>
+        <ProjectNavigation
+          previous={null}
+          next={null}
+          disciplines={disciplines}
+          resume={null}
+          contactHref={null}
+        />
+      </>,
     );
+    return ["Projects", "Back to Projects"].map((name) =>
+      screen.getByRole("link", { name }).getAttribute("href"),
+    );
+  }
+
+  it("keep the filter while the case study belongs to it", async () => {
+    expect(await linksAfterFiltering(/^Backend/, ["backend"])).toEqual([
+      "/projects?discipline=backend",
+      "/projects?discipline=backend",
+    ]);
+  });
+
+  it.each([
+    { kind: "one from the other discipline", disciplines: ["infrastructure"] as const },
+    { kind: "a personal one", disciplines: [] },
+  ])("lead to every project from $kind", async ({ disciplines }) => {
+    expect(await linksAfterFiltering(/^Backend/, disciplines)).toEqual(["/projects", "/projects"]);
+  });
+
+  it("lead to every project when the index was not filtered", async () => {
+    expect(await linksAfterFiltering(/^All/, ["backend"])).toEqual(["/projects", "/projects"]);
   });
 });

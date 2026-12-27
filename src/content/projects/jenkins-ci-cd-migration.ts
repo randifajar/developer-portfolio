@@ -248,10 +248,10 @@ export const jenkinsCiCdMigration = defineProject({
 
   confidentialityClass: "sanitized",
 
-  // Third, behind the portfolio and the jury integration (DEC-091): on Overall
-  // it takes the row its overview had.
+  // Second, behind the jury integration (DEC-099): on Overall it takes the row
+  // its overview had (DEC-091).
   featured: true,
-  featuredPriority: 3,
+  featuredPriority: 2,
   publicationStatus: "published",
   updatedAt: "2026-12-21",
 });

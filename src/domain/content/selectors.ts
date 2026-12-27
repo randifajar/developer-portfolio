@@ -376,6 +376,21 @@ export function getPublishedResumes(): readonly Resume[] {
 }
 
 /**
+ * The résumé a case study offers (DEC-096): its discipline's, when it has
+ * exactly one. A personal or mixed case study has no résumé of its own, so it
+ * is "any": the page lets the visitor choose instead of guessing a role. Null
+ * when no résumé is Published (FAC-RESUME-003).
+ */
+export function getResumeForProject(
+  project: Pick<ProjectCaseStudy, "disciplines">,
+): Resume | "any" | null {
+  const [only, ...others] = project.disciplines ?? [];
+  const own = only && others.length === 0 ? getPublishedResumeFor(only) : null;
+
+  return own ?? (getPublishedResumes().length > 0 ? "any" : null);
+}
+
+/**
  * The disciplines that have a Published résumé, in discipline order. Wording
  * that names the available résumés is derived from this rather than written
  * into the copy (DEC-074), so publishing the second variant (DEC-073) changes

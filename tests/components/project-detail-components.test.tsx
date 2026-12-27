@@ -1,4 +1,5 @@
 import { render, screen, within } from "@testing-library/react";
+import type { ComponentProps } from "react";
 import { describe, expect, it } from "vitest";
 import { ProjectNavigation } from "@/components/project/project-navigation";
 import { ProjectResponsibility } from "@/components/project/project-responsibility";
@@ -139,9 +140,22 @@ function projectStub(slug: string, title: string): ProjectCaseStudy {
   return { slug, title } as unknown as ProjectCaseStudy;
 }
 
+function renderNavigation(props: Partial<ComponentProps<typeof ProjectNavigation>> = {}) {
+  render(
+    <ProjectNavigation
+      previous={null}
+      next={null}
+      disciplines={[]}
+      resume={null}
+      contactHref={null}
+      {...props}
+    />,
+  );
+}
+
 describe("ProjectNavigation", () => {
   it("always offers a way back to the index", () => {
-    render(<ProjectNavigation previous={null} next={null} resumeHref={null} contactHref={null} />);
+    renderNavigation();
 
     expect(screen.getByRole("link", { name: /back to projects/i })).toHaveAttribute(
       "href",
@@ -150,21 +164,14 @@ describe("ProjectNavigation", () => {
   });
 
   it("renders no neighbour links when there are no neighbours", () => {
-    render(<ProjectNavigation previous={null} next={null} resumeHref={null} contactHref={null} />);
+    renderNavigation();
 
     expect(screen.queryByText(/previous project/i)).not.toBeInTheDocument();
     expect(screen.queryByText(/next project/i)).not.toBeInTheDocument();
   });
 
   it("links a previous neighbour to its slug", () => {
-    render(
-      <ProjectNavigation
-        previous={projectStub("earlier", "Earlier Project")}
-        next={null}
-        resumeHref={null}
-        contactHref={null}
-      />,
-    );
+    renderNavigation({ previous: projectStub("earlier", "Earlier Project") });
 
     expect(screen.getByRole("link", { name: /earlier project/i })).toHaveAttribute(
       "href",
@@ -174,14 +181,7 @@ describe("ProjectNavigation", () => {
   });
 
   it("links a next neighbour to its slug", () => {
-    render(
-      <ProjectNavigation
-        previous={null}
-        next={projectStub("later", "Later Project")}
-        resumeHref={null}
-        contactHref={null}
-      />,
-    );
+    renderNavigation({ next: projectStub("later", "Later Project") });
 
     expect(screen.getByRole("link", { name: /later project/i })).toHaveAttribute(
       "href",
@@ -190,25 +190,36 @@ describe("ProjectNavigation", () => {
     expect(screen.queryByText(/previous project/i)).not.toBeInTheDocument();
   });
 
-  it("offers no Resume action when none is active (FAC-RESUME-003)", () => {
-    render(<ProjectNavigation previous={null} next={null} resumeHref={null} contactHref={null} />);
+  it("offers no résumé when none is Published (FAC-RESUME-003)", () => {
+    renderNavigation({ resume: null });
 
-    expect(screen.queryByRole("link", { name: /resume/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: /résumé/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /résumé/i })).not.toBeInTheDocument();
   });
 
-  it("offers the Resume when one is active", () => {
-    render(
-      <ProjectNavigation previous={null} next={null} resumeHref="/resume.pdf" contactHref={null} />,
-    );
+  it("names the résumé it links to (DEC-096)", () => {
+    renderNavigation({
+      resume: { variant: "infrastructure", publicPath: "/resume/infrastructure.pdf" },
+    });
 
-    expect(screen.getByRole("link", { name: /view resume/i })).toHaveAttribute(
+    expect(screen.getByRole("link", { name: /^Infrastructure résumé/ })).toHaveAttribute(
       "href",
-      "/resume.pdf",
+      "/resume/infrastructure.pdf",
     );
+  });
+
+  it("opens the header's Résumé menu when no single résumé fits (DEC-096)", () => {
+    renderNavigation({ resume: "any" });
+
+    expect(screen.getByRole("button", { name: "Choose a résumé" })).toHaveAttribute(
+      "popovertarget",
+      "resume-menu",
+    );
+    expect(screen.queryByRole("link", { name: /résumé/i })).not.toBeInTheDocument();
   });
 
   it("falls back to the footer's contact section when no channel is Published", () => {
-    render(<ProjectNavigation previous={null} next={null} resumeHref={null} contactHref={null} />);
+    renderNavigation();
 
     expect(screen.getByRole("link", { name: /^contact$/i })).toHaveAttribute(
       "href",
@@ -217,14 +228,7 @@ describe("ProjectNavigation", () => {
   });
 
   it("uses the Published contact channel when there is one", () => {
-    render(
-      <ProjectNavigation
-        previous={null}
-        next={null}
-        resumeHref={null}
-        contactHref="mailto:person@example.com"
-      />,
-    );
+    renderNavigation({ contactHref: "mailto:person@example.com" });
 
     expect(screen.getByRole("link", { name: /^contact$/i })).toHaveAttribute(
       "href",
@@ -233,7 +237,7 @@ describe("ProjectNavigation", () => {
   });
 
   it("labels itself so the landmark is distinguishable", () => {
-    render(<ProjectNavigation previous={null} next={null} resumeHref={null} contactHref={null} />);
+    renderNavigation();
 
     expect(screen.getByRole("navigation", { name: /related project/i })).toBeVisible();
   });

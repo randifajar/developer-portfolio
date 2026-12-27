@@ -19,10 +19,11 @@ import { expect, test } from "@playwright/test";
  */
 
 /**
- * PRD 64's six widths, plus 320 — the narrowest the project supports — and
- * 360, where the V3 header wraps to two rows (UX3 5).
+ * PRD 64's six widths, plus 320 — the narrowest the project supports — 360,
+ * where the V3 header wraps to two rows (UX3 5), and 1920, where the header and
+ * the hero are wider than the content below them (DEC-095).
  */
-const WIDTHS = [320, 360, 375, 390, 768, 1024, 1280, 1440] as const;
+const WIDTHS = [320, 360, 375, 390, 768, 1024, 1280, 1440, 1920] as const;
 
 const ROUTES = [
   { name: "Home", path: "/" },
@@ -70,6 +71,62 @@ for (const route of ROUTES) {
     }
 
     expect(offenders, `\n${offenders.join("\n")}\n`).toEqual([]);
+  });
+}
+
+/**
+ * Dates stay in one piece (UX3 9).
+ *
+ * At the end of a line they came apart, "Aug" on one line and "2026 – Nov 2026"
+ * on the next, on wide screens and on phones. Nothing overflowed, so the test
+ * above had no reason to complain.
+ *
+ * Each route names one of its dates, so that a check that finds none fails.
+ */
+const DATED_ROUTES = [
+  { name: "Home", path: "/", date: "Sep 2018 – May 2023" },
+  { name: "Backend", path: "/backend", date: "Apr 2025 – Jul 2026" },
+  { name: "Infrastructure", path: "/infrastructure", date: "Aug 2026 – Nov 2026" },
+] as const;
+
+for (const route of DATED_ROUTES) {
+  test(`${route.name} keeps its dates on one line`, async ({ page }) => {
+    for (const width of [360, 390, 1280, 1920]) {
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto(route.path);
+      await page.evaluate(() => document.fonts.ready);
+
+      const dates = await page.evaluate(() => {
+        const pattern = /[A-Z][a-z]{2} \d{4} – (?:[A-Z][a-z]{2} \d{4}|Present)/g;
+        const walker = document.createTreeWalker(
+          document.querySelector("main")!,
+          NodeFilter.SHOW_TEXT,
+        );
+        const found: { text: string; lines: number }[] = [];
+
+        while (walker.nextNode()) {
+          const node = walker.currentNode as Text;
+
+          for (const match of node.data.matchAll(pattern)) {
+            const range = document.createRange();
+            range.setStart(node, match.index);
+            range.setEnd(node, match.index + match[0].length);
+
+            // One rectangle or more for every line the text is on.
+            const tops = [...range.getClientRects()].map((rect) => Math.round(rect.top));
+            found.push({ text: match[0], lines: new Set(tops).size });
+          }
+        }
+
+        return found;
+      });
+
+      expect(dates.map((date) => date.text)).toContain(route.date);
+      expect(
+        dates.filter((date) => date.lines !== 1),
+        `at ${width}px`,
+      ).toEqual([]);
+    }
   });
 }
 

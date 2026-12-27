@@ -32,6 +32,11 @@ const BASE_CLASSES =
   "inline-flex items-center justify-center gap-2 rounded-(--radius-button) " +
   "px-5 py-3 min-h-11 text-body font-medium transition-colors";
 
+/** The classes of a control that looks like the others, for one that is not a ButtonLink. */
+export function buttonClassName(variant: ButtonVariant, className?: string) {
+  return [BASE_CLASSES, VARIANT_CLASSES[variant], className].filter(Boolean).join(" ");
+}
+
 /**
  * A link styled as a button.
  *
@@ -51,7 +56,7 @@ export function ButtonLink({
   accessibleLabel,
   className,
 }: ButtonLinkProps) {
-  const classes = [BASE_CLASSES, VARIANT_CLASSES[variant], className].filter(Boolean).join(" ");
+  const classes = buttonClassName(variant, className);
 
   if (external) {
     return (

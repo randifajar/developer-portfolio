@@ -36,9 +36,15 @@ import { defineExperience } from "@/domain/content/define";
  * description from the V3.1 mockup he approved.
  *
  * 2026-11-27 (DEC-072). The AI Delivery Engineer role ended on 27 November
- * 2026. No role is current any more: Zettabyte is the most recent employer, the
- * role's summary moved to the past tense, and its responsibilities stay résumé
- * bullets like the earlier roles'. Nothing was added about what comes next.
+ * 2026. No role is current any more: Zettabyte is the most recent employer, and
+ * the role's summary moved to the past tense. Nothing was added about what
+ * comes next.
+ *
+ * 2026-12-26 (DEC-099). Every role has ended, so every responsibility reads in
+ * the past tense; only the verbs changed. Points a role made twice are stated
+ * once: the Backend Developer role lost the two responsibilities its
+ * contributions repeat, and the contract role and the internship lost their
+ * contributions, which repeated the responsibilities and the summary.
  *
  * 2026-11-19 (V3 plan, P2). The company is spelled "Zettabyte Pte Ltd", Randi's
  * choice and the spelling of his infrastructure résumé (DEC-063); the site said
@@ -68,9 +74,9 @@ export const experience = [
       "troubleshooting behind reliable releases.",
 
     responsibilities: [
-      "Maintain and standardize Jenkins CI/CD pipelines across multiple repositories, incorporating security and quality checks, branch-based deployment workflows, and role-based access controls for staging, pre-production, and production environments.",
-      "Support Linux-hosted Docker Compose services behind reverse proxies, investigating TLS routing, environment variables, duplicate containers, failed deployments, and service connectivity.",
-      "Troubleshoot AWS email-event delivery, dead-letter routing, cloud-region mismatches, and application configuration issues across environments.",
+      "Maintained and standardized Jenkins CI/CD pipelines across multiple repositories, incorporating security and quality checks, branch-based deployment workflows, and role-based access controls for staging, pre-production, and production environments.",
+      "Supported Linux-hosted Docker Compose services behind reverse proxies, investigating TLS routing, environment variables, duplicate containers, failed deployments, and service connectivity.",
+      "Troubleshot AWS email-event delivery, dead-letter routing, cloud-region mismatches, and application configuration issues across environments.",
     ],
 
     // The second sentence is Randi's wording of 2026-11-30 (DEC-087): he took
@@ -114,11 +120,9 @@ export const experience = [
       "August 2026 I moved to the infrastructure team as an AI Delivery Engineer.",
 
     responsibilities: [
-      "Develop and maintain Node.js and GraphQL backend services and MongoDB data-processing flows for academic and administrative applications.",
-      "Design GraphQL queries and reusable MongoDB aggregation pipelines for configurable data views, filtering, sorting, pagination, processing, and export workflows.",
-      "Integrate email, notification, Excel export, PDF generation, and document-processing services, including background jobs.",
-      "Diagnose database connectivity, CORS, query-performance, memory, build, background-job, and environment-configuration issues across development, staging, pre-production, and production.",
-      "Analyze requirements and existing application flows, coordinate changes across repositories, assess regression risks, collaborate with engineering and product teams, and validate final changes.",
+      "Developed and maintained Node.js and GraphQL backend services and MongoDB data-processing flows for academic and administrative applications.",
+      "Diagnosed database connectivity, CORS, query-performance, memory, build, background-job, and environment-configuration issues across development, staging, pre-production, and production.",
+      "Analyzed requirements and existing application flows, coordinated changes across repositories, assessed regression risks, collaborated with engineering and product teams, and validated final changes.",
     ],
 
     contributions: [
@@ -163,15 +167,10 @@ export const experience = [
       "frontend and QA before progressing to a full-time Backend Developer role.",
 
     responsibilities: [
-      "Implement backend features and bug fixes for academic workflows.",
-      "Maintain APIs, database queries, and backend business logic.",
-      "Investigate application and cross-application integration issues.",
-      "Collaborate with frontend and QA during implementation and verification.",
-    ],
-
-    contributions: [
-      "Delivered backend feature and bug-fix work using Node.js, GraphQL, MongoDB, and JavaScript.",
-      "Investigated integration issues and supported verification with frontend and QA before progressing to the full-time Backend Developer role.",
+      "Implemented backend features and bug fixes for academic workflows.",
+      "Maintained APIs, database queries, and backend business logic.",
+      "Investigated application and cross-application integration issues.",
+      "Collaborated with frontend and QA during implementation and verification.",
     ],
 
     technologyIds: [
@@ -207,14 +206,10 @@ export const experience = [
       "The internship progressed into a contract Backend Developer role.",
 
     responsibilities: [
-      "Support backend feature development using JavaScript and Node.js.",
-      "Work with APIs and MongoDB database operations.",
-      "Assist with testing and bug fixing.",
-      "Learn and follow the existing backend application flows and development practices.",
-    ],
-
-    contributions: [
-      "Contributed to backend features, API work, database operations, testing, and bug fixes before progressing to a contract Backend Developer role.",
+      "Supported backend feature development using JavaScript and Node.js.",
+      "Worked with APIs and MongoDB database operations.",
+      "Assisted with testing and bug fixing.",
+      "Learned and followed the existing backend application flows and development practices.",
     ],
 
     technologyIds: ["skill-nodejs", "skill-mongodb", "skill-rest-apis", "skill-git"],
