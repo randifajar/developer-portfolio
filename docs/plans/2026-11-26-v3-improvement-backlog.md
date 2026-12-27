@@ -5,7 +5,7 @@
 | Field | Value |
 |---|---|
 | Date | 2026-11-26 |
-| Status | **In progress.** Randi's answers of 2026-11-27 are in section 1.1, and items move to section 4 as they land |
+| Status | **Done.** Every item in section 2 is closed, the last one live since 2026-12-23 (#216). Randi's answers of 2026-11-27 are in section 1.1, and section 4 lists what landed |
 | Source | Randi's decisions of 2026-11-26 on what was left open after V3, numbered here as he numbered them (decisions 1 to 12) |
 | Scope | Improve V3, not redesign it. The architecture, the Cinematic Blue Editorial design system, the content-governance and confidentiality rules, the accessibility requirements, the security controls, and the release discipline all stay as they are |
 | Delivery | One focused pull request per item into `staging`, each gated in full and merged only with Randi's approval. Nothing reaches `production` except through a promotion he approves |
@@ -699,3 +699,7 @@ item and are recorded there. Two concern the whole backlog:
 - **#216.** The promotion of 2026-12-23 took both résumés live (item 12), with the accessibility
   scan of every case study (#214) and the record of #212. The release audit records how it was
   gated and verified. Its own record stays on `staging` until the next real change (section 1.4).
+- **#226.** The promotion of 2026-12-27 took the V3 refinement live, with the record of #216. The
+  refinement is not one of these items: its plan is `2026-12-26-v3-refinement-plan.md`. The
+  release audit records how it was gated and verified. Its own record stays on `staging` until the
+  next real change (section 1.4).
