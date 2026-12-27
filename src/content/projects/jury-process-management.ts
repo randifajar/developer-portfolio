@@ -261,11 +261,10 @@ export const juryProcessManagement = defineProject({
 
   confidentialityClass: "sanitized",
 
-  // Featured second, behind the existing priority 1. Two Published projects
-  // render two balanced cards on the homepage (FAC-HOME-004), and TD 9.4
-  // requires a featured project to be Published — both now hold.
+  // First: the professional case studies come before the portfolio's own
+  // (DEC-099). TD 9.4 requires a featured project to be Published.
   featured: true,
-  featuredPriority: 2,
+  featuredPriority: 1,
   publicationStatus: "published",
   updatedAt: "2026-08-09",
 });

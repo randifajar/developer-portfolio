@@ -6,7 +6,7 @@
 |---|---|
 | Date | 2026-12-26 |
 | Status | **In progress.** Section 2 shows where each pull request stands |
-| Source | A review of the live site, checked against the repository and in a browser on 2026-12-26, and Randi's answers of the same day (DEC-095 to DEC-099) |
+| Source | A review of the live site, checked against the repository and in a browser on 2026-12-26, and Randi's answers of the same day (DEC-095 to DEC-099) and the next (DEC-100) |
 | Scope | Refine V3, not redesign it. The three modes, the design system, the routes, the résumé addresses, the content-governance and confidentiality rules, and the release gate stay as they are |
 | Delivery | Four pull requests into `staging`, each gated in full and merged only with Randi's approval. Then one promotion, after his Staging Preview review and with its own approval |
 
@@ -49,9 +49,9 @@ pull request 1:
 | Order | Contents | State |
 |---|---|---|
 | 1 | Hero layout, header alignment, Résumé menu position | Merged into `staging` on 2026-12-26 (#218), with a second correction to the hero's text the same day (#219) |
-| 2 | Résumé and back links on case studies | In review |
-| 3 | Text of the Overall, Backend, Infrastructure and Projects pages | Next |
-| 4 | The portfolio's own case study | Planned |
+| 2 | Résumé and back links on case studies | Merged into `staging` on 2026-12-26 (#220) |
+| 3 | Text of the Overall, Backend, Infrastructure and Projects pages | In review |
+| 4 | The portfolio's own case study | Next |
 
 ---
 

@@ -49,10 +49,11 @@ describe("the projects page (UX3 7.4)", () => {
   it("lists the published case studies, linked, then the published overviews, and nothing Draft", () => {
     render(<ProjectsPage />);
 
+    // The professional case studies first, then the portfolio's own (DEC-099).
     expect(rowTitles()).toEqual([
-      "Personal Developer Portfolio",
       "Jury Process Management Integration",
       "Jenkins CI/CD Migration and Agent Modernization",
+      "Personal Developer Portfolio",
       "Notification Hub and AWS Email Events",
       "Configurable Data Tables and Export Workflows",
       "Notification and Document Service Integrations",

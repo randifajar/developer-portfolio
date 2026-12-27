@@ -321,9 +321,15 @@ test.describe("Overall page (UX3 7.1)", () => {
   });
 
   test("the case study row leads to its case study", async ({ page }) => {
-    await page
-      .getByRole("link", { name: "Read the case study: Jury Process Management Integration" })
-      .click();
+    const link = page.getByRole("link", {
+      name: "Read the case study: Jury Process Management Integration",
+    });
+
+    // Scrolled to first, so that the click does not land while the section is
+    // still rising and miss this 44 px link by its edge. The test of the
+    // Backend experience, in mode-pages.spec.ts, has the details.
+    await link.scrollIntoViewIfNeeded();
+    await link.click();
 
     await expect(page).toHaveURL(/\/projects\/jury-process-management-integration$/);
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(

@@ -31,8 +31,8 @@ const APPROVED_SECTIONS = [
   ["Randi Fajar Wicaksono", "dark"],
   ["Profile", "light"],
   ["Two disciplines, one way of working.", "navy"],
-  ["Three chapters, one direction.", "white"],
   ["Backend and infrastructure, side by side.", "light"],
+  ["Three chapters, one direction.", "white"],
   ["Understand it, change it carefully, prove it works.", "blue"],
   ["Education & credentials", "white"],
   ["Explore further", "dark"],
@@ -86,14 +86,27 @@ describe("Overall content (UX3 7.1)", () => {
     const facts = within(screen.getByRole("region", { name: "Profile" }));
 
     expect(facts.getByText("Sleman, Yogyakarta, Indonesia")).toBeVisible();
-    // The role ended on 27 November 2026, so it is the most recent, never the
-    // current one (DEC-072).
+    // The role ended on 27 November 2026, so it and its employer are the most
+    // recent, never the current ones (DEC-072).
     expect(facts.getByText("Most recent role")).toBeVisible();
-    expect(facts.queryByText("Current role")).toBeNull();
+    expect(facts.getByText("Most recent employer")).toBeVisible();
+    expect(facts.queryByText(/^current/i)).toBeNull();
     expect(facts.getByText("AI Delivery Engineer, Infrastructure Team")).toBeVisible();
     expect(facts.getByText("Zettabyte Pte Ltd")).toBeVisible();
     expect(facts.getByText(/^\d+\+ years? in software delivery$/)).toBeVisible();
     expect(facts.getByText("Bachelor of Informatics")).toBeVisible();
+  });
+
+  it("opens the profile with the approved line, its hyphenated word unbroken", () => {
+    renderOverall();
+    const profile = within(screen.getByRole("region", { name: "Profile" }));
+    const word = profile.getByText("hands-on");
+
+    expect(word).toHaveClass("whitespace-nowrap");
+    expect(word.parentElement?.textContent).toBe(
+      "I'm a software engineer with a backend foundation and hands-on experience in " +
+        "infrastructure and software delivery.",
+    );
   });
 
   it("tells the career in three chapters, each role with its own dates (DEC-020)", () => {

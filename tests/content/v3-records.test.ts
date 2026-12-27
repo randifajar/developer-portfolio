@@ -228,8 +228,18 @@ describe("the real V3 content", () => {
     expect(getPublishedToolkit("infrastructure")).toHaveLength(4);
   });
 
-  it("carries the approved profile statement (OPEN-009)", () => {
-    expect(getPublishedProfile()?.statement).toMatch(/^I began my engineering career/);
+  it("carries the approved profile statement (DEC-097), and nothing about the present", () => {
+    const statement = getPublishedProfile()?.statement;
+
+    expect(statement?.split("\n\n")).toEqual([
+      "I'm a software engineer with a backend foundation and hands-on experience in " +
+        "infrastructure and software delivery.",
+      "My work spans application development, data processing, system integrations, CI/CD " +
+        "automation, cloud environments, and operational troubleshooting.",
+      "I started as a backend intern at Zettabyte Pte Ltd in July 2024, moved through contract " +
+        "and full-time backend roles, and worked on the infrastructure team from August to " +
+        "November 2026.",
+    ]);
   });
 
   /**

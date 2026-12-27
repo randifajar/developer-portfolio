@@ -56,9 +56,9 @@ export function BackendWorkSection() {
  * Experience — the backend roles, current first (UX3 7.2; FAC-EXP-001).
  *
  * Each role shows what FAC-EXP-001 asks of an entry: the position, the exact
- * dates at month precision (DEC-020), the summary, the responsibilities and
- * contributions as two separate lists, and the technologies. The company is
- * named once, in the heading, when every role shares it.
+ * dates at month precision (DEC-020), the summary, the responsibilities, the
+ * contributions as a separate list where there are any, and the technologies.
+ * The company is named once, in the heading, when every role shares it.
  *
  * When the latest role is not a backend one, a closing line says so and links
  * to its page, so the list does not read as if backend work were the latest.
@@ -126,12 +126,18 @@ export function BackendExperienceSection() {
                       </p>
                     </div>
 
-                    <div className="grid gap-6 min-[760px]:grid-cols-2">
-                      <RoleList heading="Responsibilities" items={role.responsibilities} />
-                      {role.contributions && role.contributions.length > 0 ? (
+                    {role.contributions && role.contributions.length > 0 ? (
+                      <div className="grid gap-6 min-[760px]:grid-cols-2">
+                        <RoleList heading="Responsibilities" items={role.responsibilities} />
                         <RoleList heading="Contributions" items={role.contributions} />
-                      ) : null}
-                    </div>
+                      </div>
+                    ) : (
+                      <RoleList
+                        heading="Responsibilities"
+                        items={role.responsibilities}
+                        inTwoColumns
+                      />
+                    )}
 
                     {technologies.length > 0 ? (
                       <p className="text-meta text-text-muted">
@@ -159,17 +165,26 @@ export function BackendExperienceSection() {
   );
 }
 
+/**
+ * One of a role's lists. A role's only list runs in two columns on wide
+ * screens, so it does not leave half of the card empty; the gap puts its second
+ * column under the second list of the roles that have two.
+ */
 function RoleList({
   heading,
   items,
+  inTwoColumns = false,
 }: {
   readonly heading: string;
   readonly items: readonly string[];
+  readonly inTwoColumns?: boolean;
 }) {
   return (
     <div className="flex flex-col gap-3">
       <h4 className="text-kicker font-semibold text-text-muted uppercase">{heading}</h4>
-      <ul className="flex list-disc flex-col gap-2 pl-5 text-meta text-text-secondary marker:text-accent">
+      <ul
+        className={`grid list-disc gap-x-11 gap-y-2 pl-5 text-meta text-text-secondary marker:text-accent ${inTwoColumns ? "min-[760px]:grid-cols-2" : ""}`}
+      >
         {items.map((item) => (
           <li key={item}>{item}</li>
         ))}
