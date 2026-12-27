@@ -1,12 +1,13 @@
+import type { ReactNode } from "react";
 import { Section } from "@/components/layout/section";
 import { Eyebrow } from "@/components/ui/eyebrow";
+import { RoleDates } from "@/components/ui/role-dates";
 import {
   getPublishedCertifications,
   getPublishedEducation,
   getPublishedLanguages,
 } from "@/domain/content/selectors";
 import { SECTION_IDS } from "@/lib/constants";
-import { formatRoleDates } from "@/lib/dates";
 
 /**
  * Education & credentials (UX3 7.1): degree and programme, certifications,
@@ -20,7 +21,7 @@ const HEADING_ID = "education-heading";
 interface Entry {
   readonly id: string;
   readonly name: string;
-  readonly detail: string;
+  readonly detail: ReactNode;
 }
 
 export function EducationSection() {
@@ -30,17 +31,14 @@ export function EducationSection() {
       entries: getPublishedEducation().map((record) => ({
         id: record.id,
         name: record.institution,
-        detail: [
-          record.qualification,
-          record.detail,
-          formatRoleDates({
-            startDate: record.startDate,
-            endDate: record.endDate,
-            isCurrent: false,
-          }),
-        ]
-          .filter(Boolean)
-          .join(" · "),
+        detail: (
+          <>
+            {[record.qualification, record.detail].filter(Boolean).join(" · ")} ·{" "}
+            <RoleDates
+              role={{ startDate: record.startDate, endDate: record.endDate, isCurrent: false }}
+            />
+          </>
+        ),
       })),
     },
     {

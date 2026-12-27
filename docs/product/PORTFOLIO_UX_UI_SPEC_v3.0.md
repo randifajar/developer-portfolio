@@ -563,6 +563,9 @@ tabs for phones were not built; on a phone the stacked chapters are a short scro
 - The career is stacked.
 - Sections are a single column.
 
+At every width, a span of dates such as "Aug 2026 – Nov 2026" stays on one line wherever its
+column can hold it.
+
 ---
 
 ## 10. Accessibility

@@ -1,6 +1,7 @@
 import { Section } from "@/components/layout/section";
 import { WorkAreaGrid } from "@/components/modes/work-area-grid";
 import { Eyebrow } from "@/components/ui/eyebrow";
+import { RoleDates } from "@/components/ui/role-dates";
 import { SectionTitle } from "@/components/ui/section-title";
 import {
   getMostRecentExperience,
@@ -9,7 +10,6 @@ import {
   getPublishedWorkAreas,
 } from "@/domain/content/selectors";
 import { SECTION_IDS } from "@/lib/constants";
-import { formatRoleDates } from "@/lib/dates";
 
 /**
  * The Infrastructure page's own sections (UX3 7.3). Its selected work and
@@ -40,18 +40,17 @@ export function TransitionSection() {
   const latest = getMostRecentExperience("infrastructure");
   const before = roles.find((role) => !role.isCurrent && role.disciplines.includes("backend"));
 
+  const withDates = (role: (typeof roles)[number]) => (
+    <>
+      {role.position} · <RoleDates role={role} />
+    </>
+  );
+
   const facts = [
     ...(latest
-      ? [
-          {
-            term: latest.isCurrent ? "Now" : "Most recent role",
-            value: `${latest.position} · ${formatRoleDates(latest)}`,
-          },
-        ]
+      ? [{ term: latest.isCurrent ? "Now" : "Most recent role", value: withDates(latest) }]
       : []),
-    ...(before
-      ? [{ term: "Before", value: `${before.position} · ${formatRoleDates(before)}` }]
-      : []),
+    ...(before ? [{ term: "Before", value: withDates(before) }] : []),
     ...(intro.scope ? [{ term: "Scope", value: intro.scope }] : []),
   ];
 

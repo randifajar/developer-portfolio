@@ -75,6 +75,62 @@ for (const route of ROUTES) {
 }
 
 /**
+ * Dates stay in one piece (UX3 9).
+ *
+ * At the end of a line they came apart, "Aug" on one line and "2026 – Nov 2026"
+ * on the next, on wide screens and on phones. Nothing overflowed, so the test
+ * above had no reason to complain.
+ *
+ * Each route names one of its dates, so that a check that finds none fails.
+ */
+const DATED_ROUTES = [
+  { name: "Home", path: "/", date: "Sep 2018 – May 2023" },
+  { name: "Backend", path: "/backend", date: "Apr 2025 – Jul 2026" },
+  { name: "Infrastructure", path: "/infrastructure", date: "Aug 2026 – Nov 2026" },
+] as const;
+
+for (const route of DATED_ROUTES) {
+  test(`${route.name} keeps its dates on one line`, async ({ page }) => {
+    for (const width of [360, 390, 1280, 1920]) {
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto(route.path);
+      await page.evaluate(() => document.fonts.ready);
+
+      const dates = await page.evaluate(() => {
+        const pattern = /[A-Z][a-z]{2} \d{4} – (?:[A-Z][a-z]{2} \d{4}|Present)/g;
+        const walker = document.createTreeWalker(
+          document.querySelector("main")!,
+          NodeFilter.SHOW_TEXT,
+        );
+        const found: { text: string; lines: number }[] = [];
+
+        while (walker.nextNode()) {
+          const node = walker.currentNode as Text;
+
+          for (const match of node.data.matchAll(pattern)) {
+            const range = document.createRange();
+            range.setStart(node, match.index);
+            range.setEnd(node, match.index + match[0].length);
+
+            // One rectangle or more for every line the text is on.
+            const tops = [...range.getClientRects()].map((rect) => Math.round(rect.top));
+            found.push({ text: match[0], lines: new Set(tops).size });
+          }
+        }
+
+        return found;
+      });
+
+      expect(dates.map((date) => date.text)).toContain(route.date);
+      expect(
+        dates.filter((date) => date.lines !== 1),
+        `at ${width}px`,
+      ).toEqual([]);
+    }
+  });
+}
+
+/**
  * 200% zoom (WCAG 1.4.4).
  *
  * The reason the type scale forbids a pure-vw clamp: a preferred value with no
