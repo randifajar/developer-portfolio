@@ -4,12 +4,14 @@ import { RESUME_PATHS } from "@/lib/constants";
 /**
  * Résumés — PUBLISHED. One per variant (DEC-059, DEC-073).
  *
- * Both PDFs are Randi's, revised with him on 2026-12-22, and he confirmed these
- * exact files for the site that day. They replace the v2 résumé, which listed
- * the backend role as current. Each follows DEC-090: the approved public project titles, accurate
- * dates with the infrastructure role ended in November 2026, the portfolio's
- * contribution wording, and service names only in the skills sections. They
- * share one employment history and differ only in emphasis.
+ * Both PDFs are Randi's, revised with him on 2026-12-22 and again on
+ * 2026-12-27, when the line about this site was corrected (DEC-102), and he
+ * confirmed these exact files for the site that day. They replace the v2
+ * résumé, which listed the backend role as current. Each follows DEC-090: the
+ * approved public project titles, accurate dates with the infrastructure role
+ * ended in November 2026, the portfolio's contribution wording, and service
+ * names only in the skills sections. They share one employment history and
+ * differ only in emphasis.
  *
  * Checked before they were committed, because anything under public/ is served
  * the moment it is committed, whatever this record says: the text against the
@@ -31,7 +33,7 @@ export const resumes = [
     fileName: "Randi-Fajar-Wicaksono-Backend-Engineer.pdf",
     fileFormat: "pdf",
     version: "2026-12",
-    publicationDate: "2026-12-22",
+    publicationDate: "2026-12-27",
     publicPath: RESUME_PATHS.backend,
     isActive: true,
     variant: "backend",
@@ -43,7 +45,7 @@ export const resumes = [
     fileName: "Randi-Fajar-Wicaksono-Backend-and-Infrastructure-Engineer.pdf",
     fileFormat: "pdf",
     version: "2026-12",
-    publicationDate: "2026-12-22",
+    publicationDate: "2026-12-27",
     publicPath: RESUME_PATHS.infrastructure,
     isActive: true,
     variant: "infrastructure",

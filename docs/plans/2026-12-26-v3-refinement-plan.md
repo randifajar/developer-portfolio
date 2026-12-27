@@ -6,9 +6,9 @@
 |---|---|
 | Date | 2026-12-26 |
 | Status | **In progress.** Section 2 shows where each pull request stands |
-| Source | A review of the live site, checked against the repository and in a browser on 2026-12-26, and Randi's answers of the same day (DEC-095 to DEC-099) and the next (DEC-100, DEC-101) |
+| Source | A review of the live site, checked against the repository and in a browser on 2026-12-26, and Randi's answers of the same day (DEC-095 to DEC-099) and the next (DEC-100 to DEC-102) |
 | Scope | Refine V3, not redesign it. The three modes, the design system, the routes, the résumé addresses, the content-governance and confidentiality rules, and the release gate stay as they are |
-| Delivery | Four pull requests into `staging`, each gated in full and merged only with Randi's approval. Then one promotion, after his Staging Preview review and with its own approval |
+| Delivery | Six pull requests into `staging`, each gated in full and merged only with Randi's approval. Then one promotion, after his Staging Preview review and with its own approval |
 
 ---
 
@@ -42,6 +42,14 @@ pull request 1:
 - **Back between modes could be taken for a click.** It was, for a visitor whose first page
   was a projects page: focus moved to the heading, which Back should leave alone.
 
+Two more turned up while the text was being prepared. Each has a pull request of its own:
+
+- **Both résumés promised more of this site than its checks guarantee** (5), as its case
+  study did (V3R-12).
+- **Dates broke across two lines**, such as "Aug" and "2026 – Nov 2026" (6): in the role
+  facts of the Infrastructure page and in the education list of the Overall page, on wide
+  screens and on many phones.
+
 ---
 
 ## 2. Pull requests
@@ -51,7 +59,9 @@ pull request 1:
 | 1 | Hero layout, header alignment, Résumé menu position | Merged into `staging` on 2026-12-26 (#218), with a second correction to the hero's text the same day (#219) |
 | 2 | Résumé and back links on case studies | Merged into `staging` on 2026-12-26 (#220) |
 | 3 | Text of the Overall, Backend, Infrastructure and Projects pages | Merged into `staging` on 2026-12-27 (#222) |
-| 4 | The portfolio's own case study | In review |
+| 4 | The portfolio's own case study | Merged into `staging` on 2026-12-27 (#223) |
+| 5 | The line about this site in both résumés | In review |
+| 6 | Dates kept on one line | In review |
 
 ---
 

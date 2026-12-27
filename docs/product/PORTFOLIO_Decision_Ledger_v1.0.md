@@ -157,7 +157,7 @@ row cites it. The overview titles are recorded under OPEN-011 below.
 ### V3 refinement decisions
 
 Decided by Randi on 2026-12-26, after a review of the live site had been checked against the
-repository, and DEC-100 and DEC-101 the day after. The work is in
+repository, and DEC-100 to DEC-102 the day after. The work is in
 `docs/plans/2026-12-26-v3-refinement-plan.md`, and the pull request that implements a row
 cites it.
 
@@ -170,6 +170,7 @@ cites it.
 | DEC-099 | Other page text | **The remaining text changes are prepared for `staging` as proposed, and Randi reviews the text before each merge.** They cover the order of the Overall page, the profile facts, the work areas, the wording of the ended roles, what a project overview shows, the order of the case studies, and the portfolio's own case study. No change adds a professional claim, and the Jenkins case study keeps the text he approved (DEC-093) | Confirmed | Randi, 2026-12-26 |
 | DEC-100 | Data-table work | **Randi built the GraphQL queries and MongoDB aggregation pipelines behind the configurable tables, and the whole site says so.** His role and his backend résumé already read "Built". The work area and the project overview read "Contributed to", as an earlier résumé did, and now read "Built" as well | Confirmed | Randi, 2026-12-27 |
 | DEC-101 | Promises in the portfolio's case study | **The case study promises no more than the checks enforce.** A check knows only how a record is marked, so the text speaks of records marked as draft, private or restricted, and says that a person stays responsible for marking them correctly. That covers one line the wording behind DEC-099 had missed: the responsibility that said validation blocks "unsafe content" | Confirmed | Randi, 2026-12-27 |
+| DEC-102 | What the résumés say about this site | **Both résumés promise of this site no more than its checks guarantee, as its case study does (DEC-101).** The backend résumé said that unpublished or confidential material cannot ship, and now says that anything marked draft or private stays off the site. Both said that every merge passes its tests, which was not true of every one, and now say that every merge must pass them. Nothing else in either file changed. Randi approved the exact files for the site (DEC-090) | Confirmed | Randi, 2026-12-27 |
 
 ---
 
