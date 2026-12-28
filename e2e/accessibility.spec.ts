@@ -30,6 +30,13 @@ async function waitUntilRendered(page: Page): Promise<void> {
   await page.waitForLoadState("domcontentloaded");
   await page.evaluate(() => document.fonts.ready);
   await page.waitForLoadState("networkidle");
+  // An idle network means the page's scripts have arrived, not that they have
+  // run: on a busy computer they can start after everything above. The home
+  // page then pins the career chapters and fades out all but one, and a scan
+  // during that fade reports contrast the finished page does not have
+  // (2026-12-27). ModeSwitch, in the header of every page, publishes `--hdr`
+  // in the same step, so the fade is among the animations waited for below.
+  await page.waitForFunction(() => document.documentElement.style.getPropertyValue("--hdr") !== "");
   // V3 P8: let time-based animations, such as the hero entrance, finish, so
   // the scan sees the page at rest. Scroll-driven ones never finish without
   // scrolling, so they are left out; they move content, never fade it.
