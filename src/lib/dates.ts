@@ -33,28 +33,48 @@ export function formatMonthYear(isoDate: string): string {
   return year && name ? `${name} ${year}` : isoDate;
 }
 
-/** A role's span: "Jul 2024 – Oct 2024", or "Aug 2026 – Present" while current. */
-export function formatRoleDates(role: {
+/** The dates of one role, as its record stores them. */
+interface RoleSpan {
   readonly startDate: string;
   readonly endDate?: string;
   readonly isCurrent: boolean;
-}): string {
+}
+
+/** A role's span: "Jul 2024 – Oct 2024", or "Aug 2026 – Present" while current. */
+export function formatRoleDates(role: RoleSpan): string {
   const end = role.isCurrent ? "Present" : formatMonthYear(role.endDate ?? "");
 
   return `${formatMonthYear(role.startDate)} – ${end}`;
 }
 
-/**
- * Whole years from an ISO date to `now`, for statements like "2+ years".
- * Counts completed years only, so it never rounds up a claim.
- */
-export function completedYearsSince(isoDate: string, now: Date = new Date()): number {
+/** "2024-07-01" → its month, counted from year 0. NaN when unparseable, which spans no month. */
+function monthNumber(isoDate: string): number {
   const [year, month] = isoDate.split("-").map(Number);
-  if (!year || !month) return 0;
 
-  const months = (now.getFullYear() - year) * 12 + (now.getMonth() + 1 - month);
+  return year && month ? year * 12 + month - 1 : NaN;
+}
 
-  return Math.max(0, Math.floor(months / 12));
+/**
+ * Whole years spent in `roles`, for statements like "2+ years" (DEC-104).
+ *
+ * Each month with a role counts once, when it is over. So the count stands
+ * still after the last role has ended, a gap between roles adds nothing, and
+ * two roles in one month are one month. Counts completed years only, so it
+ * never rounds up a claim.
+ */
+export function completedYearsInRoles(roles: readonly RoleSpan[], now: Date = new Date()): number {
+  const lastFullMonth = now.getFullYear() * 12 + now.getMonth() - 1;
+  const months = new Set<number>();
+
+  for (const { startDate, endDate, isCurrent } of roles) {
+    const end = isCurrent ? lastFullMonth : Math.min(monthNumber(endDate ?? ""), lastFullMonth);
+
+    for (let month = monthNumber(startDate); month <= end; month += 1) {
+      months.add(month);
+    }
+  }
+
+  return Math.floor(months.size / 12);
 }
 
 const LONG_MONTH_NAMES = [

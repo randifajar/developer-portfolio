@@ -97,6 +97,20 @@ describe("Overall content (UX3 7.1)", () => {
     expect(facts.getByText("Bachelor of Informatics")).toBeVisible();
   });
 
+  it("counts the years from the roles alone, however late the site is built (DEC-104)", () => {
+    // The roles run from July 2024 to November 2026, 29 months.
+    vi.setSystemTime(new Date(2030, 0, 15));
+
+    try {
+      renderOverall();
+      const facts = within(screen.getByRole("region", { name: "Profile" }));
+
+      expect(facts.getByText("2+ years in software delivery")).toBeVisible();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it("opens the profile with the approved line, its hyphenated word unbroken", () => {
     renderOverall();
     const profile = within(screen.getByRole("region", { name: "Profile" }));

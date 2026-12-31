@@ -174,11 +174,12 @@ cites it.
 
 ### Decisions after the V3 refinement
 
-Decided by Randi on 2026-12-31. The pull request that implements a row cites it.
+Decided by Randi since 2026-12-31. The pull request that implements a row cites it.
 
 | ID | Topic | Decision | Status | Source |
 |---|---|---|---|---|
 | DEC-103 | Additions to two case studies | **The Jenkins and jury case studies gain four details, in the wording Randi approved.** The Jenkins one says when the switch to the new agent was made, describes a scan result published against the wrong commit and what it taught him, and says that Gitleaks was a failing check rather than a warning-only one. The jury one says that a separate data fix, run in pre-production, corrected the sessions that were already partially synchronized. He improved the commit logic himself, so that entry says so, and DEC-087's wording for the agent's own troubleshooting is unchanged. He confirmed each detail, and that the wrong-commit entry may be public. Extends the text approved under DEC-093, whose exclusions still hold | Confirmed | Randi, 2026-12-31 |
+| DEC-104 | Years of experience | **The profile counts only the months in which Randi held a role.** "2+ years in software delivery" used to be counted from his first role to the day the site was built. The number therefore kept growing after a role had ended, and could have come to claim more than his records show. A gap between roles adds nothing now, and overlapping roles count once. The line still reads "2+ years" | Confirmed | Randi, 2027-01-01 |
 
 ---
 
