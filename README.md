@@ -9,8 +9,8 @@ under this identity, and its design identity is Cinematic Blue Editorial.
 
 It presents his work in three modes — Overall, Backend, and Infrastructure —
 with his career, selected case studies, and the engineering approach behind
-them. The truthfulness and confidentiality rules are enforced in code rather
-than left to review.
+them. Checks in code keep records marked as draft, private or restricted off
+the site, and a person stays responsible for marking each record correctly.
 
 Randi W01 is one project in Randi's personal engineering collection, alongside
 Regulus AL01. The two are independent: neither depends on the other, and they
