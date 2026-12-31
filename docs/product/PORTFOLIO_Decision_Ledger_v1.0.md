@@ -172,6 +172,14 @@ cites it.
 | DEC-101 | Promises in the portfolio's case study | **The case study promises no more than the checks enforce.** A check knows only how a record is marked, so the text speaks of records marked as draft, private or restricted, and says that a person stays responsible for marking them correctly. That covers one line the wording behind DEC-099 had missed: the responsibility that said validation blocks "unsafe content" | Confirmed | Randi, 2026-12-27 |
 | DEC-102 | What the résumés say about this site | **Both résumés promise of this site no more than its checks guarantee, as its case study does (DEC-101).** The backend résumé said that unpublished or confidential material cannot ship, and now says that anything marked draft or private stays off the site. Both said that every merge passes its tests, which was not true of every one, and now say that every merge must pass them. Nothing else in either file changed. Randi approved the exact files for the site (DEC-090) | Confirmed | Randi, 2026-12-27 |
 
+### Decisions after the V3 refinement
+
+Decided by Randi on 2026-12-31. The pull request that implements a row cites it.
+
+| ID | Topic | Decision | Status | Source |
+|---|---|---|---|---|
+| DEC-103 | Additions to two case studies | **The Jenkins and jury case studies gain four details, in the wording Randi approved.** The Jenkins one says when the switch to the new agent was made, describes a scan result published against the wrong commit and what it taught him, and says that Gitleaks was a failing check rather than a warning-only one. The jury one says that a separate data fix, run in pre-production, corrected the sessions that were already partially synchronized. He improved the commit logic himself, so that entry says so, and DEC-087's wording for the agent's own troubleshooting is unchanged. He confirmed each detail, and that the wrong-commit entry may be public. Extends the text approved under DEC-093, whose exclusions still hold | Confirmed | Randi, 2026-12-31 |
+
 ---
 
 ## Remaining Content Decisions
