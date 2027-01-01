@@ -21,6 +21,11 @@ import { defineProject } from "@/domain/content/define";
  * The wording is deliberate. Each sentence says only what was done and
  * verified, and the personal and team lines divide the work as Randi confirmed
  * it. A sentence that would read better by claiming more is not an improvement.
+ *
+ * Extended on 2026-12-31 in the wording Randi approved (DEC-103): when the
+ * switch to the new agent was made, the scan result on the wrong commit, and
+ * Gitleaks as a failing check. He improved that commit logic himself, which is
+ * why the entry says "I improved" where DEC-087 says "helped resolve".
  */
 export const jenkinsCiCdMigration = defineProject({
   id: "project-jenkins-ci-cd-migration",
@@ -86,7 +91,9 @@ export const jenkinsCiCdMigration = defineProject({
     "tooling too: the Jenkins quality-gate pipelines ran Angular frontend unit tests through " +
     "Karma, which needed it.\n\n" +
     "I established the agent's connection to the Jenkins controller, and configured the agent to " +
-    "run persistently as a systemd service.\n\n" +
+    "run persistently as a systemd service. The switch to the new agent was made when no Jenkins " +
+    "jobs were running or waiting in the queue, so it interrupted no active build and left no " +
+    "queued work unfinished.\n\n" +
     "EC2 provided a suitable platform for a dedicated Linux build agent and its CI/CD tooling, " +
     "and Ubuntu was compatible with the tools the agent needed, including Docker, Buildx, QEMU, " +
     "Java, the AWS tooling, and systemd.",
@@ -173,6 +180,16 @@ export const jenkinsCiCdMigration = defineProject({
         "File-permission and environment PATH issues also came up during the agent's " +
         "configuration. I investigated them and helped resolve them.",
     },
+    {
+      title: "A scan result on the wrong commit",
+      description:
+        "In the wider CI/CD work, while integrating Gitleaks, I encountered a case where Jenkins " +
+        "reported a successful security scan but the pull request still showed the required " +
+        "check as pending. The pipeline could take the target branch's commit for the head of " +
+        "the pull request, particularly when that head was itself a merge commit, so the result " +
+        "was published against the wrong commit. I improved the logic to explicitly identify " +
+        "the pull request's head, its target branch, and the range to compare.",
+    },
   ],
 
   decisionsAndTradeoffs: [
@@ -204,11 +221,13 @@ export const jenkinsCiCdMigration = defineProject({
     "Beyond the agent, my contributions to the wider modernization included integrating Gitleaks " +
     "for secret detection, improving quality-check workflows, investigating pipeline failure " +
     "reporting and false-success behavior, supporting branch-based deployment workflows and " +
-    "role-based access controls, and validating deployment and build behavior. In the wider " +
-    "optimization work, we also investigated architecture-specific build requirements, and " +
-    "reduced unnecessary multi-architecture builds by building only the platform each deployment " +
-    "environment required. These were part of the wider work, not necessarily changes made in " +
-    "the migration itself.\n\n" +
+    "role-based access controls, and validating deployment and build behavior. Gitleaks was a " +
+    "failing check rather than a warning-only one: when it detected a violation, the security " +
+    "scan failed, and the failure was reported on the pull request, where it could be used as a " +
+    "merge gate. In the wider optimization work, we also investigated architecture-specific " +
+    "build requirements, and reduced unnecessary multi-architecture builds by building only the " +
+    "platform each deployment environment required. These were part of the wider work, not " +
+    "necessarily changes made in the migration itself.\n\n" +
     "The overall infrastructure architecture, the leadership of the migration, and the choice of " +
     "AWS EC2 are not attributed to me here.",
 
@@ -232,6 +251,9 @@ export const jenkinsCiCdMigration = defineProject({
     "environment has to restore every operational capability that existing workflows depend on. " +
     "The frontend unit tests that failed on the new agent for lack of a Chrome executable were " +
     "one example.\n\n" +
+    "The scan result on the wrong commit taught me that a successful pipeline run does not " +
+    "necessarily mean that its external integrations, or the check it was meant to provide, have " +
+    "succeeded.\n\n" +
     "If I approached a similar migration again, I would define the build agent's requirements " +
     "and dependencies before the migration, and establish a consistent, reproducible execution " +
     "environment. I would verify tooling, connectivity, permissions and service persistence, " +
@@ -253,5 +275,5 @@ export const jenkinsCiCdMigration = defineProject({
   featured: true,
   featuredPriority: 2,
   publicationStatus: "published",
-  updatedAt: "2026-12-21",
+  updatedAt: "2026-12-31",
 });

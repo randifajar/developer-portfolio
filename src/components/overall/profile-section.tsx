@@ -7,7 +7,7 @@ import {
   getPublishedProfile,
 } from "@/domain/content/selectors";
 import { SECTION_IDS } from "@/lib/constants";
-import { completedYearsSince } from "@/lib/dates";
+import { completedYearsInRoles } from "@/lib/dates";
 
 /**
  * Profile — the first section under the Overall hero (UX3 7.1), and the hero
@@ -19,13 +19,15 @@ import { completedYearsSince } from "@/lib/dates";
  *
  * Every fact in the list is derived from a record, none is typed here: the
  * location from the profile, the role and the employer from the most recent
- * experience record, the years from the earliest role's start date, and the
- * education from the first education record. "Software delivery" is the
- * approved mockup's wording for that span.
+ * experience record, the years from the dates of every role, and the education
+ * from the first education record. "Software delivery" is the approved
+ * mockup's wording for those years.
  *
- * The years are counted when the site is built, so they move on a rebuild,
- * not on the anniversary. They count completed years only and never round up:
- * from July 2024, "2+ years" until July 2027.
+ * The years count only months with a role (DEC-104), so they stand still while
+ * no role is current. They count completed years and never round up: the 29
+ * months from July 2024 to November 2026 are "2+ years". They are counted when
+ * the site is built, so a current role moves them on a rebuild, not on the
+ * anniversary.
  */
 const HEADING_ID = "profile-heading";
 
@@ -98,13 +100,11 @@ function withWholeWords(text: string) {
 }
 
 function profileFacts(location: string): Fact[] {
-  const roles = getPublishedExperience();
   // The current role, or else the one that ended last. Both labels say which it
   // is (DEC-072): the profile never presents an ended role, or its employer, as
   // current.
   const latest = getMostRecentExperience();
-  const firstStart = roles.map((role) => role.startDate).sort()[0];
-  const years = firstStart ? completedYearsSince(firstStart) : 0;
+  const years = completedYearsInRoles(getPublishedExperience());
   const [degree] = getPublishedEducation();
 
   return [

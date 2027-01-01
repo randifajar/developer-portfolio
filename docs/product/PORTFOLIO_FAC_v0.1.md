@@ -134,6 +134,8 @@ All criteria in this document are `P0` or `P1`.
 - It lists where Randi is based, his current or most recent role and its
   company, his years in software delivery, and his education, each taken from
   a content record.
+- The years count only months in which he held a role, and only completed years
+  (DEC-104).
 
 > **Amended on 2026-12-01 (SUP-019).** This criterion was "Display the
 > professional summary". It asked an About section to explain backend-focused

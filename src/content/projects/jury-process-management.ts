@@ -4,7 +4,8 @@ import { defineProject } from "@/domain/content/define";
  * Jury Process Management Integration — PUBLISHED.
  *
  * Professional work performed under an employer. Written and approved by Randi
- * on 2026-08-09; every claim is his own.
+ * on 2026-08-09; every claim is his own. The data fix in implementationSummary
+ * was added on 2026-12-31, in the wording he approved (DEC-103).
  *
  * CONFIDENTIALITY — this is the strictest file in the repository.
  *
@@ -26,7 +27,8 @@ import { defineProject } from "@/domain/content/define";
  * holds covers implementation, pre-production investigation, and verification —
  * not a documented production verification he personally performed. TD 9.5
  * would have required a productionConfirmation object, and he declined to
- * assert one he could not support. FAC-PROJECT-004 exists for exactly this.
+ * assert one he could not support. FAC-PROJECT-004 exists for exactly this. The
+ * data fix ran in pre-production, and the text says so for the same reason.
  *
  * The asynchronous-synchronisation decision is stated at the level he can
  * defend and no further. He explicitly refused to name a mechanism — polling,
@@ -204,7 +206,9 @@ export const juryProcessManagement = defineProject({
     "synchronization, scheduling-related workflow state, and downstream processing. I also " +
     "investigated and corrected issues discovered during integration and environment " +
     "verification, including asynchronous synchronization behavior and a configuration-dependent " +
-    "lookup.\n\n" +
+    "lookup. Separately from those changes, I implemented a data fix in the pre-production " +
+    "environment that corrected the inconsistent data of sessions that were already partially " +
+    "synchronized.\n\n" +
     "Frontend UI implementation, ownership of product and business rules, and formal QA " +
     "validation were outside my primary scope; my work focused on the backend integration and " +
     "synchronization behavior between the applications.",
@@ -266,5 +270,5 @@ export const juryProcessManagement = defineProject({
   featured: true,
   featuredPriority: 1,
   publicationStatus: "published",
-  updatedAt: "2026-08-09",
+  updatedAt: "2026-12-31",
 });
