@@ -41,8 +41,10 @@ five qualities (§1.1): cinematic, elegant, minimalist, personal, content-first.
 approved design achieves them with very little:
 
 - **One photograph**, on the Overall hero only.
-- **Quiet surfaces.** Near-black, navy, off-white and white. There is no canvas imagery,
-  no light-and-motion panels and no decorative illustration.
+- **Quiet surfaces.** Near-black, navy, off-white and white. There are no light-and-motion
+  panels and no decorative illustration.
+- **One sky.** Since DEC-105 a galaxy stands behind each of the three mode heroes, where
+  there is a mouse and room for it (§8.3). It is the only canvas imagery on the site.
 - **Blue as an accent, not a background.** It appears only on:
   - the active mode;
   - selected words;
@@ -141,7 +143,7 @@ measures them against the contrast and zoom tests.
 | Width | What changes |
 |---|---|
 | < 900 px | The career sequence stops pinning and stacks (§8.4). Profile and project rows become one column. The approach and toolkit grids drop to two columns |
-| < 860 px | Hero content aligns to the bottom, under the photograph. Education and the work blocks become one column |
+| < 860 px | Hero content aligns to the bottom, under the photograph. Education and the work blocks become one column. There is no sky (§8.3), so the Backend and Infrastructure heroes are shorter (§7.2) |
 | < 760 px | Engineering focus, role lists, case-study sections and footer columns become one column |
 | < 640 px | The header height token drops to 76 px and its gaps tighten. The Infrastructure mode label shortens to "Infra", and its accessible name with it: a control is named by the text it shows (WCAG 2.5.3, DEC-092). Until 2026-12-07 the name stayed "Infrastructure" |
 | < 560 px | The approach grid becomes one column |
@@ -167,7 +169,11 @@ There is no identity lockup, no menu and no burger. This differs from the requir
 
 - **Background.**
   - Opaque near-black (the dark surface, `#070B12`) with a hairline, at all times.
-  - It looks the same on every route (V3-NAV-005).
+  - It looks the same on every route (V3-NAV-005), with one exception.
+  - **Amended by DEC-105.** While the sky shows (§8.3) and the page is at its top, the
+    header lets it through; once the page is scrolled it is opaque again. What was refused in
+    P4 (below) was a background that no gate can measure. Here the sky itself keeps what is
+    behind the controls dark enough, and an end-to-end test reads the pixels there.
   - **Amended in P4.** The approved mockup's header was transparent at the top and became a
     translucent `rgba(7, 11, 18, 0.78)` with an 18 px backdrop blur after 24 px of scroll.
     That was not adopted. Text on a translucent surface sits on a colour that no contrast
@@ -303,7 +309,7 @@ Each hero names the engineer, the focus and the next action (V3-CONT-003). Wordi
 
 | # | Section | Surface | Content |
 |---|---|---|---|
-| 1 | Hero | dark | Eyebrow "Randi Fajar Wicaksono · Backend", headline "Behind the Application.", a description, an action into the work. No photograph, so it takes about three quarters of the first screen and the next section shows below it (DEC-095) |
+| 1 | Hero | dark | Eyebrow "Randi Fajar Wicaksono · Backend", headline "Behind the Application.", a description, an action into the work. No photograph. Where the sky can show (§8.3) it fills the first screen, with Andromeda behind the text and a small arrow at the bottom (DEC-106). Elsewhere it takes about three quarters of the screen, and the next section shows below it (DEC-095) |
 | 2 | Backend | light | An introduction, then four blocks: API & business logic; application data; asynchronous systems; debugging & release verification. Each is a kind of work; the projects below it are the examples (DEC-099) |
 | 3 | Selected work | white | The backend case study and overviews |
 | 4 | Experience | light | The backend roles, with highlights tagged backend |
@@ -313,7 +319,7 @@ Each hero names the engineer, the focus and the next action (V3-CONT-003). Wordi
 
 | # | Section | Surface | Content |
 |---|---|---|---|
-| 1 | Hero | dark | Eyebrow "Randi Fajar Wicaksono · Infrastructure", headline "Beyond Deployment.", a description, an action into the work. No photograph, and as high as the Backend hero (DEC-095) |
+| 1 | Hero | dark | Eyebrow "Randi Fajar Wicaksono · Infrastructure", headline "Beyond Deployment.", a description, an action into the work. No photograph, the Whirlpool behind it, and as high as the Backend hero (DEC-106, DEC-095) |
 | 2 | The transition | light | From backend developer to the infrastructure team. The most recent role, the one before it, and what the work covered (DEC-098) |
 | 3 | Infrastructure work | white | Four blocks: cloud & build agents; CI/CD pipelines; Linux & containers; operational troubleshooting |
 | 4 | Selected work | light | The infrastructure case study, then the infrastructure overviews |
@@ -471,8 +477,9 @@ The mode change uses the Web Animations API in `ModeHero`:
   A visitor who returns to a mode before its copy has left gets that copy back at once.
   Whenever a swap comes, it shows the copy of the page the visitor is on by then.
 - **Navigation is never delayed.** The route changes at once.
-- **Nothing jumps when the height changes (DEC-095).** The page below changes at the click and
-  takes its final place then, whichever hero is still on show.
+- **Nothing jumps when the height changes (DEC-095).** Where the heroes differ in height
+  (§7.2), the page below changes at the click and takes its final place then, whichever hero
+  is still on show.
   - On the way to Overall the hero is full height from the click, so the new page does not
     show under it for a moment. The text that is leaving keeps its place.
   - On the way from Overall the old hero keeps its full height while its text leaves, and
@@ -481,16 +488,45 @@ The mode change uses the Web Animations API in `ModeHero`:
   browser returns to a scroll position it measured under that mode's own hero, so that hero
   has to be there from the first moment (DEC-095).
 
-### 8.3 Pointer light
+### 8.3 The sky
 
-One blue light follows the pointer in the hero.
+Behind the three mode heroes stands a galaxy, drawn in three dimensions (DEC-105). Until
+2027-01-02 this was a blue light that followed the pointer (DEC-062).
 
-- **Conditions:** it runs only under `(hover: hover) and (pointer: fine)` and for the mouse
-  pointer type.
-- **Movement:** it eases towards the pointer, closing 12% of the gap each frame, and only
-  while the pointer is moving.
-- **Opacity:** 1 while moving, 0.32 at rest, 0 once the pointer leaves the hero.
-- **Off:** on touch, and under reduced motion.
+| Mode | Galaxy | At first | Turned |
+|---|---|---|---|
+| Overall | The Milky Way | From the side: a band with a dark lane of dust | From above: its arms and its bar, and "We are here" where the Sun is. Nobody has seen it from there, so this is a model |
+| Backend | Andromeda | Tilted, with its rings and its two small companions | How wide and how thin its disc is |
+| Infrastructure | The Whirlpool | Nearly from above, with its two arms | That its companion lies behind it |
+
+**What a mouse does**
+
+| Action | What happens |
+|---|---|
+| Slide | The stars are drawn towards the path a little, and a gap opens and closes. Slowly: most of it happens after the pointer has gone by. Nothing follows the pointer |
+| Press and drag | The galaxy turns with the hand. Let go, and it swings back in about three seconds |
+| Press and stay for 0.45 s | Text, photograph, header and the page below fade to black. A blue black hole opens at the pointer, grows, and swallows the galaxy |
+| Let go of that | The stars drift on and fly home, and everything comes back. No explosion |
+| Change the mode | One galaxy becomes the next in 2.6 seconds |
+
+- **Moving or staying decides** between a drag and a hold, and once decided it stays so. On
+  links, buttons and words nothing starts, so they keep their job.
+- **It says what it is.** A caption at the top left names the galaxy, with its distance and
+  what a mouse can do. It is hidden from assistive technology, like the sky itself: it would
+  name something that cannot be perceived there.
+- **It can be paused** with the button beside the caption (WCAG 2.2.2). The choice lasts while
+  the visitor moves around the site.
+- **Words stay readable.** The sky is told where the hero's words and the header's controls
+  are, and stays dark behind them. An end-to-end test measures the pixels there against the
+  4.8 : 1 floor (DEC-052), at rest and with the Milky Way turned over the words.
+- **Real astronomy.** Shapes, tilts and distances follow published sources, named in
+  `galaxies.ts`. The stars in front are 8,034 real ones as they stand over Yogyakarta at that
+  moment, from Wikidata (CC0). How far the small companions are in front or behind is scaled
+  to fit the page.
+- **Where it shows:** with `(hover: hover) and (pointer: fine) and (min-width: 860px)`, and a
+  graphics chip that can draw it. Graphics that the processor draws by itself are refused.
+  A chip that turns out to be slow gets a smaller picture, and in the end a still one.
+- **Where it does not,** the hero is as it was: near-black, complete, and nothing missing.
 
 ### 8.4 Career sequence
 
@@ -522,7 +558,8 @@ Under reduced motion:
 
 - the mode swaps instantly;
 - the career does not pin;
-- there is no pointer light and no reveal.
+- the sky is one still picture, with its name and without a button, since nothing moves;
+- there is no reveal.
 
 Every function remains (V3-MOT-005), and animation failure never blocks content or
 navigation (V3-MOT-006).
@@ -579,7 +616,8 @@ column can hold it.
   320 px.
 - axe runs on every route in both motion modes. The v2 missing-heading and
   single-`h1` checks stay.
-- The contrast floor is DEC-052 (§2).
+- The contrast floor is DEC-052 (§2), also for words in front of the sky (§8.3).
+- Whatever moves by itself for more than five seconds can be paused: the sky has a button.
 
 ---
 
@@ -596,7 +634,10 @@ column can hold it.
 How the design stays within these:
 
 - Client JavaScript is limited to the six components in DEC-057.
-- There is no canvas, and no animation loop at rest.
+- The sky (§8.3) is the one canvas and the one animation loop. It is loaded after the page,
+  about 60 kB compressed, and only where it can show. Its drawing programs are prepared in the
+  background, so the page never waits for them. At rest it draws 30 pictures a second, and none
+  while it is paused or out of view.
 - There is one passive scroll handler, on the career section.
 - One font family.
 - Per-route bundle sizes are recorded at each phase.
@@ -616,7 +657,7 @@ Each change came from the V3.1 improvement brief and was approved with the mocku
 | §6.2, Infrastructure eyebrow "Infrastructure & Reliability" | "Randi Fajar Wicaksono · Infrastructure" | The role is not an SRE role, and "Reliability" invites that reading |
 | §7.3–7.8: a biography overlay, a selected-facts stats band, a full-screen engineering-philosophy quote, a related-content slider | Removed. Replaced by the profile statement with a fact list, the "How I approach engineering" section, and Explore further | Content-first and quiet: each removed element repeated content or decorated it |
 | V3-MOT-001, an opening animation that resolves into the hero | No opening cover. The hero's own entrance is the opening (§8.1) | Nothing stands between a visitor and the content |
-| §4.3, cinematic quality without additional pictures | Kept, with no canvas or light-and-motion panels at all | An earlier mockup used abstract blue panels; V3.1 removed them as decoration |
+| §4.3, cinematic quality without additional pictures | Kept, with no canvas or light-and-motion panels at all, until Randi asked for the sky behind the heroes (§8.3, DEC-105) | An earlier mockup used abstract blue panels; V3.1 removed them as decoration |
 | §7.6, the start date of the infrastructure chapter "must be confirmed" | Confirmed: August 2026 (Randi, 2026-11-18) | Not a difference, a resolution, recorded here because the requirement asked for it |
 
 ---

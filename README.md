@@ -42,6 +42,7 @@ audit.
 | UI         | React 19, Server Components by default                   |
 | Language   | TypeScript 6, strict                                     |
 | Styling    | Tailwind CSS v4, configured in CSS                       |
+| Graphics   | WebGL 2 for the sky behind the heroes, no library        |
 | Validation | Zod 4 plus custom cross-record validation                |
 | Rich text  | react-markdown with raw HTML disabled                    |
 | Testing    | Vitest, Testing Library, Playwright, axe-core            |

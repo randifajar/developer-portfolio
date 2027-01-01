@@ -136,7 +136,7 @@ six:
 | `mode-switch.tsx` | The current mode comes from the pathname |
 | `resume-menu.tsx` | Arrow keys, focus on open, and the "this page" marker. Open, close, and Escape are the native Popover API, so the menu works without JavaScript |
 | `copy-email.tsx` | Clipboard access; it renders nothing where the browser cannot copy |
-| `mode-hero.tsx` | The hero of the three mode routes, in the `(modes)` layout so it persists across a mode change (V3 P5). It picks the intro by pathname, gives the hero the mode's height (DEC-095), owns scroll and focus after a mode change (UX3 6.5), and animates the change (V3 P8, with `mode-hero-motion.ts`: Web Animations, the pointer light, nothing under reduced motion). `history-traversal.ts`, which the header installs, tells it Back and Forward from a click |
+| `mode-hero.tsx` | The hero of the three mode routes, in the `(modes)` layout so it persists across a mode change (V3 P5). It picks the intro by pathname, gives the hero the mode's height (DEC-095, DEC-106), owns scroll and focus after a mode change (UX3 6.5), animates the change (V3 P8, with `mode-hero-motion.ts`: Web Animations, nothing under reduced motion), and brings the sky behind it (`use-mode-sky.ts`, below). `history-traversal.ts`, which the header installs, tells it Back and Forward from a click |
 | `overall/career-journey.tsx` | Pins the career chapters on wide screens with motion allowed, and follows the scroll position (V3 P8). Stacked without JavaScript, below 900 px, and under reduced motion |
 | `project/project-filter.tsx` | The projects filter, its state in `?discipline=` (V3 P7). It also exports `ProjectsBackLink`, the case study's way back to the filtered view. Without JavaScript every project shows |
 
@@ -148,6 +148,50 @@ menu, not a seventh island.
 layout effects children first, so the router's scroll handler for the page
 runs before the hero's reset, and the reset decides where a mode change lands.
 The layout reads the intros on the server and passes them in as plain data.
+
+### The sky behind the heroes
+
+The galaxies behind the mode heroes (UX3 8.3, DEC-105) are WebGL 2, written for
+this site, with no library. They are not a Client Component of their own:
+`ModeHero` loads them with `import()` after the page, and only where they can
+show. The chunk is about 60 kB compressed. If anything about it fails, the hero
+stays as it is.
+
+```text
+src/components/layout/
+├── use-mode-sky.ts     When the sky comes and goes, and whether it is paused
+├── mode-sky-note.tsx   Its caption, the pause button, "We are here"
+└── mode-sky/
+    ├── sky.ts          The page's side: pointer, words, scrolling, slow computers
+    ├── scene.ts        What goes on in the sky, and how a picture of it is drawn
+    ├── shaders.ts      The programs the graphics chip runs
+    ├── graphics.ts     WebGL, reduced to what the sky needs
+    ├── galaxies.ts     What the three galaxies are made of, and how they stand
+    ├── star-field.ts   Where each of their 44,000 stars is
+    ├── night-sky.ts    The real stars over Yogyakarta, from real-stars.ts
+    ├── disturbance.ts  How stars move when a mouse goes through them
+    ├── gesture.ts      Tells a drag from a hold
+    ├── captions.ts     What the hero says about it, and where it can show
+    └── noise.ts, rotation.ts, easing.ts
+```
+
+Three things in it are easy to undo by accident:
+
+- **Starting must not hold up the page.** A browser has to compile the drawing
+  programs, and an earlier version made it wait for six seconds. So noise comes
+  from a table, star places are worked out in TypeScript, and nothing asks a
+  program whether it is ready before it is.
+- **Words decide how bright the sky may be.** `sky.ts` measures where the hero's
+  words and the header's controls are, and the last shader keeps the sky dark
+  there. Text that is added to the hero needs one of the attributes it looks for.
+- **A test machine has no graphics chip.** The sky refuses graphics drawn by the
+  processor, so every end-to-end suite but one sees the hero without it.
+  `e2e/mode-sky.spec.ts` makes Chromium draw it anyway, coarsely. How it looks is
+  judged by a person, on a computer with a graphics chip
+  (`docs/release-checklist.md`).
+
+The page learns about the sky from attributes on `<html>` (`data-sky` and its
+relatives), which `globals.css` reads. They exist only while it shows.
 
 v2's `mobile-navigation.tsx` was removed in P4 with the mobile menu: the V3
 header has no menu.
