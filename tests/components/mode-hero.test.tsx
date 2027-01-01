@@ -283,6 +283,8 @@ describe("ModeHero mode change with motion (UX3 8.2)", () => {
     };
     window.matchMedia = ((query: string) => ({
       matches: query.includes("reduced-motion") ? reduced : false,
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
     })) as unknown as typeof window.matchMedia;
   });
 

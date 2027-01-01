@@ -1,7 +1,8 @@
 import { expect, test, type Page } from "@playwright/test";
 
 /**
- * Motion (UX3 8; V3 P8), in real engines.
+ * Motion (UX3 8; V3 P8), in real engines. The sky behind the hero has a file of
+ * its own, mode-sky.spec.ts.
  *
  * These count what the hero animates rather than timing frames, which would
  * make them flaky: the mode change must animate when motion is allowed and
@@ -28,8 +29,6 @@ async function countHeroAnimations(page: Page) {
 
 const heroAnimations = (page: Page) =>
   page.evaluate(() => (window as unknown as { heroAnimations: number }).heroAnimations);
-
-const halo = (page: Page) => page.locator("section[data-surface] > div[aria-hidden]").first();
 
 test.describe("with motion allowed", () => {
   test("the hero's entrance moves its contents without fading them (V3 P8, DEC-081)", async ({
@@ -76,16 +75,17 @@ test.describe("with motion allowed", () => {
   });
 
   /*
-   * The Overall hero is taller than the other two (DEC-095), and the page below
-   * changes at the click, before the old text has left. In between, the old
-   * text must not jump, and the new page must neither show under the hero nor
-   * move once the hero takes its own height.
+   * Where the sky cannot show, the Overall hero is taller than the other two
+   * (DEC-095, DEC-106), and the page below changes at the click, before the old
+   * text has left. In between, the old text must not jump, and the new page must
+   * neither show under the hero nor move once the hero takes its own height.
    */
   for (const { from, to, section } of [
     { from: "/", to: "/backend", section: "backend-work" },
     { from: "/backend", to: "/", section: "profile" },
   ]) {
     test(`from ${from} to ${to} nothing jumps while the hero changes height`, async ({ page }) => {
+      await page.setViewportSize({ width: 820, height: 900 });
       await page.goto(from);
       await page.waitForLoadState("networkidle");
 
@@ -136,19 +136,6 @@ test.describe("with motion allowed", () => {
       expect(Math.max(...places) - Math.min(...places), "the next page moves").toBeLessThan(1);
     });
   }
-
-  test("the pointer light follows a mouse over the hero", async ({ page }, testInfo) => {
-    test.skip(testInfo.project.name !== "chromium", "Hover emulation is checked in one engine.");
-    await page.goto("/");
-    await page.waitForLoadState("networkidle");
-
-    const hero = page.getByRole("region", { name: "Randi Fajar Wicaksono" });
-    const box = (await hero.boundingBox())!;
-    await page.mouse.move(box.x + 200, box.y + 200);
-    await page.mouse.move(box.x + 260, box.y + 240);
-
-    await expect.poll(() => halo(page).evaluate((element) => element.style.opacity)).toBe("1");
-  });
 });
 
 test.describe("with reduced motion", () => {
@@ -167,17 +154,5 @@ test.describe("with reduced motion", () => {
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(/Behind the Application\./i);
     await expect(page.getByRole("heading", { level: 1 })).toBeFocused();
     expect(await heroAnimations(page)).toBe(0);
-  });
-
-  test("there is no pointer light", async ({ page }) => {
-    await page.goto("/");
-    await page.waitForLoadState("networkidle");
-
-    const hero = page.getByRole("region", { name: "Randi Fajar Wicaksono" });
-    const box = (await hero.boundingBox())!;
-    await page.mouse.move(box.x + 200, box.y + 200);
-    await page.mouse.move(box.x + 260, box.y + 240);
-
-    expect(await halo(page).evaluate((element) => element.style.opacity)).not.toBe("1");
   });
 });

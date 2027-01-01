@@ -12,6 +12,17 @@
 @import "tailwindcss" source("..");
 
 /*
+ * Where the sky behind the mode heroes can show (UX3 8.3, DEC-105): with a
+ * mouse, and with room beside the text. SKY_QUERY in mode-sky/captions.ts tells
+ * the scripts the same, and tests/components/mode-sky.test.ts compares the two.
+ */
+@custom-variant sky {
+  @media (hover: hover) and (pointer: fine) and (min-width: 860px) {
+    @slot;
+  }
+}
+
+/*
  * Design tokens — "Quiet Engineering" (UX/UI Specification section 4).
  *
  * Tailwind v4 is configured through CSS, not a JavaScript config file. Values
@@ -488,6 +499,17 @@
     }
   }
 
+  /* The arrow at the bottom of the hero nods twice, and then keeps still. */
+  [data-more-below] {
+    animation: more-below 1.8s 2s ease-in-out 2;
+  }
+
+  @keyframes more-below {
+    50% {
+      transform: translateY(6px);
+    }
+  }
+
   /*
    * Section reveal (UX3 8.5): each section rises 22 px as it enters the
    * viewport, driven by scrolling itself, with no JavaScript. An engine
@@ -515,6 +537,69 @@
       transform: translateY(22px);
     }
   }
+}
+
+/*
+ * The page in front of the sky (UX3 8.3, DEC-105). mode-sky/sky.ts sets these
+ * attributes on <html> while the sky shows, so none of it applies without it.
+ *
+ * The hero lets the sky through, and the header does as long as the page is at
+ * its top. That a header can be seen through was once refused here, because no
+ * gate could measure its contrast (UX3 6.1). Here the sky itself keeps what is
+ * behind words and controls dark enough, and e2e/mode-sky.spec.ts measures it.
+ */
+[data-sky] > body {
+  background-color: #070b12;
+}
+
+[data-sky] [data-mode-hero] {
+  background-color: transparent;
+}
+
+[data-sky] > body > header {
+  transition:
+    background-color 350ms,
+    border-color 350ms,
+    opacity 900ms 350ms;
+}
+
+[data-sky-top] > body > header {
+  background-color: transparent;
+  border-color: color-mix(in srgb, var(--color-text-primary) 7%, transparent);
+}
+
+[data-sky] > body > :is(main, footer) {
+  transition: opacity 900ms 350ms;
+}
+
+/* The black hole is open: everything else goes, and comes back once it has closed. */
+[data-sky-hold] {
+  scrollbar-color: #010103 #010103;
+}
+
+[data-sky-hold] > body > :is(header, main, footer) {
+  opacity: 0;
+  transition: opacity 1300ms;
+}
+
+[data-sky="moving"] [data-mode-hero] {
+  cursor: grab;
+}
+
+[data-sky="moving"] [data-mode-hero] :is(h1, p) {
+  cursor: auto;
+}
+
+[data-sky-turn],
+[data-sky-turn] * {
+  cursor: grabbing !important;
+  user-select: none !important;
+}
+
+[data-sky-hold],
+[data-sky-hold] * {
+  cursor: none !important;
+  user-select: none !important;
 }
 
 /*
