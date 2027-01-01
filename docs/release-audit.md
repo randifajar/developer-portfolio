@@ -3900,3 +3900,111 @@ each a separate analysis, read by their median (DEC-082):
 - Whether each PDF opens inline or downloads in every browser (NFAC-COMPAT-003). The end-to-end
   suite checks that each résumé link answers with a PDF, in three engines.
 - LinkedIn and the email action, which need a human. Their addresses are unchanged.
+
+## 2027-01-01 — promotion: the case-study details and the years count
+
+| | |
+|---|---|
+| Promoted | `staging` (`f9fcbad`) to `production` as `9e666eb`, through #236 |
+| Merged | By Claude on 2027-01-01 at 21:22 (UTC+7), after Randi's Staging Preview review. Asked whether he had read the two changed pages there, he answered "Reviewed, release it" |
+| Tree | `7a1040d`, the same as `staging`'s and as the tree the release gate ran on |
+| Content state | Changed, by Randi's decisions DEC-103 and DEC-104: four details in the Jenkins and jury case studies, and how the years of experience are counted. The line still reads "2+ years in software delivery". The footer now names 2027, the year of the build. No new employer, date, metric or project is claimed, and every other sentence is unchanged |
+| Purpose | Take the approved details live, with the new count and the updated development tools. The design, the routes, the scripts, the styles and the résumés stay as they are. The record of #226 went with it, after waiting on `staging` for a real change (the backlog, section 1.4) |
+
+### What went out
+
+| PR | What it does | Commit on `staging` |
+|---|---|---|
+| #235 | The years of experience count only the months in a role (DEC-104) | `f9fcbad` |
+| #234 | The development tools are updated, which clears four known vulnerabilities in them | `b0ca2f6` |
+| #233 | The README promises only what the checks enforce | `bf40f56` |
+| #232 | Four details in the Jenkins and jury case studies (DEC-103) | `742fb3d` |
+| #230 | The accessibility scans wait for the page's scripts | `0f1fa1e` |
+| #227 | Records: the promotion #226 | `f5420a7` |
+
+### How the text was approved
+
+- **The details.** Randi confirmed each of them on 2026-12-31, and approved the exact wording the
+  same day (DEC-103). The jury one names pre-production as the place the data fix ran, so the page
+  still claims no production use.
+- **The count.** He decided it on 2027-01-01 (DEC-104). The number used to grow after a role had
+  ended.
+- **The merges.** Each pull request reached `staging` with his approval, and the release had its
+  own, after his Staging Preview review, as quoted above.
+
+### How it was gated
+
+- **The release gate.** `SITE_URL=https://randi-fajar-wicaksono.vercel.app npm run
+  release:check`, its steps run one at a time, passed on the promoted tree:
+  - `check`: as one command, from a clean `.next`. Prettier, lint, the type check and content
+    validation passed, 43 test files with 613 tests passed, and the build succeeded with 19
+    pages;
+  - release validation passed;
+  - no public link was broken, and both PDFs were served (LinkedIn and the email link need a
+    human);
+  - the end-to-end suite, each engine in two halves with one worker: 512 passed, 4 skipped, and
+    none failed. Before and after each half, the server on port 3000 was checked to serve this
+    build. It ran again on the same build around the release, with the same result;
+  - `audit:prod`: 0 vulnerabilities.
+- **The package files.** Eight packages differ from the release before, all of them development
+  tools. The `dependencies` in `package.json` are the same.
+- **CI.** On `staging` at `f9fcbad` (run 53040496085), on #236 (run 53149688936) and on
+  `9e666eb` (run 53151243285), `quality`, `audit` and `e2e` passed, with 613 tests, and 512
+  passed and 4 skipped, and no test needed a retry. In all three, `audit` found 0
+  vulnerabilities. CodeQL passed on #236 and on `9e666eb`.
+- **A confidentiality scan.** It covered the 342 lines the promotion added, the commit messages
+  since the last one and #236's text: the design reference's names, the products and services
+  DEC-064 keeps out of public text, internal codes, private details, phone numbers, internal
+  addresses, secrets, and email addresses other than the public one. It found none of them, and it
+  found every example planted to test it.
+- **The new tests were seen to fail without the change they guard** (#235).
+- **Speed was not measured again.** The release changes no script, style, font or image, and the
+  two pages gain 25 and 189 words of text.
+
+### Production verification
+
+The Production deployment succeeded 25 seconds after the merge, and `/` was first seen serving the
+new build at 21:23:25, 30 seconds after it. The checks ran from 21:23 to 21:35 (UTC+7):
+
+| Check | Result |
+|---|---|
+| `npm run smoke:live`: each Published page answers at the canonical address and declares it, and so do the sitemap and `robots.txt`; both résumés are PDFs, and `/resume.pdf` redirects permanently to the backend one; an unknown route is a 404; no Draft title shows | 35 of 35 |
+| The approved details, each on its page, once | All of them |
+| The footer's year, on all eight pages | 2027 |
+| The résumés as served | Both byte for byte the committed files, and `/resume.pdf` answers 308 to `/resume/backend.pdf` |
+| Production against the gated build, twice: every route's status, title, canonical address, social tags and card, its text and accessibility tree at 1280 and 360 px, the header's pixels on every route and the Explore further section's on `/`, `robots.txt` and the sitemap | Both readings matched in all 92 places |
+| Production before the merge against production after it: only what this release changes may differ | Both readings: exactly the intended places differ, 33 of the 92 |
+| The comparison's break test, one character changed in the home page's text | It failed on exactly that text |
+| The Smoke Check workflow, after the Production deployment (run 53151290234) | Passed |
+
+**What the comparison had to explain.** Before the merge, the tested build differed from
+production in 33 of the 92 places, all intended:
+
+- 24 are the text and the accessibility tree of six pages, the 404 page among them, at both
+  widths. Only the footer's year differs: with the year set aside, all 24 are the same.
+- 8 are the text and the accessibility tree of the two case studies, at both widths. A
+  line-by-line comparison listed every line that changed: the approved details and the year.
+- 1 is the sitemap, which gives both case studies their new date.
+
+**The pages load the same scripts, stylesheet and font as before.** Of these 14 files, 13 are the
+same byte for byte on the live site before and after the release. The other one is the bundle with
+React in it, where Vercel writes the number it gives each deployment. Apart from that number it is
+the same program: every one of its 100,062 tokens matches, except that 297 uses of local
+variables carry another short name from the minifier.
+
+### Since the merge
+
+- **`staging` was synced** with `production` as `40a13a6`, a merge commit with no file changes on
+  the gated tree (`git-workflow.md` §10). CI on the push (run 53151377087) passed: 613 tests,
+  512 passed and 4 skipped, no retry, and 0 vulnerabilities.
+- **Dependabot closed #228 and #231 by itself** within three minutes of the merge, because
+  `production` now has their versions. It moved #229 to the next patch of the same tool, `tsx`
+  4.23.17, which is not part of this promotion.
+
+### Not checked by Claude
+
+- The staging Preview, which sits behind the Vercel login. Randi reviewed it.
+- The live site in Firefox and Safari. The end-to-end suite ran in three engines on the tested
+  build.
+- The speed of the live site after this release, for the reason above.
+- LinkedIn and the email action, which need a human. Their addresses are unchanged.
