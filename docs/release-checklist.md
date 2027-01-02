@@ -284,6 +284,9 @@ was built from is the head the pull request names.
 - [ ] The projects filter: All, Backend, and Infrastructure work, and the choice
       survives a reload and Back
 - [ ] On a wide screen, the pinned career sequence scrolls through its chapters
+- [ ] The sky, on a computer with a graphics chip, since no test machine has one: each
+      mode shows its galaxy, dragging turns it, holding opens the black hole and everything
+      comes back, and the button pauses it (DEC-105)
 - [ ] Each "Read the case study" link opens its page, and no overview is a link
 
 #### Responsive
