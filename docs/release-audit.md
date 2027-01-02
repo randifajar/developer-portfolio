@@ -4008,3 +4008,156 @@ variables carry another short name from the minifier.
   build.
 - The speed of the live site after this release, for the reason above.
 - LinkedIn and the email action, which need a human. Their addresses are unchanged.
+
+## 2027-01-02 — promotion: a galaxy behind each mode hero
+
+| | |
+|---|---|
+| Promoted | `staging` (`8653b6e`) to `production` as `5d80530`, through #240 |
+| Merged | By Claude on 2027-01-02 at 13:40 (UTC+7), after Randi's Staging Preview review. He wrote "reviewed, merge #240 and sync staging" |
+| Tree | `72514e4`, the same as `staging`'s and as the tree the release gate ran on |
+| Content state | Unchanged: no claim, project, résumé, address or route. The only new words belong to the galaxies and appear only with them: a caption with each one's name and what a mouse can do, "We are here" at the Sun's place in the Milky Way, and the name of the button that pauses the movement |
+| Purpose | Take a galaxy behind the hero of each mode live, in place of the light that followed the pointer (DEC-105), and let all three heroes fill the first screen where it shows (DEC-106). The record of #236 went with it, after waiting on `staging` for a real change (the backlog, section 1.4) |
+
+### What went out
+
+| PR | What it does | Commit on `staging` |
+|---|---|---|
+| #239 | `tsx`, a development tool, goes from 4.23.16 to 4.23.18 | `8653b6e` |
+| #238 | A galaxy behind each mode hero (DEC-105, DEC-106) | `d9bfb81` |
+| #237 | Records: the promotion #236 | `6119bde` |
+
+Each pull request reached `staging` with Randi's approval, and the release had its own, as quoted
+above. Phones, tablets and narrow windows show no galaxy and keep the shorter Backend and
+Infrastructure heroes of DEC-095. #240 said so, and he approved the release with it.
+
+### How it was gated
+
+- **The release gate.** `SITE_URL=https://randi-fajar-wicaksono.vercel.app npm run
+  release:check`, its steps run one at a time, passed on the promoted tree:
+  - `check`: as one command, from a clean `.next`. Prettier, lint, the type check and content
+    validation passed, 45 test files with 657 tests passed, and the build succeeded with 19
+    pages;
+  - release validation passed;
+  - no public link was broken, and both PDFs were served (LinkedIn and the email link need a
+    human);
+  - the end-to-end suite, each engine in two halves with one worker: 517 passed, 20 skipped, and
+    none failed. Skipped in Firefox and WebKit are the eight tests of the sky, which make one
+    engine draw it in software, and the touch-screen test. One more is skipped in each, as
+    before: scroll-driven timelines in Firefox, and Tab to a link in WebKit;
+  - `audit:prod`: 0 vulnerabilities.
+- **The package files.** One package differs from the release before, `tsx`, a development tool.
+  The `dependencies` in `package.json` are the same.
+- **CI.** On `staging` at `8653b6e` (run 53255334433), on #240 (run 53255499441) and on
+  `5d80530` (run 53261440827), `quality`, `audit` and `e2e` passed, with 657 tests, and 517
+  passed and 20 skipped, and no test needed a retry. In all three, `audit` found 0
+  vulnerabilities. CodeQL passed on #240 and on `5d80530`.
+- **A confidentiality scan.** It covered the 4,189 lines the promotion added, the commit messages
+  since the last one and #240's text: the design reference's names, the products and services
+  DEC-064 keeps out of public text, internal codes, private details, phone numbers, internal
+  addresses, secrets, and email addresses other than the public one. Its only hits were two long
+  numbers in the code of the sky, which are not phone numbers. It found every example planted to
+  test it.
+- **The new readability test was seen to fail** on all three pages with a sky that is not told
+  where the words are (#238).
+- **How the pages look, compared before the merge.** The tested build and the version then live
+  were built on one computer and photographed from top to bottom: eight pages at six sizes, in a
+  browser without a graphics chip. On two phones, on a tablet held either way and in a window
+  800 px wide, every page is the same, pixel for pixel. At 1440 × 900 only the three modes
+  differ, as intended: Overall gains the small arrow, and the Backend and Infrastructure heroes
+  grow from 602 to 836 px.
+- **The galaxies, on a graphics chip.** No test machine has one, so they were checked on a laptop
+  with Intel HD Graphics 520 (#238). At rest Chromium draws 30 pictures a second, by design, and
+  in use 60. Firefox draws 29, and in use 44 to 59. Neither draws any while they are paused or
+  out of view.
+- **Speed, compared before the merge.** PageSpeed cannot open the Preview, so Lighthouse ran on
+  the same laptop, against the tested build and the version then live, both served there. With
+  the galaxy, the median scores went from 100 to 96 on Overall, 97 on Backend and 99 on
+  Infrastructure (five runs each). The galaxy appears after the page is ready, and the Speed
+  Index counts that. On the phone profile they stayed within one point (seven runs each).
+- **The merge waited for one finding.** When a browser is forced to draw the whole page through
+  an emulated graphics chip, asking whether there is a real one took 0.2 to 3.4 seconds on the
+  home page, and its score fell from 99 to 69. Ordinary computers do not draw that way. In two
+  settings closer to a computer without a graphics chip, the home page went from 99 to 99 and
+  from 99 to 100, and the release went ahead. Asking later, after the hero's entrance, would
+  avoid the wait. Nothing was changed for it.
+
+### Production verification
+
+The Production deployment succeeded 44 seconds after the merge, and `/` was first seen serving the
+new build at 13:41:13, 52 seconds after it. The checks ran from 13:41 to 13:46 (UTC+7):
+
+| Check | Result |
+|---|---|
+| `npm run smoke:live`: each Published page answers at the canonical address and declares it, and so do the sitemap and `robots.txt`; both résumés are PDFs, and `/resume.pdf` redirects permanently to the backend one; an unknown route is a 404; no Draft title shows | 35 of 35 |
+| The résumés as served | Both byte for byte the committed files, and `/resume.pdf` answers 308 to `/resume/backend.pdf` |
+| Production against the gated build, twice: every route's status, title, canonical address, social tags and card, its text and accessibility tree at 1280 and 360 px, the header's pixels on every route and the Explore further section's on `/`, `robots.txt` and the sitemap | Both readings matched in 91 of the 92 places. The other was the header on `/` at 1280 px, drawn in its other known way |
+| Production before the merge against production after it. The browser that reads them has no graphics chip and gets no galaxy, so nothing may differ | Both readings: the same 91 of the 92, and the same header |
+| The comparison's break test, one character changed in the home page's text | It failed on exactly that text, and otherwise only on the known header variation |
+| The galaxies, in Chromium on the laptop's graphics chip: sliding, turning, the black hole and the return, changing modes, the pause button, reduced motion, and a window too narrow for them | 15 of 15, with no error in the console. 30 pictures a second at rest, 60 in use, and none while paused or out of view |
+| The Smoke Check workflow, after the Production deployment (run 53261514725) | Passed |
+
+**What the comparison had to explain.** Only the header on `/` at 1280 px. It is drawn in one of
+two ways at random, which earlier entries describe: 31 pixels at the edge of the mode switch, by
+at most 2 of 255 levels. Before the merge, the tested build had matched production in all 92
+places.
+
+**The files the pages load** were compared with the tested build's, 14 of them. Ten are the same
+byte for byte, and two differ only in the file names they hold. The other two are Next.js's own,
+and Vercel adds a few lines to them when it builds.
+
+### Speed on the live site
+
+PageSpeed Insights, mobile (Lighthouse 13.9.0 in Chrome 159, emulated Moto G Power, Slow 4G),
+against production, between 18:00 and 18:08 (UTC+7). Five runs per page, each a separate analysis,
+read by their median (DEC-082):
+
+| Page | Performance | LCP: median, highest | TBT: median, highest | Speed Index: median, highest | CLS |
+|---|---|---|---|---|---|
+| `/` | 100 in all five | 1.4 s, 1.5 s | 0 ms, 19 ms | 0.9 s, 1.6 s | 0 |
+| `/backend` | 100 in all five | 0.9 s, 0.9 s | 0 ms, 49 ms | 0.9 s, 0.9 s | 0 |
+| `/infrastructure` | 100 in all five | 0.9 s, 0.9 s | 0 ms, 29 ms | 0.9 s, 0.9 s | 0 |
+| `/projects` | 100 in all five | 0.9 s, 0.9 s | 0 ms, 54 ms | 0.9 s, 0.9 s | 0 |
+| `/projects/personal-developer-portfolio` | 100 in all five | 0.9 s, 0.9 s | 2 ms, 17 ms | 0.9 s, 1.0 s | 0 |
+
+- **Every run is within the limits:** an LCP of at most 2.5 s and a CLS of at most 0.1
+  (NFAC-PERF-001), and a Performance score of at least 90 (NFAC-PERF-002). INP still waits for
+  real-user data: PageSpeed has none for this site.
+- **The desktop profile** scored 100 in all 25 runs. Accessibility, Best Practices and SEO were
+  100 in every run on both profiles.
+- **PageSpeed does not measure the galaxies.** Its browser never asked for their script, which
+  the page loads only with a mouse and in a wide window. Its desktop figures are those of the
+  page without them.
+- **Four more runs were started whose reports could not be retrieved,** three of `/` and one of
+  `/infrastructure`. What they measured is not known.
+
+With the galaxies, the live site was measured on the laptop's graphics chip instead: Lighthouse
+12.8.2 in Chromium 151, its desktop profile, between 18:10 and 18:16, the three pages in turns:
+
+| Page | Performance | LCP: median, highest | TBT: median, highest | Speed Index: median, highest | CLS |
+|---|---|---|---|---|---|
+| `/` | 87, 98, 97, 97, 98 | 0.5 s, 0.6 s | 42 ms, 198 ms | 1.8 s, 3.0 s | 0 |
+| `/backend` | 99, 98, 98, 98, 95 | 0.5 s, 0.6 s | 83 ms, 146 ms | 1.5 s, 1.6 s | 0 |
+| `/infrastructure` | 98, 99, 99, 99, 99 | 0.5 s, 0.5 s | 31 ms, 37 ms | 1.4 s, 1.5 s | 0 |
+
+- **The medians, 97, 98 and 99,** are the ones measured before the merge or one point better.
+- **The 87** is the first run of `/`, and the only one of the 15 below 90. In it the page took
+  1.2 s to arrive, against 0.1 s in the other four. The server answered as fast as in those, so
+  the delay was in the connection.
+
+### Since the merge
+
+- **`staging` was synced** with `production` as `18bf887`, a merge commit with no file changes on
+  the gated tree (`git-workflow.md` §10). CI on the push (run 53261500769) passed: 657 tests,
+  517 passed and 20 skipped, no retry, and 0 vulnerabilities.
+- **Dependabot closed #229 by itself** two minutes after the merge, because `production` now has
+  a newer `tsx` than the one it proposed.
+
+### Not checked by Claude
+
+- The staging Preview, which sits behind the Vercel login. Randi reviewed it.
+- Safari itself, and a real phone or tablet. Safari's engine was tested in Playwright's build for
+  Windows, and the phones and tablets were emulated.
+- The live site in Firefox. The end-to-end suite ran in three engines on the tested build, and
+  #238 checked the galaxies in Firefox.
+- LinkedIn and the email action, which need a human. Their addresses are unchanged.

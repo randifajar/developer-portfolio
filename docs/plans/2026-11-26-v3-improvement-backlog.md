@@ -708,3 +708,7 @@ item and are recorded there. Two concern the whole backlog:
   development tools and the record of #226. None of them is one of these items. The release audit
   records how it was gated and verified. Its own record stays on `staging` until the next real
   change (section 1.4).
+- **#240.** The promotion of 2027-01-02 took a galaxy behind each mode hero live (DEC-105, DEC-106),
+  with an update of `tsx` and the record of #236. None of them is one of these items. The release
+  audit records how it was gated and verified, and how fast the live site is with it. Its own record
+  stays on `staging` until the next real change (section 1.4).
