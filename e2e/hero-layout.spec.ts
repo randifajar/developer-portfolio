@@ -1,7 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 
 /**
- * Where the hero's and the header's parts sit (UX3 5, 6.3, 7.6; DEC-095).
+ * Where the hero's and the header's parts sit (UX3 5, 6.3, 7.6; DEC-095, DEC-106).
  *
  * The approved V3 hero ran the surname across the photograph's edge. On a wide
  * screen a fifth of it lost its contrast against the sky, and nothing measured
@@ -32,7 +32,10 @@ const SIZES = [
   { width: 1920, height: 1080 },
 ] as const;
 
-type Size = (typeof SIZES)[number];
+interface Size {
+  readonly width: number;
+  readonly height: number;
+}
 
 /** From this width the photograph sits beside the text; below it, above. */
 const BESIDE = 860;
@@ -50,6 +53,16 @@ async function openAt(page: Page, path: string, size: Size) {
   await page.setViewportSize(size);
   await page.goto(path);
   await page.evaluate(() => document.fonts.ready);
+}
+
+/** How much of the screen shows what is below a hero without a photograph. */
+function expectRoomBelow(roomBelow: number, size: Size, fills: boolean) {
+  const at = `${size.width} × ${size.height}`;
+  if (fills) {
+    expect(roomBelow, `${at}: the hero does not fill the screen`).toBeLessThan(1);
+  } else {
+    expect(roomBelow, `${at}: nothing shows below the hero`).toBeGreaterThan(size.height * 0.15);
+  }
 }
 
 const measure = (page: Page) =>
@@ -123,13 +136,28 @@ for (const mode of MODES) {
         expect(box.roomBelow, `${at}: the hero does not fill the screen`).toBeLessThan(1);
       } else {
         expect(box.photographLeft, `${at}: a photograph`).toBeUndefined();
-        expect(box.roomBelow, `${at}: nothing shows below the hero`).toBeGreaterThan(
-          size.height * 0.15,
-        );
+        // With a mouse and room for it, the sky is behind the hero (DEC-106).
+        expectRoomBelow(box.roomBelow, size, size.width >= BESIDE);
       }
     }
   });
 }
+
+test.describe("on a touch screen", () => {
+  test.skip(({ browserName }) => browserName !== "chromium", "One engine imitates a touch screen.");
+  test.use({ hasTouch: true, isMobile: true });
+
+  test("a hero without a photograph leaves room for the page below it", async ({ page }) => {
+    for (const size of [
+      { width: 390, height: 844 },
+      { width: 1180, height: 820 },
+    ]) {
+      await openAt(page, "/backend", size);
+      // The sky needs a mouse, so it is not there, and the hero does not wait for it.
+      expectRoomBelow((await measure(page)).roomBelow, size, false);
+    }
+  });
+});
 
 test("with enlarged browser text, the line above the name wraps before the photograph", async ({
   page,

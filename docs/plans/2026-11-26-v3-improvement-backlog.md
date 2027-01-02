@@ -703,3 +703,8 @@ item and are recorded there. Two concern the whole backlog:
   refinement is not one of these items: its plan is `2026-12-26-v3-refinement-plan.md`. The
   release audit records how it was gated and verified. Its own record stays on `staging` until the
   next real change (section 1.4).
+- **#236.** The promotion of 2027-01-01 took four more details in the Jenkins and jury case
+  studies live (DEC-103), with the new count of the years of experience (DEC-104), the updated
+  development tools and the record of #226. None of them is one of these items. The release audit
+  records how it was gated and verified. Its own record stays on `staging` until the next real
+  change (section 1.4).

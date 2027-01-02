@@ -30,12 +30,15 @@ function resumeMenuItems(): ResumeMenuItem[] {
  * 13.4 intends: only the parts that need the pathname or the keyboard run in
  * the browser.
  *
- * Permanently dark and opaque. UX3 6.1 describes a translucent header
- * (rgba(7, 11, 18, 0.78) with a backdrop blur); that was not adopted, for the
- * reason v2 recorded here first: text on a translucent surface sits on a colour
- * no contrast gate can measure, the class of pairing that hid one of v1's
- * contrast failures. An opaque near-black has one value, and the gate checks
- * it. Over the dark hero the difference is hard to see.
+ * Dark and opaque. UX3 6.1 describes a translucent header (rgba(7, 11, 18, 0.78)
+ * with a backdrop blur); that was not adopted, for the reason v2 recorded here
+ * first: text on a translucent surface sits on a colour no contrast gate can
+ * measure, the class of pairing that hid one of v1's contrast failures. An
+ * opaque near-black has one value, and the gate checks it.
+ *
+ * The one exception is made in globals.css: while the sky shows behind a mode
+ * hero, and the page is at its top, the header lets it through (DEC-105). The
+ * sky keeps what is behind these controls dark, and a test measures it.
  */
 export function Header() {
   const resumes = resumeMenuItems();

@@ -17,8 +17,9 @@ import {
   enterHero,
   exitHero,
   motionAllowed,
-  usePointerLight,
 } from "@/components/layout/mode-hero-motion";
+import { ModeSkyNote, MoreBelow } from "@/components/layout/mode-sky-note";
+import { useModeSky, type SkyStatus } from "@/components/layout/use-mode-sky";
 import type { HeroPhotograph } from "@/domain/content/selectors";
 import type { Mode } from "@/domain/content/types";
 import { ROUTES } from "@/lib/constants";
@@ -33,6 +34,9 @@ import { ROUTES } from "@/lib/constants";
  * renders, and it enters. The route itself changes at once; only the hero's
  * copy takes its time. Under reduced motion, or without the Web Animations
  * API, the copy swaps at once. On Back and Forward it arrives with the page.
+ *
+ * Behind it, where there is a mouse and room, is the sky: a galaxy for each mode
+ * (UX3 8.3, DEC-105). `use-mode-sky.ts` brings it, and the hero works without.
  *
  * It also owns scroll and focus when the mode changes (UX3 6.5). The installed
  * Next.js (16.4.6) handles neither the way this layout needs. After a
@@ -124,8 +128,7 @@ export function ModeHero({ intros, actionModes, photo = null, children }: ModeHe
 
   const bandRef = useRef<HTMLElement>(null);
   const headingRef = useRef<HTMLHeadingElement>(null);
-  const haloRef = useRef<HTMLDivElement>(null);
-  usePointerLight(bandRef, haloRef);
+  const sky = useModeSky(bandRef, mode);
 
   /*
    * True on the first render when React is hydrating server HTML — a page
@@ -227,7 +230,8 @@ export function ModeHero({ intros, actionModes, photo = null, children }: ModeHe
           entrance={entrance}
           bandRef={bandRef}
           headingRef={headingRef}
-          haloRef={haloRef}
+          skyStatus={sky.status}
+          onSkyToggle={sky.toggle}
         />
       ) : null}
       {children}
@@ -236,11 +240,13 @@ export function ModeHero({ intros, actionModes, photo = null, children }: ModeHe
 }
 
 /**
- * How much of the first screen the hero takes (UX3 7, DEC-095).
+ * How much of the first screen the hero takes (UX3 7, DEC-095, DEC-106).
  *
- * At rest there are two heights. Overall fills the screen (`screen`), for the
- * photograph. Backend and Infrastructure are text only and leave about a
- * quarter of it to the section below (`short`).
+ * Where the sky can show (`sky:`, DEC-105), all three fill the screen, and the
+ * rest of this changes nothing. Elsewhere, on phones above all, there are two
+ * heights at rest. Overall fills the screen (`screen`), for the photograph.
+ * Backend and Infrastructure are text only there, and leave about a quarter of
+ * it to the section below (`short`).
  *
  * The other two last while the old copy leaves. The page below changes at the
  * click, and from then on it is laid out for the new hero, so that it does not
@@ -262,12 +268,19 @@ function heroHeight(mode: Mode, shownMode: Mode): HeroHeight {
 const FULL_SCREEN = "min-h-[calc(100svh-var(--spacing-header))]";
 const SPACE_BELOW_COPY = "pb-[clamp(2.5rem,8vh,5.25rem)]";
 
-// 26svh is the difference between the two heights.
+// 26svh is the difference between the two heights. Each class is written whole,
+// because Tailwind looks for it as it stands here.
 const HERO_HEIGHTS: Record<HeroHeight, { readonly band: string; readonly copy: string }> = {
   screen: { band: FULL_SCREEN, copy: SPACE_BELOW_COPY },
-  short: { band: "min-h-[calc(74svh-var(--spacing-header))]", copy: SPACE_BELOW_COPY },
-  toScreen: { band: FULL_SCREEN, copy: "pb-[calc(26svh+clamp(2.5rem,8vh,5.25rem))]" },
-  toShort: { band: `${FULL_SCREEN} z-10 -mb-[26svh]`, copy: SPACE_BELOW_COPY },
+  short: {
+    band: "min-h-[calc(74svh-var(--spacing-header))] sky:min-h-[calc(100svh-var(--spacing-header))]",
+    copy: SPACE_BELOW_COPY,
+  },
+  toScreen: {
+    band: FULL_SCREEN,
+    copy: "pb-[calc(26svh+clamp(2.5rem,8vh,5.25rem))] sky:pb-[clamp(2.5rem,8vh,5.25rem)]",
+  },
+  toShort: { band: `${FULL_SCREEN} z-10 -mb-[26svh] sky:mb-0`, copy: SPACE_BELOW_COPY },
 };
 
 interface HeroBandProps {
@@ -279,7 +292,8 @@ interface HeroBandProps {
   readonly entrance: boolean;
   readonly bandRef: Ref<HTMLElement>;
   readonly headingRef: Ref<HTMLHeadingElement>;
-  readonly haloRef: Ref<HTMLDivElement>;
+  readonly skyStatus: SkyStatus;
+  readonly onSkyToggle: () => void;
 }
 
 /*
@@ -298,7 +312,8 @@ function HeroBand({
   entrance,
   bandRef,
   headingRef,
-  haloRef,
+  skyStatus,
+  onSkyToggle,
 }: HeroBandProps) {
   const [first, second] = intro.headingLines;
 
@@ -320,22 +335,14 @@ function HeroBand({
     <section
       ref={bandRef}
       aria-labelledby={MODE_HERO_HEADING_ID}
+      data-mode-hero=""
       data-surface="dark"
       data-hero-entrance={entrance ? "" : undefined}
       className={`relative isolate flex items-end overflow-hidden bg-background text-text-primary ${HERO_HEIGHTS[height].band}`}
     >
-      {/* The pointer light (UX3 8.3). Decoration, driven from mode-hero-motion.ts. */}
-      <div
-        ref={haloRef}
-        aria-hidden="true"
-        className="pointer-events-none absolute top-0 left-0 -z-20 size-[38.75rem] rounded-full opacity-0 transition-opacity duration-700"
-        style={{
-          background:
-            "radial-gradient(closest-side, color-mix(in srgb, var(--color-accent) 22%, transparent), color-mix(in srgb, var(--color-accent) 8%, transparent) 55%, transparent)",
-        }}
-      />
-
       {showPhotograph ? photo ? <Photograph photo={photo} /> : <PhotographPlaceholder /> : null}
+
+      <ModeSkyNote mode={intro.mode} status={skyStatus} onToggle={onSkyToggle} />
 
       {/*
        * Keyed by mode, so the new copy is a new element in its own place. The
@@ -401,6 +408,8 @@ function HeroBand({
           ) : null}
         </div>
       </div>
+
+      <MoreBelow />
     </section>
   );
 }
